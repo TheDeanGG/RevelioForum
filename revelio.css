@@ -3129,3 +3129,15 @@ body:has(.rvo) .statistics{display:none !important}
 
 /* Case à cocher : sans cercle autour */
 .rvg-mx label { width: auto; height: auto; border: 0; border-radius: 0; background: none; padding: 0 6px; }
+
+/* Cartes membres : taille intermédiaire */
+.rvg-mc { gap: 18px; padding: 18px 24px; }
+.rvg-av { width: 76px; height: 76px; border-width: 2px; box-shadow: 0 0 0 5px rgba(var(--r),.12); font-size: 28px; }
+.rvg-mi { gap: 5px; }
+.rvg-mn { gap: 10px; }
+.rvg-mn b { font-size: 21px; }
+.rvg-mn em { font-size: 9px; padding: 4px 10px; }
+.rvg-mm { font-size: 13px; }
+.rvg-mx { gap: 8px; min-width: 0; }
+.rvg-mx a { width: 44px; height: 44px; font-size: 17px; }
+.rvg-mx input[type="checkbox"] { width: 20px; height: 20px; }

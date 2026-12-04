@@ -3015,3 +3015,86 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
 })();
+
+/* REVELIO — page d'un groupe (/gN-nom) : bandeau, chiffres clés, membres en cartes ; les formulaires Forumactif (type, ajout, suppression) sont déplacés, pas recréés */
+(function () {
+	function go() {
+		var h1 = document.querySelector('h1.page-title'), info = null, k, ps = document.querySelectorAll('#main-content > .panel');
+		for (k = 0; k < ps.length; k++) { var hh = ps[k].querySelector('h2'); if (hh && /informations du groupe/i.test(hh.textContent)) { info = ps[k]; break; } }
+		if (!h1 || !info || document.getElementById('rvg-g')) { return; }
+		var BASE = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/ecussons/';
+		var IMGS = { 'gryffondor': 'Gryffondor.png', 'serdaigle': 'Serdaigle.png', 'serpentard': 'Serpentard.png', 'poufsouffle': 'Poufsouffle.png', 'corps enseignant': 'Poudlard-4-maisons.png', 'ministère': 'Ministere-de-la-Magie.png', 'sorciers': 'sor.png', 'mage noirs': 'mag.png', 'sans pouvoirs magiques': 'mol.png' };
+		var HOUSES = ['gryffondor', 'serdaigle', 'serpentard', 'poufsouffle'];
+		function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+		function clean(s) { return String(s || '').replace(/ /g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+		function rgb(c) { var m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) { return '217,179,106'; } var n = parseInt(m[1], 16); return (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
+		var sp = h1.querySelector('span[style]'), name = clean(h1.textContent), key = name.toLowerCase();
+		var cm = /#[0-9a-f]{6}/i.exec(sp ? sp.getAttribute('style') : ''), col = cm ? cm[0] : '#d9b36a';
+		if (key === 'administrateurs') { col = '#d9b36a'; } if (key === 'modérateurs') { col = '#7fb4d6'; }
+		var dls = info.querySelectorAll('dl'), F = {};
+		[].forEach.call(dls, function (dl) {
+			var dt = dl.querySelector('dt'), dd = dl.querySelector('dd'); if (!dt || !dd) { return; }
+			var lab = clean(dt.textContent).toLowerCase();
+			if (/description/.test(lab)) { F.desc = clean(dd.textContent); dl.className += ' rvg-x'; }
+			else if (/statut/.test(lab)) { F.status = clean(dd.textContent); if (!dd.querySelector('input')) { dl.className += ' rvg-x'; } }
+			else if (/membres du groupe/.test(lab)) { F.count = parseInt(clean(dd.textContent), 10) || 0; dl.className += ' rvg-x'; }
+			else if (/type/.test(lab)) { F.type = dd.querySelector('input[type=radio]') ? '' : clean(dd.textContent); var ck = dd.querySelector('input[type=radio]:checked'); if (ck && ck.parentNode) { F.type = clean(ck.parentNode.textContent); } }
+			else if (/nom/.test(lab)) { dl.className += ' rvg-x'; }
+		});
+		var rows = document.querySelectorAll('table.table1 tbody tr'), members = [], sec = '', i;
+		for (i = 0; i < rows.length; i++) {
+			var tr = rows[i], c = tr.children;
+			if (/row3/.test(tr.className)) { sec = clean(tr.textContent); continue; }
+			if (tr.querySelector('p.center') || c.length < 3) { continue; }
+			var a = c[1] && c[1].querySelector('a[href]'); if (!a) { continue; }
+			var st = a.querySelector('[style]'), cc = /#[0-9a-f]{6}/i.exec(st ? st.getAttribute('style') : '');
+			var pm = c[0].querySelector('a[href]'), box = c[c.length - 1].querySelector('input[type=checkbox]');
+			members.push({ n: clean(a.textContent), href: a.getAttribute('href'), posts: parseInt(clean(c[2] ? c[2].textContent : '0'), 10) || 0, loc: clean(c[3] ? c[3].textContent : ''), pm: pm ? pm.getAttribute('href') : '', box: box, lead: /mod[ée]rateur/i.test(sec), sec: sec });
+		}
+		var mod = /mod[ée]rateur du groupe/i.test(F.status || ''), tot = members.reduce(function (a, m) { return a + m.posts; }, 0);
+		var cnt = F.count !== undefined ? F.count : members.length, img = IMGS[key] ? BASE + IMGS[key] : '';
+		var STAFF = '<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M100 18 178 160H22z"/><path d="M100 18v142"/><circle cx="100" cy="116" r="44"/></svg>';
+		var stlab = mod ? 'Modérateur' : (/membre/i.test(F.status || '') && !/pas/i.test(F.status || '') ? 'Membre' : 'Non membre');
+		var typ = F.type || 'Groupe'; if (/^groupe /i.test(typ) === false) { typ = typ ? 'Groupe ' + typ.toLowerCase() : 'Groupe'; }
+		var kind = HOUSES.indexOf(key) > -1 ? 'Maison' : (/administrateurs|modérateurs/.test(key) ? 'Équipe' : 'Faction');
+		var html = '<div class="rvg-bc"><a href="/">Revelio</a><span>›</span><a href="/groups">Groupes</a><span>›</span><b>' + esc(name) + '</b></div>' +
+			'<div class="rvg-hero"><span class="rvg-wm">' + (img ? '<img src="' + img + '" alt="">' : '') + '</span><div class="rvg-hr"><div class="rvg-gc">' + (img ? '<img src="' + img + '" alt="">' : STAFF) + '</div><div class="rvg-gi">' +
+			'<div class="rvg-gk"><span>' + kind + '</span><i></i><span>' + esc(typ) + '</span></div><h1 class="rvg-gn">' + esc(name) + '</h1>' + (F.desc ? '<p class="rvg-gd">' + esc(F.desc) + '</p>' : '') +
+			'<div class="rvg-ga"><a class="rvg-btn" href="/groups">‹ Tous les groupes</a></div></div></div></div>' +
+			'<div class="rvg-stats3"><div class="rvg-s3"><b>' + cnt + '</b><span>' + (cnt > 1 ? 'membres' : 'membre') + '</span></div><div class="rvg-s3"><b>' + tot + '</b><span>messages écrits</span></div><div class="rvg-s3 me"><b>' + stlab + '</b><span>ton statut</span></div></div>';
+		var box = document.createElement('div'); box.id = 'rvg-g'; box.className = 'rvg-g'; box.setAttribute('style', '--c:' + col + ';--r:' + rgb(col)); box.innerHTML = html;
+		var ga = box.querySelector('.rvg-ga');
+		/* formulaire d'infos : bouton rejoindre éventuel + type du groupe (modérateur) */
+		var iform = info.querySelector('form'), hasCtl = iform && iform.querySelector('input[type=submit], input[type=radio]');
+		if (iform && hasCtl) {
+			if (mod || iform.querySelector('input[type=radio]')) { var tb = document.createElement('div'); tb.className = 'rvg-gtype'; tb.innerHTML = '<p class="rvg-lbl" style="margin-top:0">Type du groupe</p>'; tb.appendChild(iform); box.appendChild(tb); }
+			else { var jb = document.createElement('div'); jb.className = 'rvg-join-f'; jb.appendChild(iform); ga.appendChild(jb); }
+		}
+		/* membres en cartes */
+		var mem = document.createElement('div'); mem.className = 'rvg-mem';
+		var mh = '<div class="rvg-sec"><i></i>Membres du groupe</div>', last = null;
+		members.forEach(function (m, idx) {
+			if (m.sec !== last) { mh += (last !== null ? '</div>' : '') + (m.sec && !/^membres du groupe$/i.test(m.sec) && !m.lead ? '<p class="rvg-lbl">' + esc(m.sec) + '</p>' : (m.lead ? '' : '')) + '<div class="rvg-mgrid">'; last = m.sec; }
+			mh += '<div class="rvg-mc" data-i="' + idx + '"><a class="rvg-av" href="' + esc(m.href) + '">' + esc(m.n.charAt(0).toUpperCase()) + '</a><div class="rvg-mi"><div class="rvg-mn"><a href="' + esc(m.href) + '"><b>' + esc(m.n) + '</b></a>' + (m.lead ? '<em>Modérateur</em>' : '') + '</div><span class="rvg-mm">' + (m.loc ? '⌖ ' + esc(m.loc) + ' · ' : '') + m.posts + ' messages</span></div><div class="rvg-mx">' + (m.pm ? '<a href="' + esc(m.pm) + '" title="Message privé">✉</a>' : '') + (m.box ? '<label title="Sélectionner"></label>' : '') + '</div></div>';
+		});
+		if (last !== null) { mh += '</div>'; }
+		if (!members.length || !members.some(function (m) { return !m.lead; })) { mh += '<div class="rvg-none">Ce groupe n’a pas encore de membres.</div>'; }
+		mem.innerHTML = mh;
+		[].forEach.call(mem.querySelectorAll('.rvg-mc'), function (card) { var m = members[+card.getAttribute('data-i')], lb = card.querySelector('.rvg-mx label'); if (m && m.box && lb) { lb.appendChild(m.box); } card.style.setProperty('--c', col); card.style.setProperty('--r', rgb(col)); });
+		var pf = document.querySelector('form[name="post"]');
+		if (pf) { var fb = pf.querySelector('.forumbg-table'); if (fb) { fb.parentNode.insertBefore(mem, fb); } else { pf.insertBefore(mem, pf.firstChild); } box.appendChild(pf); } else { box.appendChild(mem); }
+		h1.parentNode.insertBefore(box, h1.nextSibling);
+		document.body.className += ' rvg-gon';
+		/* avatars : une seule requête sur le registre des sorciers */
+		try {
+			var x = new XMLHttpRequest(); x.open('GET', '/memberlist?mode=lastvisit&order=DESC&start=0', true);
+			x.onload = function () {
+				var d = new DOMParser().parseFromString(x.responseText, 'text/html'), map = {};
+				[].forEach.call(d.querySelectorAll('article.mbx-row'), function (r) { var a = r.querySelector('.mbx-nm a[href]'), im = r.querySelector('.mbx-av .p img'); if (a && im && im.getAttribute('src')) { map[a.getAttribute('href')] = im.getAttribute('src'); } });
+				[].forEach.call(box.querySelectorAll('.rvg-mc'), function (card) { var m = members[+card.getAttribute('data-i')], src = m && map[m.href]; if (src) { var av = card.querySelector('.rvg-av'); av.innerHTML = '<img src="' + esc(src) + '" alt="">'; } });
+			};
+			x.send();
+		} catch (e) { }
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+})();

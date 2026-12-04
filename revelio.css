@@ -3101,3 +3101,4 @@ body:has(.rvo) .statistics{display:none !important}
 .rvg-g .panel input[type="button"].button2 { background: transparent; border: 1px solid rgba(217,179,106,.45); color: #d9b36a; }
 .rvg-gbt { grid-column: 1 / -1; }
 @media (max-width: 900px) { .rvg-g { grid-template-columns: 1fr; grid-template-areas: "bc" "hero" "stats" "members" "type" "panel"; } .rvg-mgrid { grid-template-columns: 1fr; } .rvg-hero { padding: 26px 18px; } .rvg-hr { gap: 18px; } .rvg-gc { width: 120px; height: 132px; } .rvg-gn { font-size: 32px; } .rvg-gd { font-size: 18px; } .rvg-stats3 { grid-template-columns: 1fr; } }
+.rvg-mgrid > .rvg-mc:last-child:nth-child(odd) { grid-column: 1 / -1; }

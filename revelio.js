@@ -2077,7 +2077,13 @@
 			if ((m = /^§L(\d+)§$/.exec(l))) {
 				var it = lists[+m[1]].map(function (t) { return t.split(' : '); });
 				if (TY === 'ANNONCE') { h += '<dl class="facts">' + it.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x.slice(1).join(' : ')) + '</dd></div>'; }).join('') + '</dl>'; }
-				else if (TY === 'REGLEMENT') { h += '<ol class="rules">' + it.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x.slice(1).join(' : ')) + '</span></li>'; }).join('') + '</ol>'; }
+				else if (TY === 'REGLEMENT') {
+					h += '<ol class="rules">' + it.map(function (x) {
+						var t = x.slice(1).join(' : '), tg = '', p = t.indexOf(' // '), w = /^!/.test(x[0]);
+						if (p > 0) { tg = '<div class="tags">' + t.slice(p + 4).split(',').map(function (s) { s = s.replace(/^\s+|\s+$/g, ''); var r = /^!/.test(s); return '<i' + (r ? ' class="r"' : '') + '>' + esc(r ? s.slice(1) : s) + '</i>'; }).join('') + '</div>'; t = t.slice(0, p); }
+						return '<li' + (w ? ' class="warn"' : '') + '><b>' + (w ? '<em>Conséquence en jeu</em>' : '') + esc(w ? x[0].slice(1) : x[0]) + '</b><span>' + esc(t) + '</span>' + tg + '</li>';
+					}).join('') + '</ol>';
+				}
 				else if (TY === 'GAZETTE') { h += '<ul class="gzl">' + it.map(function (x) { var hs = OF_HOUSES.indexOf(x[2] || ''); return '<li>' + (hs >= 0 ? '<img class="cr" src="' + GB() + 'img/ecussons/' + OF_HOUSES[hs] + '.png" alt="">' : '') + '<span class="rk">' + esc(x[0]) + '</span><span class="dots"></span><b>' + esc(x[1] || '') + '</b></li>'; }).join('') + '</ul>'; }
 				else if (TY === 'GUIDE') {
 					var st = it.some(function (x) { return /§IMG§/.test(x.join(' : ')); });

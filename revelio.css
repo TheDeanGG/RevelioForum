@@ -2948,7 +2948,7 @@ body:has(.rvo) .statistics{display:none !important}
 @media (max-width:600px){.rv-menu{width:100%;border-right:0}}
 
 /* REVELIO — page Groupes (/groups) : maisons en cartes, factions en lignes, colonne latérale (construit par revelio.js, bloc « page Groupes ») */
-.rvg-on h1.page-title.solo, .rvg-on #main-content > .panel { display: none !important; }
+.rvg-on h1.page-title.solo, .rvg-on #main-content > .panel, .rvg-on #main-content > p { display: none !important; }
 .rvg { max-width: 1200px; margin: 0 auto; padding: 8px 0 40px; color: #e8e4d8; text-align: left; font-family: 'Poppins', sans-serif; }
 .rvg *, .rvg *::before, .rvg *::after { box-sizing: border-box; }
 .rvg a { text-decoration: none; color: inherit; }

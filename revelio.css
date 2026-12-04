@@ -3105,3 +3105,16 @@ body:has(.rvo) .statistics{display:none !important}
 
 /* Page groupe : pleine largeur (on lève aussi le plafond du #wrap) */
 .rvg-gon #wrap { max-width: none; }
+
+/* Page groupe : cartes membres en grand */
+.rvg-mc { gap: 24px; padding: 26px 34px; border-radius: 12px; }
+.rvg-mc::before { width: 4px; }
+.rvg-av { width: 96px; height: 96px; border-width: 3px; box-shadow: 0 0 0 7px rgba(var(--r),.12); font-size: 34px; }
+.rvg-mi { gap: 8px; }
+.rvg-mn { gap: 14px; }
+.rvg-mn b { font-size: 26px; letter-spacing: 1.2px; }
+.rvg-mn em { font-size: 11px; padding: 5px 12px; letter-spacing: 1.6px; }
+.rvg-mm { font-size: 15px; font-weight: 400; color: #a8a193; }
+.rvg-mx a, .rvg-mx label { width: 56px; height: 56px; font-size: 20px; }
+.rvg-mx input[type="checkbox"] { width: 20px; height: 20px; }
+@media (max-width: 900px) { .rvg-av { width: 72px; height: 72px; } .rvg-mn b { font-size: 21px; } .rvg-mc { padding: 20px; } }

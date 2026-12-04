@@ -2910,3 +2910,39 @@ body:has(.rvo) .statistics{display:none !important}
 /* post 2 : le bandeau remplace l'ancienne colonne */
 .rv-pd .pd-lk .pd-ti h2{font-size:38px}
 .rv-pd .pd-lk .pd-bd{min-height:190px}
+
+/* REVELIO — menu latéral (nav.rv-menu), construit par window.__rvMenu (revelio.js) */
+.rv-scrim{position:fixed;left:0;right:0;top:64px;bottom:0;z-index:39;display:none;background:rgba(4,3,2,.6)}
+.rv-scrim.rv-open{display:block}
+.rv-menu{position:fixed;top:64px;left:0;bottom:0;z-index:40;width:360px;max-width:100%;box-sizing:border-box;display:none;flex-direction:column;background:#070605;border-right:1px solid rgba(217,179,106,.28);box-shadow:18px 0 48px rgba(0,0,0,.45)}
+.rv-menu.rv-open{display:flex}
+.rv-ms{display:flex;align-items:center;gap:10px;margin:16px 18px 6px;height:42px;padding:0 14px;box-sizing:border-box;border:1px solid rgba(217,179,106,.25);border-radius:99px;background:rgba(255,255,255,.03);color:#d9b36a}
+.rv-ms svg{width:15px;height:15px;flex:none}
+.rv-ms input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;color:#e8e4d8;font:400 13px 'Poppins','Helvetica Neue',Arial,sans-serif}
+.rv-ms input::placeholder{color:#8a8375}
+.rv-mb{flex:1;overflow-y:auto;padding:0 0 6px}
+.rv-mt{display:flex;align-items:center;gap:10px;padding:14px 22px 6px;font:700 9.5px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:#d9b36a}
+.rv-mt:before{content:'';width:6px;height:6px;transform:rotate(45deg);background:#d9b36a;flex:none}
+.rv-mt:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(217,179,106,.35),transparent)}
+.rv-menu .rv-mb a{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:5px 22px;box-sizing:border-box;border-left:3px solid transparent;text-transform:none;letter-spacing:0;color:#e4dfd0!important;text-decoration:none!important}
+.rv-menu .rv-mb a b{font:600 12.5px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.rv-menu .rv-mb a small{font:400 11px/1.3 'Poppins','Helvetica Neue',Arial,sans-serif;color:#8f8878}
+.rv-menu .rv-mb a:hover{background:rgba(217,179,106,.06)}
+.rv-menu .rv-mb a.rv-cur{border-left-color:#d9b36a;background:rgba(217,179,106,.1)}
+.rv-menu .rv-mb a.rv-cur b{color:#f1d9a0}
+.rv-subs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 22px 10px 35px}
+.rv-menu .rv-subs a{display:inline-block;min-height:0;padding:6px 10px;border:1px solid rgba(217,179,106,.25);border-radius:99px;font:700 9px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#d8cfb8!important;background:none}
+.rv-menu .rv-subs a.rv-cur{border-color:#d9b36a;color:#f1d9a0!important;background:rgba(217,179,106,.12)}
+.rv-mf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 22px 14px;border-top:1px solid rgba(217,179,106,.22)}
+.rv-menu .rv-mf a{display:block;padding:0;min-height:0;border:0;background:none;text-decoration:none!important}
+.rv-menu .rv-mf a.rv-mu{display:flex;align-items:center;gap:12px;min-width:0}
+.rv-mav{width:36px;height:36px;border-radius:50%;border:1px solid rgba(217,179,106,.6);background:radial-gradient(circle at 35% 30%,#5b6b86,#232a38);flex:none}
+.rv-mu span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rv-mu b{font:600 13px 'Montserrat','Helvetica Neue',Arial,sans-serif;color:#f1ead6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-mu small{font:700 9px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#a8a193}
+.rv-menu .rv-mf a.rv-adm{width:100%;font:700 9px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#a8a193!important}
+.rv-menu .rv-mf a.rv-g1{padding:9px 16px;border:1px solid rgba(217,179,106,.4);border-radius:99px;font:700 10px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#e4dfd0!important}
+.rv-menu .rv-mf a.rv-g2{padding:9px 16px;border-radius:99px;background:#d9b36a;font:700 10px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#16110a!important}
+.rv-menu .rv-mf a.rv-out{margin-left:auto;font:700 9.5px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#8a8375!important;white-space:nowrap}
+.rv-menu .rv-mf a.rv-out:hover{color:#d9b36a!important}
+@media (max-width:600px){.rv-menu{width:100%;border-right:0}}

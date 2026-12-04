@@ -2878,3 +2878,58 @@
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 60); }); } else { setTimeout(run, 60); }
 })();
+
+/* REVELIO — contenu du menu latéral : appelé par le script de la barre du haut (template overall_header) */
+window.__rvMenu = function (menu, by, top, burger, el, icon) {
+	var scrim = el('div', 'rv-scrim');
+	function href(a, d) { return a ? a.getAttribute('href') : d; }
+	function isCur(h) { var p = location.pathname; return h === '/' ? (p === '/' || p === '/forum') : (p.indexOf(h) === 0); }
+	function item(h, title, desc, ext) {
+		var c = el('a', isCur(h) ? 'rv-cur' : ''); c.href = h; if (ext) { c.target = '_blank'; c.rel = 'noopener'; }
+		var b = el('b'); b.textContent = title; c.appendChild(b);
+		if (desc) { var s = el('small'); s.textContent = desc; c.appendChild(s); }
+		return c;
+	}
+	var SUBS = [['Contexte', '/h10-guidebook-le-contexte-et-la-chronologie'], ['Monde', '/h11-guidebook-le-monde-de-gellert'], ['Grandir', '/h12-guidebook-grandir-et-etudier'], ['Personnage', '/h13-guidebook-creer-son-personnage'], ['Sorts', '/h6-guidebook-sorts-et-sortileges'], ['Potions', '/h16-test-guidebook-potions-et-philtres'], ['FAQ', '/h14-guidebook-questions-frequentes']];
+	var GR = [
+		['Jouer', [[href(by.accueil, '/'), 'Accueil', 'Les nouvelles du forum'], ['/h2-modele-de-presentation', 'Nouvelle présentation', 'Le gabarit pour créer ton personnage'], ['/h3-modele-de-journal', 'Mon journal', 'Ton carnet de personnage'], ['/t14-listing-des-avatars', 'Bottin des avatars', 'Les visages déjà pris'], ['/h8-absences-pauses', 'Absences & pauses', 'Prévenir avant de t’éclipser']]],
+		['Découvrir', [['/h5-guidebook', 'Guide du sorcier', 'Univers, maisons, sorts, potions', SUBS], ['/h1-hauts-faits', 'Hauts-faits', 'Les distinctions à décrocher'], ['/h7-la-gazette-du-sorcier', 'Gazette', 'La presse sorcière de Revelio']]],
+		['Communauté', [[href(by.membres, '/memberlist'), 'Membres', 'La liste des sorciers inscrits'], [href(by.groupes, '/groups'), 'Groupes', 'Maisons, Ministère, clubs'], ['https://discord.gg/Hr24pPb9GU', 'Discord', 'Rejoindre le serveur ↗', null, true]]]
+	];
+	var ms = el('form', 'rv-ms'); ms.method = 'get'; ms.action = '/search'; ms.setAttribute('role', 'search');
+	ms.innerHTML = icon('<circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path>', 1.8) + '<input type="search" name="search_keywords" aria-label="Rechercher sur le forum" placeholder="Rechercher…" autocomplete="off">';
+	menu.appendChild(ms);
+	var mb = el('div', 'rv-mb');
+	GR.forEach(function (g) {
+		var t = el('div', 'rv-mt'); t.textContent = g[0]; mb.appendChild(t);
+		g[1].forEach(function (it) {
+			var a = item(it[0], it[1], it[2], it[4]);
+			if (it[3]) { it[3].forEach(function (s) { if (isCur(s[1])) { a.className = 'rv-cur'; } }); }
+			mb.appendChild(a);
+			if (it[3]) { var sw = el('div', 'rv-subs'); it[3].forEach(function (s) { var sa = el('a', isCur(s[1]) ? 'rv-cur' : ''); sa.href = s[1]; sa.textContent = s[0]; sw.appendChild(sa); }); mb.appendChild(sw); }
+		});
+	});
+	menu.appendChild(mb);
+	var guest = !by.out && !by.profil;
+	var LG = (by.login && by.login.getAttribute('href')) || '/login', RG = (by.reg && by.reg.getAttribute('href')) || '/register';
+	var mf = el('div', 'rv-mf');
+	if (guest) {
+		var g1 = el('a', 'rv-g1'); g1.href = LG; g1.textContent = 'Se connecter'; mf.appendChild(g1);
+		var g2 = el('a', 'rv-g2'); g2.href = RG; g2.textContent = 'S’inscrire'; mf.appendChild(g2);
+	} else {
+		var mu = el('a', 'rv-mu'); mu.href = href(by.profil, '/profile?mode=editprofile');
+		mu.appendChild(el('i', 'rv-mav'));
+		var nm = el('span'), nb = el('b'), ns = el('small');
+		nb.textContent = (window._userdata && window._userdata.username) || 'Mon compte'; ns.textContent = 'Mon profil';
+		nm.appendChild(nb); nm.appendChild(ns); mu.appendChild(nm); mf.appendChild(mu);
+		if (by.out) { var ot = el('a', 'rv-out'); ot.href = by.out.getAttribute('href'); ot.textContent = 'Méfait Accompli'; mf.appendChild(ot); }
+		var adm = document.querySelector('a[href^="/admin"]');
+		if (adm) { var ad = el('a', 'rv-adm'); ad.href = adm.getAttribute('href'); ad.textContent = 'Panneau d’administration'; mf.appendChild(ad); }
+	}
+	menu.appendChild(mf);
+	top.appendChild(scrim);
+	function setOpen(o) { menu.className = 'rv-menu' + (o ? ' rv-open' : ''); scrim.className = 'rv-scrim' + (o ? ' rv-open' : ''); burger.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+	burger.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.className.indexOf('rv-open') < 0); });
+	document.addEventListener('click', function (e) { if (!menu.contains(e.target)) { setOpen(false); } });
+	document.addEventListener('keydown', function (e) { if (e.keyCode === 27) { setOpen(false); } });
+};

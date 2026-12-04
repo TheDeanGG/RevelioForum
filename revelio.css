@@ -3141,3 +3141,9 @@ body:has(.rvo) .statistics{display:none !important}
 .rvg-mx { gap: 8px; min-width: 0; }
 .rvg-mx a { width: 44px; height: 44px; font-size: 17px; }
 .rvg-mx input[type="checkbox"] { width: 20px; height: 20px; }
+
+/* Cartes membres : avatar 64 px */
+.rvg-av { width: 64px; height: 64px; box-shadow: 0 0 0 4px rgba(var(--r),.12); font-size: 24px; }
+.rvg-mc { gap: 16px; padding: 16px 22px; }
+.rvg-mn b { font-size: 19px; }
+.rvg-mx a { width: 40px; height: 40px; font-size: 15px; }

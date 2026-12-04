@@ -3078,7 +3078,7 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 			mh += '<div class="rvg-mc" data-i="' + idx + '"><a class="rvg-av" href="' + esc(m.href) + '">' + esc(m.n.charAt(0).toUpperCase()) + '</a><div class="rvg-mi"><div class="rvg-mn"><a href="' + esc(m.href) + '"><b>' + esc(m.n) + '</b></a>' + (m.lead ? '<em>Modérateur</em>' : '') + '</div><span class="rvg-mm">' + (m.loc ? '⌖ ' + esc(m.loc) + ' · ' : '') + m.posts + ' messages</span></div><div class="rvg-mx">' + (m.pm ? '<a href="' + esc(m.pm) + '" title="Message privé">✉</a>' : '') + (m.box ? '<label title="Sélectionner"></label>' : '') + '</div></div>';
 		});
 		if (last !== null) { mh += '</div>'; }
-		if (!members.length || !members.some(function (m) { return !m.lead; })) { mh += '<div class="rvg-none">Ce groupe n’a pas encore de membres.</div>'; }
+		if (!members.length || !members.some(function (m) { return !m.lead; })) { mh += '<div class="rvg-none">' + (members.length ? 'Aucun autre membre pour le moment.' : 'Ce groupe n’a pas encore de membres.') + '</div>'; }
 		mem.innerHTML = mh;
 		[].forEach.call(mem.querySelectorAll('.rvg-mc'), function (card) { var m = members[+card.getAttribute('data-i')], lb = card.querySelector('.rvg-mx label'); if (m && m.box && lb) { lb.appendChild(m.box); } card.style.setProperty('--c', col); card.style.setProperty('--r', rgb(col)); });
 		var pf = document.querySelector('form[name="post"]');

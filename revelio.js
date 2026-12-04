@@ -3073,8 +3073,10 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 		/* membres en cartes */
 		var mem = document.createElement('div'); mem.className = 'rvg-mem';
 		var mh = '<div class="rvg-sec"><i></i>Membres du groupe</div>', last = null;
+		members = members.map(function (m, i) { return { m: m, i: i }; }).sort(function (a, b) { return ((b.m.lead ? 1 : 0) - (a.m.lead ? 1 : 0)) || (a.i - b.i); }).map(function (o) { return o.m; });
 		members.forEach(function (m, idx) {
-			if (m.sec !== last) { mh += (last !== null ? '</div>' : '') + (m.sec && !/^membres du groupe$/i.test(m.sec) && !m.lead ? '<p class="rvg-lbl">' + esc(m.sec) + '</p>' : (m.lead ? '' : '')) + '<div class="rvg-mgrid">'; last = m.sec; }
+			if (last === null) { last = 'all'; mh += '<div class="rvg-mgrid">'; }
+			if (false) { mh += (last !== null ? '</div>' : '') + (m.sec && !/^membres du groupe$/i.test(m.sec) && !m.lead ? '<p class="rvg-lbl">' + esc(m.sec) + '</p>' : (m.lead ? '' : '')) + '<div class="rvg-mgrid">'; last = m.sec; }
 			mh += '<div class="rvg-mc" data-i="' + idx + '"><a class="rvg-av" href="' + esc(m.href) + '">' + esc(m.n.charAt(0).toUpperCase()) + '</a><div class="rvg-mi"><div class="rvg-mn"><a href="' + esc(m.href) + '"><b>' + esc(m.n) + '</b></a>' + (m.lead ? '<em>Modérateur</em>' : '') + '</div><span class="rvg-mm">' + (m.loc ? '⌖ ' + esc(m.loc) + ' · ' : '') + m.posts + ' messages</span></div><div class="rvg-mx">' + (m.pm ? '<a href="' + esc(m.pm) + '" title="Message privé">✉</a>' : '') + (m.box ? '<label title="Sélectionner"></label>' : '') + '</div></div>';
 		});
 		if (last !== null) { mh += '</div>'; }

@@ -2916,19 +2916,12 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	if (guest) {
 		var g1 = el('a', 'rv-g1'); g1.href = LG; g1.textContent = 'Se connecter'; mf.appendChild(g1);
 		var g2 = el('a', 'rv-g2'); g2.href = RG; g2.textContent = 'S’inscrire'; mf.appendChild(g2);
-	} else {
-		var mu = el('a', 'rv-mu'); mu.href = href(by.profil, '/profile?mode=editprofile');
-		mu.appendChild(el('i', 'rv-mav'));
-		var nm = el('span'), nb = el('b'), ns = el('small');
-		nb.textContent = (window._userdata && window._userdata.username) || 'Mon compte'; ns.textContent = 'Mon profil';
-		nm.appendChild(nb); nm.appendChild(ns); mu.appendChild(nm); mf.appendChild(mu);
-		if (by.out) { var ot = el('a', 'rv-out'); ot.href = by.out.getAttribute('href'); ot.textContent = 'Méfait Accompli'; mf.appendChild(ot); }
-		var adm = document.querySelector('a[href^="/admin"]');
-		if (adm) { var ad = el('a', 'rv-adm'); ad.href = adm.getAttribute('href'); ad.textContent = 'Panneau d’administration'; mf.appendChild(ad); }
 	}
-	menu.appendChild(mf);
+	if (guest) { menu.appendChild(mf); }
+	var cl = el('button', 'rv-close'); cl.type = 'button'; cl.setAttribute('aria-label', 'Fermer le menu'); cl.innerHTML = '<span>Fermer le menu</span>' + icon('<path d="M6 6l12 12M18 6L6 18"></path>', 1.8); menu.appendChild(cl);
 	top.appendChild(scrim);
 	function setOpen(o) { menu.className = 'rv-menu' + (o ? ' rv-open' : ''); scrim.className = 'rv-scrim' + (o ? ' rv-open' : ''); burger.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+	cl.addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); burger.focus(); });
 	burger.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.className.indexOf('rv-open') < 0); });
 	document.addEventListener('click', function (e) { if (!menu.contains(e.target)) { setOpen(false); } });
 	document.addEventListener('keydown', function (e) { if (e.keyCode === 27) { setOpen(false); } });

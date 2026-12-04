@@ -3147,3 +3147,8 @@ body:has(.rvo) .statistics{display:none !important}
 .rvg-mc { gap: 16px; padding: 16px 22px; }
 .rvg-mn b { font-size: 19px; }
 .rvg-mx a { width: 40px; height: 40px; font-size: 15px; }
+
+/* Menu latéral : bouton « Fermer » en pied de menu */
+.rv-menu .rv-close{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:none;padding:14px 22px;margin:0;border:0;border-top:1px solid rgba(217,179,106,.22);background:none;color:#a8a193;cursor:pointer;font:700 10px 'Montserrat','Helvetica Neue',Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase}
+.rv-menu .rv-close svg{width:14px;height:14px;stroke:currentColor;fill:none}
+.rv-menu .rv-close:hover{color:#d9b36a;background:rgba(217,179,106,.06)}

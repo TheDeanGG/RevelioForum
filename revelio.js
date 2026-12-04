@@ -2933,3 +2933,85 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	document.addEventListener('click', function (e) { if (!menu.contains(e.target)) { setOpen(false); } });
 	document.addEventListener('keydown', function (e) { if (e.keyCode === 27) { setOpen(false); } });
 };
+
+/* REVELIO — page Groupes (/groups) : refait la présentation à partir de la liste Forumactif (liens, formulaire « Rejoindre » conservés) */
+(function () {
+	function go() {
+		var list = document.querySelector('ul.group_list'), h1 = document.querySelector('h1.page-title');
+		if (!list || !h1 || document.getElementById('rvg')) { return; }
+		var BASE = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/ecussons/';
+		var INFO = {
+			'gryffondor': ['Gryffondor.png', 'Courage, audace et loyauté.', 1], 'serdaigle': ['Serdaigle.png', 'Savoir, esprit et curiosité.', 1],
+			'serpentard': ['Serpentard.png', 'Ambition, ruse et détermination.', 1], 'poufsouffle': ['Poufsouffle.png', 'Travail, patience et justice.', 1],
+			'corps enseignant': ['Poudlard-4-maisons.png', 'Les professeurs de Poudlard'], 'ministère': ['Ministere-de-la-Magie.png', 'Aurors, juristes, fonctionnaires'],
+			'sorciers': ['sor.png', 'Le monde magique au quotidien'], 'mage noirs': ['mag.png', 'Ceux qui servent les ténèbres'],
+			'sans pouvoirs magiques': ['mol.png', 'Moldus et Cracmols'], 'administrateurs': [null, 'L’équipe qui fait tourner le forum'], 'modérateurs': [null, 'Ils veillent au bon déroulement du jeu']
+		};
+		var ORDER = ['gryffondor', 'serpentard', 'serdaigle', 'poufsouffle'];
+		function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+		function rgb(c) { var m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) { return '217,179,106'; } var n = parseInt(m[1], 16); return (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
+		function hexOf(c) { var m = /#[0-9a-f]{6}/i.exec(c || ''); return m ? m[0] : '#d9b36a'; }
+		var G = [].map.call(list.querySelectorAll('li'), function (li) {
+			var a = li.querySelector('a'); if (!a) { return null; }
+			var name = '', k; for (k = 0; k < a.childNodes.length; k++) { if (a.childNodes[k].nodeType === 3) { name += a.childNodes[k].nodeValue; } }
+			name = name.replace(/\s+/g, ' ').replace(/^ | $/g, '');
+			var key = name.toLowerCase(), inf = INFO[key] || [null, ''], d = li.querySelector('div'), t = d ? d.textContent : '', n = li.querySelector('span[id^="nb-users"]');
+			var col = hexOf((a.getAttribute('style') || '').replace(/^.*color:\s*/i, ''));
+			if (key === 'administrateurs') { col = '#d9b36a'; } if (key === 'modérateurs') { col = '#7fb4d6'; }
+			return { name: name, key: key, href: a.getAttribute('href'), c: col, r: rgb(col), img: inf[0] ? BASE + inf[0] : '', tag: inf[1], house: ORDER.indexOf(key) > -1, status: /invisible/i.test(t) ? 'Invisible' : (/ouvert/i.test(t) ? 'Ouvert' : (/ferm/i.test(t) ? 'Fermé' : '')), cnt: parseInt(n ? n.textContent : '0', 10) || 0 };
+		}).filter(Boolean);
+		if (!G.length) { return; }
+		var mineKeys = [].map.call(document.querySelectorAll('.panel ul.noList:not(.group_list) a'), function (a) { return a.getAttribute('href'); });
+		var houses = ORDER.map(function (k) { return G.filter(function (g) { return g.key === k; })[0]; }).filter(Boolean);
+		var others = G.filter(function (g) { return !g.house; });
+		var mine = G.filter(function (g) { return mineKeys.indexOf(g.href) > -1; });
+		var STAFF = '<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M100 18 178 160H22z"/><path d="M100 18v142"/><circle cx="100" cy="116" r="44"/></svg>';
+		function crest(g, cls) { return g.img ? '<img src="' + g.img + '" alt="" loading="lazy">' : STAFF; }
+		function unit(n) { return n > 1 ? 'membres' : 'membre'; }
+		var html = '<div class="rvg-bc"><a href="/">Revelio</a><span>›</span><b>Groupes</b></div>' +
+			'<div class="rvg-top"><div><h1 class="rvg-h1">Groupes</h1><p class="rvg-lead">Maisons, Ministère, factions : trouve ta place parmi les sorciers de REVELIO.</p></div>' +
+			'<div class="rvg-stats"><div class="rvg-st"><b>' + G.length + '</b><span>groupes</span></div><div class="rvg-st"><b>' + G.filter(function (g) { return g.status === 'Ouvert'; }).length + '</b><span>ouverts</span></div><div class="rvg-st"><b>' + mine.length + '</b><span>tes groupes</span></div></div></div>' +
+			'<div class="rvg-grid"><div class="rvg-main">' +
+			'<form class="rvg-search" onsubmit="return false"><i>⌕</i><input type="text" id="rvg-q" placeholder="Rechercher un groupe…" aria-label="Rechercher un groupe" autocomplete="off"><button type="button">Chercher</button></form>';
+		if (houses.length) {
+			html += '<div><div class="rvg-sec"><i></i>Les quatre maisons</div><div class="rvg-houses">' + houses.map(function (g) {
+				return '<a class="rvg-h" data-n="' + esc(g.key) + '" href="' + esc(g.href) + '" style="--c:' + g.c + ';--r:' + g.r + '"><span class="rvg-hg"></span><span class="rvg-hc">' + crest(g) + '</span><span class="rvg-hn">' + esc(g.name) + '</span><span class="rvg-orn"><i></i></span><span class="rvg-ht">' + esc(g.tag) + '</span>' +
+					'<span class="rvg-hf"><b>' + g.cnt + '</b><span>' + unit(g.cnt) + '</span>' + (mineKeys.indexOf(g.href) > -1 ? '<em>★ Ta maison</em>' : '') + '</span></a>';
+			}).join('') + '</div></div>';
+		}
+		if (others.length) {
+			html += '<div><div class="rvg-sec"><i></i>Factions et personnel</div><div class="rvg-list">' + others.map(function (g) {
+				return '<a class="rvg-r" data-n="' + esc(g.key) + '" href="' + esc(g.href) + '" style="--c:' + g.c + ';--r:' + g.r + '"><span class="rvg-rm" style="color:' + g.c + '">' + crest(g) + '</span><span class="rvg-rt"><b>' + esc(g.name) + '</b><span>' + esc(g.tag) + '</span></span>' +
+					(g.status === 'Invisible' ? '<span class="rvg-pill">Invisible</span>' : '') + '<span class="rvg-rn"><b>' + g.cnt + '</b><span>' + unit(g.cnt) + '</span></span><span class="rvg-ar">›</span></a>';
+			}).join('') + '</div></div>';
+		}
+		html += '<p class="rvg-empty" id="rvg-none">Aucun groupe ne correspond à ta recherche.</p></div><div class="rvg-side">';
+		if (mine.length) {
+			html += '<div class="rvg-box me"><p class="rvg-bt">Tes groupes</p><div class="rvg-mine">' + mine.map(function (g) {
+				return '<a class="rvg-m" href="' + esc(g.href) + '" style="--c:' + g.c + ';color:#e4dfd0"><span style="color:' + g.c + '">' + crest(g) + '</span>' + esc(g.name) + '</a>';
+			}).join('') + '</div></div>';
+		}
+		html += '<div class="rvg-box rvg-join" id="rvg-join"><p class="rvg-bt">Rejoindre un groupe</p></div>';
+		var tot = houses.reduce(function (a, g) { return a + g.cnt; }, 0);
+		if (tot) {
+			var acc = 0, stops = houses.map(function (g) { var x = acc / tot * 100; acc += g.cnt; return g.c + ' ' + x + '% ' + (acc / tot * 100) + '%'; }).join(',');
+			html += '<div class="rvg-box"><p class="rvg-bt">Équilibre des maisons</p><div class="rvg-bal"><div class="rvg-dn" style="background:conic-gradient(' + stops + ')"><span><b>' + tot + '</b><em>MEMBRES</em></span></div><div class="rvg-lg">' +
+				houses.map(function (g) { return '<div><i style="background:' + g.c + '"></i><span>' + esc(g.name) + '</span><b>' + Math.round(g.cnt / tot * 100) + ' %</b></div>'; }).join('') + '</div></div></div>';
+		}
+		html += '</div></div>';
+		var box = document.createElement('div'); box.id = 'rvg'; box.className = 'rvg'; box.innerHTML = html;
+		var form = document.querySelector('.panel form[action=""]') || document.querySelector('.panel form[method="get"]');
+		var jb = box.querySelector('#rvg-join');
+		if (form && jb) { jb.appendChild(form); var hint = document.createElement('div'); hint.className = 'rvg-hint'; hint.textContent = 'Les groupes ouverts se rejoignent depuis leur fiche.'; jb.appendChild(hint); } else if (jb) { jb.style.display = 'none'; }
+		h1.parentNode.insertBefore(box, h1.nextSibling);
+		document.body.className += ' rvg-on';
+		var q = box.querySelector('#rvg-q'), items = box.querySelectorAll('[data-n]'), none = box.querySelector('#rvg-none');
+		function filt() {
+			var v = (q.value || '').toLowerCase().replace(/^\s+|\s+$/g, ''), hit = 0, i;
+			for (i = 0; i < items.length; i++) { var ok = !v || items[i].getAttribute('data-n').indexOf(v) > -1; items[i].className = items[i].className.replace(/ ?rvg-dim/, '') + (ok ? '' : ' rvg-dim'); if (ok) { hit++; } }
+			none.style.display = hit ? 'none' : 'block';
+		}
+		q.addEventListener('input', filt); box.querySelector('.rvg-search button').addEventListener('click', filt);
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+})();

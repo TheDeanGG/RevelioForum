@@ -3032,7 +3032,7 @@ body:has(.rvo) .statistics{display:none !important}
 
 /* REVELIO — page d'un groupe (/gN-nom) : bandeau, chiffres clés, membres en cartes, gestion modérateur (construit par revelio.js, bloc « page d'un groupe ») */
 .rvg-gon h1.page-title, .rvg-gon #main-content > .panel, .rvg-gon #main-content > p { display: none !important; }
-.rvg-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "bc bc bc" "hero hero hero" "stats stats stats" "members members members" "type panel panel"; gap: 22px; max-width: 1200px; margin: 0 auto; padding: 8px 0 40px; color: #e8e4d8; text-align: left; font-family: 'Poppins', sans-serif; }
+.rvg-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "bc bc bc" "hero hero hero" "stats stats stats" "members members members" "type panel panel"; gap: 22px; max-width: none; margin: 0; padding: 8px 0 40px; color: #e8e4d8; text-align: left; font-family: 'Poppins', sans-serif; }
 .rvg-g *, .rvg-g *::before, .rvg-g *::after { box-sizing: border-box; }
 .rvg-g a { text-decoration: none; color: inherit; }
 .rvg-g form[name="post"] { display: contents; }
@@ -3102,3 +3102,6 @@ body:has(.rvo) .statistics{display:none !important}
 .rvg-gbt { grid-column: 1 / -1; }
 @media (max-width: 900px) { .rvg-g { grid-template-columns: 1fr; grid-template-areas: "bc" "hero" "stats" "members" "type" "panel"; } .rvg-mgrid { grid-template-columns: 1fr; } .rvg-hero { padding: 26px 18px; } .rvg-hr { gap: 18px; } .rvg-gc { width: 120px; height: 132px; } .rvg-gn { font-size: 32px; } .rvg-gd { font-size: 18px; } .rvg-stats3 { grid-template-columns: 1fr; } }
 .rvg-mgrid > .rvg-mc:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Page groupe : pleine largeur (on lève aussi le plafond du #wrap) */
+.rvg-gon #wrap { max-width: none; }

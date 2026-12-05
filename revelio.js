@@ -1852,7 +1852,46 @@
 		var L = document.querySelectorAll('.post .content:not([data-rvh])'), i;
 		for (i = 0; i < L.length; i++) { L[i].setAttribute('data-rvh', '1'); mk(L[i], i); }
 	}
-	function run() { page(); posts(); }
+	/* --- staff : proposition du Choixpeau IA sur une fiche de présentation (window.RV_CHOIXPEAU_URL requis) --- */
+	function staffChx() {
+		var CHX = String(window.RV_CHOIXPEAU_URL || '').replace(/\/+$/, ''), ud = window._userdata || {};
+		if (!CHX || !(ud.user_level == 1 || ud.user_level == 2) || !isPres() || document.querySelector('.rv-chx')) { return; }
+		var first = document.querySelector('.post .content'); if (!first) { return; }
+		var box = document.createElement('div'); box.className = 'rv-chx';
+		var code = ''; try { code = localStorage.getItem('rv_chx_staff') || ''; } catch (e) { }
+		box.innerHTML = '<div class="chx-hd"><b>Choixpeau · proposition staff</b><span>Visible du staff seulement</span></div><div class="chx-bd">' +
+			(code ? '' : '<label>Code staff du Choixpeau<input type="password" class="chx-code" autocomplete="off"></label>') +
+			'<button type="button" class="chx-go">Consulter le Choixpeau</button></div>';
+		var anchor = document.querySelector('.rv-fiche') || first; anchor.parentNode.insertBefore(box, anchor);
+		var bd = box.querySelector('.chx-bd');
+		box.querySelector('.chx-go').onclick = function () {
+			var ci = box.querySelector('.chx-code'); if (ci) { code = ci.value.replace(/^\s+|\s+$/g, ''); if (!code) { ci.focus(); return; } }
+			bd.innerHTML = '<p class="chx-wait">Le Choixpeau lit la fiche…</p>';
+			var x = new XMLHttpRequest(); x.open('POST', CHX + '/fiche'); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-Staff-Code', code); x.timeout = 120000;
+			x.onload = function () {
+				var d = null; try { d = JSON.parse(x.responseText); } catch (e) { }
+				if (x.status === 401) { try { localStorage.removeItem('rv_chx_staff'); } catch (e) { } }
+				if (x.status !== 200 || !d || !d.scores) { bd.innerHTML = '<p class="chx-err">' + esc((d && d.erreur) || 'Erreur ' + x.status) + '</p>'; return; }
+				try { localStorage.setItem('rv_chx_staff', code); } catch (e) { }
+				show(d);
+			};
+			x.onerror = x.ontimeout = function () { bd.innerHTML = '<p class="chx-err">Le Choixpeau ne répond pas.</p>'; };
+			var tx = first.innerText || ''; if (tx.length < 200) { tx = first.textContent || ''; } x.send(JSON.stringify({ texte: tx }));
+		};
+		function li(a) { return a && a.length ? '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
+		function show(d) {
+			var hk = norm(d.maison_proposee), pn = document.querySelector('.rv-fiche .pp-name'), nm = pn ? (pn.innerText || pn.textContent).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '') : '';
+			var bars = KEYS.map(function (k) { var v = Math.max(0, Math.min(100, +d.scores[H[k].n] || 0)); return '<div class="chx-bar' + (k === hk ? ' on' : '') + '"><span>' + H[k].n + '</span><div><i style="width:' + v + '%;background:' + H[k].c + '"></i></div><em>' + v + '</em></div>'; }).join('');
+			bd.innerHTML = '<p class="chx-prop">Proposition : <b style="color:' + (H[hk] ? H[hk].c : 'inherit') + '">' + esc(d.maison_proposee) + '</b> · confiance ' + esc(d.confiance) + (d.etudiant ? '' : ' · <b>non étudiant</b>, faction : ' + esc(d.faction)) + '</p>' + bars +
+				(d.indices && d.indices.length ? '<h4>Indices</h4>' + li(d.indices) : '') + (d.points_attention && d.points_attention.length ? '<h4>Points d’attention</h4>' + li(d.points_attention) : '') + (d.souhait_joueur ? '<h4>Souhait du joueur</h4><p>' + esc(d.souhait_joueur) + '</p>' : '') +
+				(d.etudiant ? '<div class="chx-val"><label>Élève<input type="text" class="chx-n" value="' + esc(nm) + '"></label><label>Maison<select class="chx-h">' + KEYS.map(function (k) { return '<option value="' + k + '"' + (k === hk ? ' selected' : '') + '>' + H[k].n + '</option>'; }).join('') + '</select></label><button type="button" class="chx-bb">Copier le BBCode de répartition</button></div><p class="chx-note">Colle-le en réponse à la fiche : la cérémonie se jouera pour le membre.</p>' : '');
+			var bb = bd.querySelector('.chx-bb'); if (bb) { bb.onclick = function () {
+				var t = '[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : ' + bd.querySelector('.chx-n').value + '\nMaison : ' + H[bd.querySelector('.chx-h').value].n, ta = document.createElement('textarea');
+				ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); bb.textContent = 'Copié !'; } catch (e) { } document.body.removeChild(ta);
+			}; }
+		}
+	}
+	function run() { page(); posts(); staffChx(); }
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 80); }); } else { setTimeout(run, 80); }
 })();
 
@@ -1871,22 +1910,26 @@
 		{ t: 'Un objet ensorcelé t’est offert. Lequel choisis-tu ?', o: [['Une épée qui ne s’émousse jamais.', [G]], ['Un livre qui répond à toutes les questions.', [R]], ['Un miroir qui révèle les intentions de chacun.', [S]], ['Un jardin où tout pousse, même en hiver.', [P]]] }
 	];
 	var HC = { gryffondor: '#d65a6b', serdaigle: '#6fb0cf', serpentard: '#5fc4a0', poufsouffle: '#d9b650' };
+	/* Choixpeau IA : actif seulement si l'adresse du service est définie (window.RV_CHOIXPEAU_URL, dans overall_header). */
+	var CHX = String(window.RV_CHOIXPEAU_URL || '').replace(/\/+$/, '');
 	function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 	function mount() {
 		var root = document.getElementById('rv-quiz'); if (!root || root.getAttribute('data-rv')) { return; } root.setAttribute('data-rv', '1');
-		var ud = window._userdata || {}, st = { i: -1, sc: { gryffondor: 0, serdaigle: 0, serpentard: 0, poufsouffle: 0 }, name: (ud.user_id > 0 && ud.username) ? ud.username : '' };
+		var ud = window._userdata || {}, st = { i: -1, sc: { gryffondor: 0, serdaigle: 0, serpentard: 0, poufsouffle: 0 }, rep: [], ai: null, name: (ud.user_id > 0 && ud.username) ? ud.username : '' };
+		var useAI = !!CHX && ud.user_id > 0;
 		var stage = document.createElement('div'); stage.className = 'rv-qzstage'; stage.style.setProperty('--bg', 'url(' + QB + 'img/lieux/bibliotheque.jpg)');
 		var motes = '', mi; for (mi = 0; mi < 18; mi++) { motes += '<i style="left:' + Math.round(Math.random() * 100) + '%;width:' + (2 + Math.round(Math.random() * 3)) + 'px;height:' + (2 + Math.round(Math.random() * 3)) + 'px;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's;animation-duration:' + (9 + Math.random() * 9).toFixed(1) + 's"></i>'; }
 		stage.innerHTML = '<div class="qz-motes">' + motes + '</div>'; if (window.RVMusic) { var mbt = window.RVMusic.button(); mbt.className += ' qz-music'; stage.appendChild(mbt); }
 		var box = document.createElement('div'); box.className = 'rv-quiz'; stage.appendChild(box); root.appendChild(stage);
 		function swap(html, cls) { box.className = 'rv-quiz out'; setTimeout(function () { box.className = 'rv-quiz in ' + (cls || ''); box.innerHTML = html; bind(); }, 320); }
 		var REA = ['Hmm… intéressant.', 'Ah, je vois…', 'Voilà qui en dit long.', 'Oh, tiens, tiens…', 'Curieux… très curieux.', 'Je note, je note…'], INT = ['Voyons voir… une première question.'];
+		if (!document.getElementById('rv-imfell')) { var lkf = document.createElement('link'); lkf.id = 'rv-imfell'; lkf.rel = 'stylesheet'; lkf.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap'; document.head.appendChild(lkf); }
 		function hatBlk(txt, big) { var R = window.RVHat; return '<div class="qz-hatw' + (big ? ' big' : '') + '"><div class="qz-hat">' + (R ? R.face('neu1') : '') + '</div><div class="qz-sub">' + txt + '</div></div>'; }
 		function speak(mood, ms) { var R = window.RVHat, e = box.querySelector('.qz-hat'); if (!R || !e) { return; } R.talk(e, R.M[mood]); if (ms) { setTimeout(function () { if (e.isConnected !== false) { R.idle(e, R.IDLE[mood]); } }, ms); } }
 		function dots() { var s = ''; for (var k = 0; k < Q.length; k++) { s += '<i class="' + (k < st.i ? 'd' : k === st.i ? 'n' : '') + '"></i>'; } return '<div class="qz-dots">' + s + '</div>'; }
 		function intro() {
-			st.i = -1; st.sc = { gryffondor: 0, serdaigle: 0, serpentard: 0, poufsouffle: 0 };
+			st.i = -1; st.sc = { gryffondor: 0, serdaigle: 0, serpentard: 0, poufsouffle: 0 }; st.rep = []; st.ai = null; st.aiErr = '';
 			setTimeout(function () { speak('warm', 2600); }, 360); swap(hatBlk('Approche, jeune sorcier… Je t’attendais.', 1) + '<div class="qz-eye">Le Choixpeau magique</div><h2>Quelle est ta <em>maison</em> ?</h2><p class="qz-p">Sept questions, pas de bonne réponse. Réponds avec ton instinct : le Choixpeau écoute ce que tu es vraiment.</p>' +
 				'<div class="qz-crests">' + ['Gryffondor', 'Serdaigle', 'Serpentard', 'Poufsouffle'].map(function (n) { return '<img alt="' + n + '" src="' + QB + 'img/ecussons/' + n + '.png">'; }).join('') + '</div><label class="qz-lab">Ton nom de sorcier<input id="qz-n" type="text" maxlength="60" placeholder="Prénom Nom" value="' + esc(st.name) + '"></label><button type="button" class="qz-go" data-a="start">Commencer</button>', 'qz-intro');
 		}
@@ -1899,8 +1942,32 @@
 		}
 		function pick(k) {
 			var q = Q[st.i], o = q._cur[k], hs = q.bin ? o[2] : o[1], w = q.bin ? 1 : 2; hs.forEach(function (x) { st.sc[x] += w; });
-			st.i++; if (st.i < Q.length) { ask(); } else { verdict(); }
+			st.rep.push({ q: q.t, a: q.bin ? o[0] + ' (' + o[1] + ')' : o[0] });
+			st.i++; if (st.i < Q.length) { ask(); } else if (useAI) { libre(); } else { verdict(); }
 		}
+		/* Étape facultative : le membre parle de lui, puis le Choixpeau IA lit le tout. */
+		function libre() {
+			setTimeout(function () { speak('think', 2200); }, 360);
+			swap(hatBlk('Avant de trancher… parle-moi de toi, si tu le veux.', 1) + '<div class="qz-eye">Le Choixpeau t’écoute</div><h3>Qui es-tu, au fond ?</h3><p class="qz-p">Ton caractère, ce que tu veux, ce que tu crains, ce que tu caches. Quelques lignes suffisent ; tu peux aussi laisser vide.</p>' +
+				'<label class="qz-lab">Ton personnage sera<select id="qz-prof"><option value="etudiant">un étudiant de Poudlard</option><option value="autre">autre : professeur, Ministère, sorcier, sans pouvoirs…</option></select></label><textarea id="qz-libre" class="qz-bb qz-libre" rows="6" maxlength="3000" placeholder="Je suis…"></textarea><div class="qz-row"><button type="button" class="qz-go" data-a="ai">Laisser le Choixpeau lire</button></div>', 'qz-q');
+		}
+		function demander(texte, profil) {
+			swap(hatBlk('Hmm…', 1) + '<div class="qz-eye">Le Choixpeau délibère</div>', 'qz-w');
+			var L = ['Hmm… voyons ce que tu caches…', 'Difficile, très difficile…', 'Je crois que je tiens ma réponse.'], k = 0, MO = ['think', 'stern', 'warm'], fini = false;
+			function tick() { var sub = box.querySelector('.qz-sub'); if (!fini && sub) { speak(MO[k % 3]); sub.textContent = L[k % 3]; k++; setTimeout(tick, 1800); } }
+			setTimeout(tick, 700);
+			var x = new XMLHttpRequest(); x.open('POST', CHX + '/repartition'); x.setRequestHeader('Content-Type', 'application/json'); x.timeout = 90000;
+			x.onload = function () {
+				fini = true; var d = null; try { d = JSON.parse(x.responseText); } catch (e) { }
+				var hk = d && d.maison ? norm(d.maison) : '';
+				if (x.status === 200 && HC[hk]) { st.ai = d; ceremonie(hk); }
+				else { st.aiErr = (d && d.erreur) || 'Le Choixpeau est muet pour le moment.'; verdict(); }
+			};
+			x.onerror = x.ontimeout = function () { fini = true; st.aiErr = 'Le Choixpeau est muet pour le moment.'; verdict(); };
+			x.send(JSON.stringify({ user_id: ud.user_id, username: st.name || ud.username, profil: profil, reponses: st.rep, texte: texte }));
+		}
+		function norm(s) { s = String(s || '').toLowerCase(); return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s; }
+		function ceremonie(h) { if (window.RVHat) { window.RVHat.play({ name: st.name || 'jeune sorcier', house: h }, function () { result(h); }); } else { result(h); } }
 		function verdict() {
 			var mx = Math.max.apply(null, Object.keys(st.sc).map(function (k) { return st.sc[k]; })), top = Object.keys(st.sc).filter(function (k) { return st.sc[k] === mx; }), h = top[Math.floor(Math.random() * top.length)];
 			swap(hatBlk('Hmm…', 1) + '<div class="qz-eye">Le Choixpeau délibère</div>', 'qz-w'); var MO = ['think', 'stern', 'warm'];
@@ -1911,8 +1978,16 @@
 		}
 		function result(h) {
 			var I = window.RVHat ? window.RVHat.houses[h] : { n: h, tag: '' }, total = Object.keys(st.sc).reduce(function (a, k) { return a + st.sc[k]; }, 0) || 1;
+			if (st.ai) {
+				var A = st.ai, alt = norm(A.maison_hesitee), altN = HC[alt] && alt !== h && window.RVHat ? window.RVHat.houses[alt].n : '';
+				swap('<div class="qz-eye" style="color:' + HC[h] + '">Le verdict du Choixpeau</div><h2 style="--hc:' + HC[h] + '">' + (A.faction && A.faction !== 'aucune' ? esc(st.name || 'Toi') + ', ta place est : <em style="color:' + HC[h] + '">' + esc(A.faction) + '</em></h2><p class="qz-p">Autrefois, le Choixpeau t’aurait envoyé à ' + I.n + '.</p>' : esc(st.name || 'Toi') + ', tu irais à <em style="color:' + HC[h] + '">' + I.n + '</em></h2>') +
+					'<div class="qz-p qz-verdict"><div class="qz-vtxt">' + esc(A.verdict).replace(/\n+/g, '<br>') + '</div><div class="qz-vsig">— le Choixpeau magique</div><img class="qz-cire" alt="" src="https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/cire.png"></div>' + (altN ? '<p class="qz-p"><small>Le Choixpeau a hésité avec ' + altN + '.</small></p>' : '') +
+					'<p class="qz-p">Ce verdict t’oriente : la Répartition officielle de ton personnage reste décidée par le staff, selon ta présentation.</p>' +
+					'<div class="qz-row"><button type="button" class="qz-go" data-a="again">Recommencer</button><button type="button" class="qz-go alt" data-a="copy">Copier mon résultat</button></div><textarea id="qz-bb" class="qz-bb" readonly rows="2">Verdict du Choixpeau : ' + (A.faction && A.faction !== 'aucune' ? esc(A.faction) + ' (maison : ' + I.n + ')' : I.n) + '</textarea>', 'qz-res');
+				return;
+			}
 			var bars = Object.keys(st.sc).map(function (k) { var n = window.RVHat ? window.RVHat.houses[k].n : k; return '<div class="qz-bar"><span>' + n + '</span><div><i style="width:' + Math.round(st.sc[k] / total * 100) + '%;background:' + HC[k] + '"></i></div><em>' + Math.round(st.sc[k] / total * 100) + ' %</em></div>'; }).join('');
-			swap('<div class="qz-eye" style="color:' + HC[h] + '">Résultat du quiz</div><h2 style="--hc:' + HC[h] + '">' + esc(st.name || 'Toi') + ', tu irais à <em style="color:' + HC[h] + '">' + I.n + '</em></h2><p class="qz-p">' + I.tag + '<br>Ce quiz t’oriente : la Répartition officielle de ton personnage reste décidée par le staff, selon ta présentation.</p>' + '<div class="qz-bars">' + bars + '</div>' +
+			swap('<div class="qz-eye" style="color:' + HC[h] + '">Résultat du quiz</div><h2 style="--hc:' + HC[h] + '">' + esc(st.name || 'Toi') + ', tu irais à <em style="color:' + HC[h] + '">' + I.n + '</em></h2><p class="qz-p">' + (st.aiErr ? '<small>' + esc(st.aiErr) + ' Voici le résultat du quiz.</small><br>' : '') + I.tag + '<br>Ce quiz t’oriente : la Répartition officielle de ton personnage reste décidée par le staff, selon ta présentation.</p>' + '<div class="qz-bars">' + bars + '</div>' +
 				'<div class="qz-row"><button type="button" class="qz-go" data-a="again">Refaire le quiz</button><button type="button" class="qz-go alt" data-a="copy">Copier mon résultat</button></div><textarea id="qz-bb" class="qz-bb" readonly rows="2">Quiz du Choixpeau : ' + I.n + '</textarea>', 'qz-res');
 		}
 		function bind() {
@@ -1922,6 +1997,7 @@
 					var a = this.getAttribute('data-a'), k = this.getAttribute('data-k');
 					if (a === 'start') { var n = box.querySelector('#qz-n'); st.name = n ? n.value.replace(/^\s+|\s+$/g, '') : ''; st.i = 0; ask(); }
 					else if (a === 'again') { intro(); }
+					else if (a === 'ai') { var t = box.querySelector('#qz-libre'); var pf = box.querySelector('#qz-prof'); demander(t ? t.value.replace(/^\s+|\s+$/g, '') : '', pf ? pf.value : 'etudiant'); }
 					else if (a === 'copy') { var b = box.querySelector('#qz-bb'); b.select(); try { document.execCommand('copy'); this.textContent = 'Copié !'; } catch (e) { } }
 					else if (k !== null) { pick(+k); }
 				};

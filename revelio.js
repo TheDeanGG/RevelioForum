@@ -1980,7 +1980,7 @@
 			if (st.ai) {
 				var A = st.ai, alt = norm(A.maison_hesitee), altN = HC[alt] && alt !== h && window.RVHat ? window.RVHat.houses[alt].n : '';
 				swap('<div class="qz-eye" style="color:' + HC[h] + '">Le verdict du Choixpeau</div><h2 style="--hc:' + HC[h] + '">' + (A.faction && A.faction !== 'aucune' ? esc(st.name || 'Toi') + ', ta place est : <em style="color:' + HC[h] + '">' + esc(A.faction) + '</em></h2><p class="qz-p">Autrefois, le Choixpeau t’aurait envoyé à ' + I.n + '.</p>' : esc(st.name || 'Toi') + ', tu irais à <em style="color:' + HC[h] + '">' + I.n + '</em></h2>') +
-					'<blockquote class="qz-p qz-verdict">' + esc(A.verdict).replace(/\n+/g, '<br>') + '</blockquote>' + (altN ? '<p class="qz-p"><small>Le Choixpeau a hésité avec ' + altN + '.</small></p>' : '') +
+					'<div class="qz-p qz-verdict">' + esc(A.verdict).replace(/\n+/g, '<br>') + '</div>' + (altN ? '<p class="qz-p"><small>Le Choixpeau a hésité avec ' + altN + '.</small></p>' : '') +
 					'<p class="qz-p">Ce verdict t’oriente : la Répartition officielle de ton personnage reste décidée par le staff, selon ta présentation.</p>' +
 					'<div class="qz-row"><button type="button" class="qz-go" data-a="again">Recommencer</button><button type="button" class="qz-go alt" data-a="copy">Copier mon résultat</button></div><textarea id="qz-bb" class="qz-bb" readonly rows="2">Verdict du Choixpeau : ' + (A.faction && A.faction !== 'aucune' ? esc(A.faction) + ' (maison : ' + I.n + ')' : I.n) + '</textarea>', 'qz-res');
 				return;

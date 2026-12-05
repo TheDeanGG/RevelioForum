@@ -3071,16 +3071,25 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 		}
 		/* membres en cartes */
 		var mem = document.createElement('div'); mem.className = 'rvg-mem';
-		var mh = '<div class="rvg-sec"><i></i>Membres du groupe</div>', last = null;
+		var mh = '<div class="rvg-sec"><i></i>Membres du groupe</div>';
+		/* les demandes d'adhésion (« Membres en attente ») ne sont pas des membres : section à part */
+		var isPend = function (m) { return /attente/i.test(m.sec || ''); };
+		var pend = members.filter(isPend);
+		members = members.filter(function (m) { return !isPend(m); });
 		members = members.map(function (m, i) { return { m: m, i: i }; }).sort(function (a, b) { return ((b.m.lead ? 1 : 0) - (a.m.lead ? 1 : 0)) || (a.i - b.i); }).map(function (o) { return o.m; });
-		members.forEach(function (m, idx) {
-			if (last === null) { last = 'all'; mh += '<div class="rvg-mgrid">'; }
-			if (false) { mh += (last !== null ? '</div>' : '') + (m.sec && !/^membres du groupe$/i.test(m.sec) && !m.lead ? '<p class="rvg-lbl">' + esc(m.sec) + '</p>' : (m.lead ? '' : '')) + '<div class="rvg-mgrid">'; last = m.sec; }
-			mh += '<div class="rvg-mc" data-i="' + idx + '"><a class="rvg-av" href="' + esc(m.href) + '">' + esc(m.n.charAt(0).toUpperCase()) + '</a><div class="rvg-mi"><div class="rvg-mn"><a href="' + esc(m.href) + '"><b>' + esc(m.n) + '</b></a>' + (m.lead ? '<em>Modérateur</em>' : '') + '</div><span class="rvg-mm">' + (m.loc ? '⌖ ' + esc(m.loc) + ' · ' : '') + m.posts + ' messages</span></div><div class="rvg-mx">' + (m.pm ? '<a href="' + esc(m.pm) + '" title="Message privé">✉</a>' : '') + (m.box ? '<label title="Sélectionner"></label>' : '') + '</div></div>';
-		});
-		if (last !== null) { mh += '</div>'; }
-		if (!members.length || !members.some(function (m) { return !m.lead; })) { mh += '<div class="rvg-none">' + (members.length ? 'Aucun autre membre pour le moment.' : 'Ce groupe n’a pas encore de membres.') + '</div>'; }
+		var nAct = members.length; members = members.concat(pend);
+		var card = function (m, idx) { return '<div class="rvg-mc" data-i="' + idx + '"><a class="rvg-av" href="' + esc(m.href) + '">' + esc(m.n.charAt(0).toUpperCase()) + '</a><div class="rvg-mi"><div class="rvg-mn"><a href="' + esc(m.href) + '"><b>' + esc(m.n) + '</b></a>' + (m.lead ? '<em>Modérateur</em>' : '') + '</div><span class="rvg-mm">' + (m.loc ? '⌖ ' + esc(m.loc) + ' · ' : '') + m.posts + ' messages</span></div><div class="rvg-mx">' + (m.pm ? '<a href="' + esc(m.pm) + '" title="Message privé">✉</a>' : '') + (m.box ? '<label title="Sélectionner"></label>' : '') + '</div></div>'; };
+		if (nAct) { mh += '<div class="rvg-mgrid">'; for (var k = 0; k < nAct; k++) { mh += card(members[k], k); } mh += '</div>'; }
+		if (!nAct || !members.slice(0, nAct).some(function (m) { return !m.lead; })) { mh += '<div class="rvg-none">' + (nAct ? 'Aucun autre membre pour le moment.' : 'Ce groupe n’a pas encore de membres.') + '</div>'; }
+		if (pend.length) {
+			mh += '<div class="rvg-sec rvg-pend-t"><i></i>Demandes en attente</div><div class="rvg-mgrid rvg-pend">';
+			for (var q = nAct; q < members.length; q++) { mh += card(members[q], q); }
+			mh += '</div>';
+		}
 		mem.innerHTML = mh;
+		/* boutons Approuver / Refuser : sortis du tableau masqué */
+		var pf0 = document.querySelector('form[name="post"]'), ap = pf0 && pf0.querySelector('input[name="approve"]');
+		if (pend.length && ap) { var apb = ap.parentNode; apb.className = 'rvg-pend-act'; mem.appendChild(apb); }
 		[].forEach.call(mem.querySelectorAll('.rvg-mc'), function (card) { var m = members[+card.getAttribute('data-i')], lb = card.querySelector('.rvg-mx label'); if (m && m.box && lb) { lb.appendChild(m.box); } card.style.setProperty('--c', col); card.style.setProperty('--r', rgb(col)); });
 		var pf = document.querySelector('form[name="post"]');
 		if (pf) { var fb = pf.querySelector('.forumbg-table'); if (fb) { fb.parentNode.insertBefore(mem, fb); } else { pf.insertBefore(mem, pf.firstChild); } box.appendChild(pf); } else { box.appendChild(mem); }

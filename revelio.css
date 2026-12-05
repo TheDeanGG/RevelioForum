@@ -3183,3 +3183,9 @@ body:has(.rvo) .statistics{display:none !important}
   #main-content #cp-main fieldset dd > input.inputbox,#main-content #cp-main fieldset dd > select,#main-content #cp-main fieldset dd .password-container{width:100% !important;max-width:none !important;box-sizing:border-box !important}
   #main-content #cp-main fieldset dd .password-container input.inputbox{flex:1 1 auto !important;min-width:0 !important;width:auto !important}
 }
+/* groupes : demandes d'adhésion en attente, séparées des membres */
+.rvg-pend-t { margin-top: 26px; }
+.rvg-pend .rvg-mc { border-style: dashed; opacity: .85; }
+.rvg-pend .rvg-mc::before { opacity: .45; }
+.rvg-pend-act { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin: 14px 0 0; }
+.rvg-pend-act input[name="deny"] { background: transparent; border: 1px solid rgba(214,90,107,.5); color: #d65a6b; }

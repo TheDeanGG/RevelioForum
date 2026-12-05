@@ -3173,3 +3173,13 @@ body:has(.rvo) .statistics{display:none !important}
 #main-content dl.faq dd a { color: #e8e4d8 !important; }
 #main-content dl.faq dd a:hover { color: #f0d28f !important; }
 #main-content dl.faq dd b { color: #f8f3e4; }
+
+/* Inscription / profil : champs pleine largeur quand la colonne est étroite */
+#main-content #cp-main{container-type:inline-size}
+@container (max-width:680px){
+  #main-content #cp-main fieldset{display:block !important}
+  #main-content #cp-main fieldset dl{grid-template-columns:minmax(0,1fr) !important;gap:8px 0 !important;width:100% !important;max-width:none !important;box-sizing:border-box !important}
+  #main-content #cp-main fieldset dl dt,#main-content #cp-main fieldset dl dd{width:100% !important;max-width:none !important;min-width:0 !important}
+  #main-content #cp-main fieldset dd > input.inputbox,#main-content #cp-main fieldset dd > select,#main-content #cp-main fieldset dd .password-container{width:100% !important;max-width:none !important;box-sizing:border-box !important}
+  #main-content #cp-main fieldset dd .password-container input.inputbox{flex:1 1 auto !important;min-width:0 !important;width:auto !important}
+}

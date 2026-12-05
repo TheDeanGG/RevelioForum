@@ -27,3 +27,5 @@ Petit service (Cloudflare Worker) qui garde la clé Anthropic et répond au foru
 - `MODEL` : `claude-opus-5-5` (≈ 2-3 centimes par verdict) ou `claude-haiku-5-5` (≈ 20 fois moins cher).
 - `LIMIT_MEMBER` (3/jour), `LIMIT_IP` (10/jour), `LIMIT_STAFF` (60/jour).
 - Les prompts sont dans `src/prompts.js` (maisons, factions, voix du Choixpeau).
+
+> Déploiement : Cloudflare Workers Builds, branche de production `choixpeau-ia`, Root directory `choixpeau`.

@@ -13,11 +13,9 @@ LIMIT_MEMBER = "3"
 LIMIT_IP = "10"
 LIMIT_STAFF = "60"
 
-# Compteurs anti-abus. Créer avec : npx wrangler kv namespace create CHOIXPEAU_KV
-# puis remplacer l'id ci-dessous par celui affiché.
+# Compteurs anti-abus (KV). Sans "id", Cloudflare crée l'espace automatiquement au premier déploiement.
 [[kv_namespaces]]
 binding = "KV"
-id = "REMPLACER_PAR_L_ID_DU_KV"
 
 # Secrets (jamais dans ce fichier) :
 #   npx wrangler secret put ANTHROPIC_API_KEY

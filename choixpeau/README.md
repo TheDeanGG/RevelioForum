@@ -9,18 +9,13 @@ Petit service (Cloudflare Worker) qui garde la clé Anthropic et répond au foru
 ## Mise en route (une fois)
 
 1. **Clé Anthropic** : sur https://console.anthropic.com, créer un compte, ajouter du crédit (5 $ minimum), régler un **plafond mensuel** (Settings > Limits), puis créer une clé d'API (Settings > API keys). Ne la colle nulle part ailleurs que dans l'étape 3.
-2. **Cloudflare** : créer un compte gratuit sur https://dash.cloudflare.com, puis, dans ce dossier :
-   ```
-   npm install
-   npx wrangler login
-   npx wrangler kv namespace create CHOIXPEAU_KV   # recopier l'id dans wrangler.toml
-   ```
-3. **Secrets** :
-   ```
-   npx wrangler secret put ANTHROPIC_API_KEY   # coller la clé
-   npx wrangler secret put STAFF_CODE          # un mot de passe pour le staff
-   ```
-4. **Déployer** : `npx wrangler deploy`. Wrangler affiche l'adresse, du type `https://revelio-choixpeau.<compte>.workers.dev`.
+2. **Cloudflare** : créer un compte gratuit sur https://dash.cloudflare.com.
+3. **Déployer depuis GitHub (sans terminal)** : Compute > Workers & Pages > Create > Import a repository, choisir `RevelioForum`, branche `choixpeau-ia` (puis `main` après fusion), **Root directory : `choixpeau`**, commande de déploiement `npx wrangler deploy`. L'espace KV des compteurs est créé tout seul.
+4. **Secrets** : dans le Worker > Settings > Variables and Secrets > Add, type **Secret** :
+   - `ANTHROPIC_API_KEY` : la clé Anthropic ;
+   - `STAFF_CODE` : un mot de passe pour le staff.
+   Puis relancer un déploiement. L'adresse du Worker est du type `https://revelio-choixpeau.<compte>.workers.dev`.
+   (Variante en ligne de commande : `npm install`, `npx wrangler login`, `npx wrangler secret put ANTHROPIC_API_KEY`, `npx wrangler secret put STAFF_CODE`, `npx wrangler deploy`.)
 5. **Brancher le forum** : dans le template `overall_header`, avant le `<script>` de revelio.js :
    ```html
    <script>window.RV_CHOIXPEAU_URL = 'https://revelio-choixpeau.<compte>.workers.dev';</script>

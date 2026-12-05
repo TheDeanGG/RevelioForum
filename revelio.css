@@ -3162,3 +3162,14 @@ body:has(.rvo) .statistics{display:none !important}
 .gp.of .rules .tags i { display: inline-flex; align-items: center; gap: 7px; font: 600 10px 'Poppins', sans-serif; font-style: normal; letter-spacing: 2px; text-transform: uppercase; padding: 5px 12px 5px 10px; border-radius: 999px; border: 1px solid rgba(217, 179, 106, .45); background: rgba(217, 179, 106, .06); color: #d9b36a; }
 .gp.of .rules .tags i::before { content: ""; width: 5px; height: 5px; background: currentColor; transform: rotate(45deg); }
 .gp.of .rules .tags i.r { border-color: rgba(214, 90, 107, .55); background: rgba(214, 90, 107, .08); color: #e8909c; }
+
+/* ===== Page d'aide native (/faq) : habillage sombre ===== */
+#main-content h1.page-title { color: #f8f3e4 !important; font-family: Cinzel, serif; letter-spacing: 1px; }
+#main-content .rv-faqnote { margin: 0 0 22px; padding: 16px 20px; border-left: 3px solid #d9b36a; background: rgba(217,179,106,.07); color: #e8e4d8; font: 400 15px/1.6 Lora, Georgia, serif; border-radius: 0 8px 8px 0; }
+#main-content .rv-faqnote a { color: #f0d28f !important; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#main-content .block.row1:has(dl.faq), #main-content .row1:has(dl.faq) { background: rgba(255,255,255,.03) !important; border: 1px solid rgba(217,179,106,.2) !important; border-radius: 10px !important; box-shadow: none !important; }
+#main-content dl.faq dt { color: #d9b36a !important; font: 700 13px Cinzel, serif; letter-spacing: 1.6px; text-transform: uppercase; border-bottom: 1px solid rgba(217,179,106,.2) !important; padding-bottom: 8px; }
+#main-content dl.faq dd, #main-content dl.faq dd p { color: #e8e4d8 !important; font-family: Lora, Georgia, serif; line-height: 1.65; }
+#main-content dl.faq dd a { color: #e8e4d8 !important; }
+#main-content dl.faq dd a:hover { color: #f0d28f !important; }
+#main-content dl.faq dd b { color: #f8f3e4; }

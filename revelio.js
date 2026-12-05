@@ -3099,3 +3099,24 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
 })();
+
+/* ===== Aide & FAQ : renvoyer vers la FAQ du lore, habiller /faq ===== */
+(function () {
+	var LORE = '/h14-guidebook-questions-frequentes';
+	function run() {
+		var links = document.querySelectorAll('a[href="/faq"]');
+		Array.prototype.forEach.call(links, function (a) {
+			if (/Aide/.test(a.textContent)) { a.setAttribute('href', LORE); a.textContent = 'FAQ du jeu'; }
+		});
+		if (location.pathname === '/faq') {
+			var h = document.querySelector('#main-content h1.page-title');
+			if (h && !document.querySelector('.rv-faqnote')) {
+				var n = document.createElement('p');
+				n.className = 'rv-faqnote';
+				n.innerHTML = 'Cette page explique le fonctionnement technique du forum. Pour les questions sur le jeu, l’univers ou les règles, la <a href="' + LORE + '">FAQ de Revelio</a> est le bon endroit.';
+				h.parentNode.insertBefore(n, h.nextSibling);
+			}
+		}
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();

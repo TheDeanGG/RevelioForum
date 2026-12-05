@@ -1862,7 +1862,7 @@
 		box.innerHTML = '<div class="chx-hd"><b>Choixpeau · proposition staff</b><span>Visible du staff seulement</span></div><div class="chx-bd">' +
 			(code ? '' : '<label>Code staff du Choixpeau<input type="password" class="chx-code" autocomplete="off"></label>') +
 			'<button type="button" class="chx-go">Consulter le Choixpeau</button></div>';
-		first.parentNode.insertBefore(box, first);
+		var anchor = document.querySelector('.rv-fiche') || first; anchor.parentNode.insertBefore(box, anchor);
 		var bd = box.querySelector('.chx-bd');
 		box.querySelector('.chx-go').onclick = function () {
 			var ci = box.querySelector('.chx-code'); if (ci) { code = ci.value.replace(/^\s+|\s+$/g, ''); if (!code) { ci.focus(); return; } }
@@ -1876,7 +1876,7 @@
 				show(d);
 			};
 			x.onerror = x.ontimeout = function () { bd.innerHTML = '<p class="chx-err">Le Choixpeau ne répond pas.</p>'; };
-			x.send(JSON.stringify({ texte: first.innerText || first.textContent || '' }));
+			var tx = first.innerText || ''; if (tx.length < 200) { tx = first.textContent || ''; } x.send(JSON.stringify({ texte: tx }));
 		};
 		function li(a) { return a && a.length ? '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
 		function show(d) {

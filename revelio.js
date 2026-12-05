@@ -1880,7 +1880,7 @@
 		};
 		function li(a) { return a && a.length ? '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
 		function show(d) {
-			var hk = norm(d.maison_proposee), pn = document.querySelector('.rv-fiche .pp-name'), nm = pn ? pn.textContent.replace(/^\s+|\s+$/g, '') : '';
+			var hk = norm(d.maison_proposee), pn = document.querySelector('.rv-fiche .pp-name'), nm = pn ? (pn.innerText || pn.textContent).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '') : '';
 			var bars = KEYS.map(function (k) { var v = Math.max(0, Math.min(100, +d.scores[H[k].n] || 0)); return '<div class="chx-bar' + (k === hk ? ' on' : '') + '"><span>' + H[k].n + '</span><div><i style="width:' + v + '%;background:' + H[k].c + '"></i></div><em>' + v + '</em></div>'; }).join('');
 			bd.innerHTML = '<p class="chx-prop">Proposition : <b style="color:' + (H[hk] ? H[hk].c : 'inherit') + '">' + esc(d.maison_proposee) + '</b> · confiance ' + esc(d.confiance) + (d.etudiant ? '' : ' · <b>non étudiant</b>, faction : ' + esc(d.faction)) + '</p>' + bars +
 				(d.indices && d.indices.length ? '<h4>Indices</h4>' + li(d.indices) : '') + (d.points_attention && d.points_attention.length ? '<h4>Points d’attention</h4>' + li(d.points_attention) : '') + (d.souhait_joueur ? '<h4>Souhait du joueur</h4><p>' + esc(d.souhait_joueur) + '</p>' : '') +

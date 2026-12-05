@@ -1,0 +1,24 @@
+name = "revelio-choixpeau"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Seul ce site peut appeler le Choixpeau.
+ALLOWED_ORIGIN = "https://reveliorpg.forumactif.com"
+# Modèle : "claude-opus-5-5" (recommandé) ou "claude-haiku-5-5" (≈ 20 fois moins cher).
+MODEL = "claude-opus-5-5"
+# Verdicts par jour : par membre, et par adresse IP.
+LIMIT_MEMBER = "3"
+LIMIT_IP = "10"
+LIMIT_STAFF = "60"
+
+# Compteurs anti-abus. Créer avec : npx wrangler kv namespace create CHOIXPEAU_KV
+# puis remplacer l'id ci-dessous par celui affiché.
+[[kv_namespaces]]
+binding = "KV"
+id = "REMPLACER_PAR_L_ID_DU_KV"
+
+# Secrets (jamais dans ce fichier) :
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put STAFF_CODE

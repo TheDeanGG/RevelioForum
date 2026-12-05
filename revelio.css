@@ -3189,3 +3189,24 @@ body:has(.rvo) .statistics{display:none !important}
 .rvg-pend .rvg-mc::before { opacity: .45; }
 .rvg-pend-act { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin: 14px 0 0; }
 .rvg-pend-act input[name="deny"] { background: transparent; border: 1px solid rgba(214,90,107,.5); color: #d65a6b; }
+
+/* ===== Choixpeau IA : étape libre, verdict, panneau staff ===== */
+.rv-quiz .qz-libre { max-width: 520px; width: 100%; text-align: left; opacity: 1; resize: vertical; }
+.rv-quiz .qz-lab select { display: block; width: 100%; margin-top: 6px; }
+.rv-quiz .qz-verdict { max-width: 560px; margin: 14px auto; padding: 14px 18px; border-left: 3px solid var(--hc, #c9a24f); font-style: italic; text-align: left; background: rgba(255,255,255,.03); border-radius: 8px; }
+.rv-chx { margin: 0 0 14px; border: 1px solid #3a3226; border-left: 4px solid #c9a24f; border-radius: 12px; background: #14110d; color: #e8dcc4; font-size: 13px; }
+.rv-chx .chx-hd { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #2a251d; }
+.rv-chx .chx-hd span { opacity: .6; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.rv-chx .chx-bd { padding: 12px 16px; }
+.rv-chx label { display: inline-flex; flex-direction: column; gap: 4px; margin: 0 10px 8px 0; font-size: 12px; opacity: .9; }
+.rv-chx input, .rv-chx select { padding: 6px 8px; border: 1px solid #3a3226; border-radius: 6px; background: #0e0c09; color: inherit; }
+.rv-chx button { padding: 7px 14px; border: 0; border-radius: 6px; background: #c9a24f; color: #14110d; font-weight: 600; cursor: pointer; }
+.rv-chx .chx-bar { display: grid; grid-template-columns: 100px 1fr 34px; align-items: center; gap: 10px; margin: 4px 0; }
+.rv-chx .chx-bar > div { height: 8px; border-radius: 4px; background: #2a251d; overflow: hidden; }
+.rv-chx .chx-bar i { display: block; height: 100%; }
+.rv-chx .chx-bar.on span { font-weight: 700; }
+.rv-chx h4 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.rv-chx ul { margin: 0; padding-left: 18px; }
+.rv-chx .chx-val { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: flex-end; }
+.rv-chx .chx-err { color: #e08a8a; }
+.rv-chx .chx-note, .rv-chx .chx-wait { opacity: .7; font-style: italic; }

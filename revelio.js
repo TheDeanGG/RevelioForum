@@ -1924,6 +1924,7 @@
 		var box = document.createElement('div'); box.className = 'rv-quiz'; stage.appendChild(box); root.appendChild(stage);
 		function swap(html, cls) { box.className = 'rv-quiz out'; setTimeout(function () { box.className = 'rv-quiz in ' + (cls || ''); box.innerHTML = html; bind(); }, 320); }
 		var REA = ['Hmm… intéressant.', 'Ah, je vois…', 'Voilà qui en dit long.', 'Oh, tiens, tiens…', 'Curieux… très curieux.', 'Je note, je note…'], INT = ['Voyons voir… une première question.'];
+		if (!document.getElementById('rv-imfell')) { var lkf = document.createElement('link'); lkf.id = 'rv-imfell'; lkf.rel = 'stylesheet'; lkf.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap'; document.head.appendChild(lkf); }
 		function hatBlk(txt, big) { var R = window.RVHat; return '<div class="qz-hatw' + (big ? ' big' : '') + '"><div class="qz-hat">' + (R ? R.face('neu1') : '') + '</div><div class="qz-sub">' + txt + '</div></div>'; }
 		function speak(mood, ms) { var R = window.RVHat, e = box.querySelector('.qz-hat'); if (!R || !e) { return; } R.talk(e, R.M[mood]); if (ms) { setTimeout(function () { if (e.isConnected !== false) { R.idle(e, R.IDLE[mood]); } }, ms); } }
 		function dots() { var s = ''; for (var k = 0; k < Q.length; k++) { s += '<i class="' + (k < st.i ? 'd' : k === st.i ? 'n' : '') + '"></i>'; } return '<div class="qz-dots">' + s + '</div>'; }
@@ -1980,7 +1981,7 @@
 			if (st.ai) {
 				var A = st.ai, alt = norm(A.maison_hesitee), altN = HC[alt] && alt !== h && window.RVHat ? window.RVHat.houses[alt].n : '';
 				swap('<div class="qz-eye" style="color:' + HC[h] + '">Le verdict du Choixpeau</div><h2 style="--hc:' + HC[h] + '">' + (A.faction && A.faction !== 'aucune' ? esc(st.name || 'Toi') + ', ta place est : <em style="color:' + HC[h] + '">' + esc(A.faction) + '</em></h2><p class="qz-p">Autrefois, le Choixpeau t’aurait envoyé à ' + I.n + '.</p>' : esc(st.name || 'Toi') + ', tu irais à <em style="color:' + HC[h] + '">' + I.n + '</em></h2>') +
-					'<div class="qz-p qz-verdict">' + esc(A.verdict).replace(/\n+/g, '<br>') + '</div>' + (altN ? '<p class="qz-p"><small>Le Choixpeau a hésité avec ' + altN + '.</small></p>' : '') +
+					'<div class="qz-p qz-verdict"><div class="qz-vtxt">' + esc(A.verdict).replace(/\n+/g, '<br>') + '</div><div class="qz-vsig">— le Choixpeau magique</div><img class="qz-cire" alt="" src="https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/cire.png"></div>' + (altN ? '<p class="qz-p"><small>Le Choixpeau a hésité avec ' + altN + '.</small></p>' : '') +
 					'<p class="qz-p">Ce verdict t’oriente : la Répartition officielle de ton personnage reste décidée par le staff, selon ta présentation.</p>' +
 					'<div class="qz-row"><button type="button" class="qz-go" data-a="again">Recommencer</button><button type="button" class="qz-go alt" data-a="copy">Copier mon résultat</button></div><textarea id="qz-bb" class="qz-bb" readonly rows="2">Verdict du Choixpeau : ' + (A.faction && A.faction !== 'aucune' ? esc(A.faction) + ' (maison : ' + I.n + ')' : I.n) + '</textarea>', 'qz-res');
 				return;

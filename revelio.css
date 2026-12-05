@@ -3193,7 +3193,6 @@ body:has(.rvo) .statistics{display:none !important}
 /* ===== Choixpeau IA : étape libre, verdict, panneau staff ===== */
 .rv-quiz .qz-libre { max-width: 520px; width: 100%; text-align: left; opacity: 1; resize: vertical; }
 .rv-quiz .qz-lab select { display: block; width: 100%; margin-top: 6px; }
-.rv-quiz .qz-verdict { max-width: 560px; margin: 14px auto; padding: 14px 18px; border-left: 3px solid var(--hc, #c9a24f); font-style: italic; text-align: left; background: rgba(255,255,255,.03); border-radius: 8px; }
 .rv-chx { margin: 0 0 14px; border: 1px solid #3a3226; border-left: 4px solid #c9a24f; border-radius: 12px; background: #14110d; color: #e8dcc4; font-size: 13px; }
 .rv-chx .chx-hd { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #2a251d; }
 .rv-chx .chx-hd span { opacity: .6; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
@@ -3210,3 +3209,16 @@ body:has(.rvo) .statistics{display:none !important}
 .rv-chx .chx-val { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: flex-end; }
 .rv-chx .chx-err { color: #e08a8a; }
 .rv-chx .chx-note, .rv-chx .chx-wait { opacity: .7; font-style: italic; }
+
+/* Choixpeau IA : verdict sur parchemin scellé */
+.rv-quiz .qz-verdict { position: relative; max-width: 580px; margin: 22px auto 46px; padding: 34px 40px 52px; text-align: left; font-style: normal; border: 0; border-radius: 6px; color: #2b2013; background: radial-gradient(ellipse at 16% 6%, #f7edd1, #e8d7ab 60%, #d3bc89); box-shadow: 0 24px 50px rgba(0,0,0,.55), inset 0 0 60px rgba(125,84,30,.38), inset 0 0 0 1px rgba(110,76,30,.35); animation: qzUnroll .9s ease-out both; }
+.rv-quiz .qz-verdict .qz-vtxt { font-family: 'IM Fell English', 'Lora', serif; font-style: italic; font-size: 18px; line-height: 1.6; }
+.rv-quiz .qz-verdict .qz-vsig { margin-top: 14px; text-align: right; font-family: 'IM Fell English', 'Lora', serif; font-style: italic; font-size: 15px; color: #6b4f24; }
+.rv-quiz .qz-verdict .qz-cire { position: absolute; right: 22px; bottom: -40px; width: 96px; height: auto; filter: drop-shadow(0 8px 12px rgba(0,0,0,.55)); }
+@keyframes qzUnroll { from { opacity: 0; transform: translateY(14px) scaleY(.92); } to { opacity: 1; transform: none; } }
+@media (max-width: 600px) { .rv-quiz .qz-verdict { padding: 26px 22px 46px; } .rv-quiz .qz-verdict .qz-vtxt { font-size: 16px; } .rv-quiz .qz-verdict .qz-cire { width: 78px; bottom: -34px; } }
+/* panneau staff */
+.rv-chx { border-color: rgba(217,179,106,.28); border-left-color: #d9b36a; background: linear-gradient(180deg, #14110d, #0e0c09); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.rv-chx .chx-hd { font-family: 'Cinzel', serif; letter-spacing: .08em; color: #f0d28f; }
+.rv-chx button { background: linear-gradient(180deg, #f0d28f, #d9b36a); }
+.rv-chx .chx-bar > div { height: 10px; box-shadow: inset 0 0 0 1px rgba(217,179,106,.15); }

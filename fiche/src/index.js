@@ -137,7 +137,7 @@ export default {
       /* ----- Staff ----- */
       if (chemin.startsWith('/admin')) {
         if (!moi.staff) throw new Refus('Accès réservé au staff.', 403);
-        return json(...(await admin(M, chemin.slice(6), q, request, moi, ctxt, points)));
+        return json(...(await admin(M, chemin.slice(6), q, request, moi, ctxt, points, lire)));
       }
 
       return json({ erreur: 'introuvable' }, 404);
@@ -151,7 +151,7 @@ export default {
 };
 
 /* ---------- Modération ---------- */
-async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points) {
+async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points, lire) {
   let m;
   const a = moi.uid;
   const le = () => iso(maintenant());
@@ -325,12 +325,23 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
 
   if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/mot-de-passe$/))) {
     const uid = +m[1];
-    const mb = await db.prepare('SELECT pseudo FROM membres WHERE uid = ?').bind(uid).first();
-    const tmp = motDePasseTemporaire();
-    await definirMotDePasse(db, uid, tmp, { pseudo: mb ? mb.pseudo : null, temporaire: 1, maintenant: maintenant() });
+    const b = (await request.clone().text()).trim() ? await corps(request) : {};
+    const choisi = b.mot_de_passe == null || b.mot_de_passe === '' ? null : String(b.mot_de_passe);
+    if (choisi && [...choisi].length < MDP_MIN) throw new Refus(`Le mot de passe doit faire au moins ${MDP_MIN} caractères.`, 422);
+    const p = await lire(uid); // le membre doit exister sur le forum
+    if (!p) throw new Refus('Membre introuvable sur le forum.', 404);
+    const tmp = choisi || motDePasseTemporaire();
+    await definirMotDePasse(db, uid, tmp, { pseudo: p.pseudo, temporaire: 1, maintenant: maintenant() });
     await db.prepare('DELETE FROM sessions WHERE uid = ?').bind(uid).run();
+    // Pas de fiche encore : une fiche vide est créée, l'année reprise du profil (comme à la liaison).
+    let fiche_creee = false;
+    if (!(await db.prepare('SELECT 1 AS x FROM fiches WHERE uid = ?').bind(uid).first())) {
+      const an = p.annee || 0;
+      await creer(db, uid, { annee: an, fonction: an ? 'eleve' : 'aucun' }, a, maintenant());
+      fiche_creee = true;
+    }
     await noter(db, a, 'compte.mot_de_passe_temporaire', uid);
-    return [{ mot_de_passe_temporaire: tmp }];
+    return [{ mot_de_passe_temporaire: tmp, pseudo: p.pseudo, fiche_creee }];
   }
 
   if (M === 'GET' && (m = chemin.match(/^\/fiches\/(\d+)\/historique$/))) {

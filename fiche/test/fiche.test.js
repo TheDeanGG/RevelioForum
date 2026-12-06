@@ -237,3 +237,15 @@ test('staff : nouveau mot de passe temporaire coupe les sessions', async () => {
   assert.ok(r.mot_de_passe_temporaire);
   assert.equal((await appel('GET', '/moi', null, j)).statut, 401);
 });
+
+test('staff : mot de passe choisi, refusé s\'il est trop court, membre inconnu refusé, fiche vide créée', async () => {
+  const adm = await lier(1);
+  assert.equal((await appel('POST', '/admin/fiches/3/mot-de-passe', { mot_de_passe: 'court' }, adm)).statut, 422);
+  assert.equal((await appel('POST', '/admin/fiches/99/mot-de-passe', null, adm)).statut, 404);
+  const r = await appel('POST', '/admin/fiches/3/mot-de-passe', { mot_de_passe: 'choisi-par-le-staff' }, adm);
+  assert.equal(r.statut, 200); assert.equal(r.mot_de_passe_temporaire, 'choisi-par-le-staff'); assert.equal(r.fiche_creee, true);
+  const c = await appel('POST', '/connexion', { pseudo: 'Neville', mot_de_passe: 'choisi-par-le-staff' });
+  assert.equal(c.statut, 200); assert.equal(c.temporaire, true);
+  const r2 = await appel('POST', '/admin/fiches/3/mot-de-passe', null, adm);
+  assert.equal(r2.fiche_creee, false); assert.ok(r2.mot_de_passe_temporaire.length >= 10);
+});

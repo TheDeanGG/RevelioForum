@@ -95,6 +95,7 @@
   function demoAppel(methode, chemin, corps) {
     return demoCharger().then(function (d) {
       if (chemin === '/connexion') { if (corps.mot_de_passe === 'provisoire123') return { jeton: 'demo', temporaire: true }; if (!corps.mot_de_passe) throw Object.assign(new Error('Identifiant ou mot de passe incorrect.'), { statut: 401 }); return { jeton: 'demo', temporaire: false }; }
+      if (/^\/admin\/fiches\/\d+\/mot-de-passe$/.test(chemin)) return { mot_de_passe_temporaire: (corps && corps.mot_de_passe) || 'Vif-Hibou-4821-Plume', pseudo: 'Neville', fiche_creee: false };
       if (chemin === '/liaison/code') return { code: 'RVL-7K4P-2QX9', champ: null, expire_dans_minutes: 30 };
       if (chemin === '/liaison/valider') return { jeton: 'demo' };
       if (chemin === '/mot-de-passe') return { ok: true };
@@ -150,10 +151,11 @@
       '<div style="position:relative;width:48px;height:48px;flex:none">' + avatar +
       '<span style="position:absolute;right:-9px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:#0b0a08;box-shadow:0 0 0 1px rgba(217,179,106,.7);display:flex;align-items:center;justify-content:center"><img src="' + CRESTS + g.crest + '" alt="" style="width:18px;height:18px;object-fit:contain"></span></div></div></header>';
   }
+  function estStaffUi() { return !!(S.moi && S.moi.staff) || (DEMO && /[?&]staff=1/.test(location.search)); }
   function menu(f) {
     var compte = { grimoire: f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).length + ' sorts', inventaire: (f.inventaire ? f.inventaire.reduce(function (a, o) { return a + o.qte; }, 0) : 0) + ' objets' };
     return '<nav aria-label="Pages de la fiche technique" style="position:absolute;left:64px;right:64px;top:68px;display:flex;gap:6px;border-bottom:1px solid rgba(217,179,106,.18);z-index:5">' +
-      PAGES.map(function (p) {
+      PAGES.concat(estStaffUi() ? [['staff', 'Accès staff']] : []).map(function (p) {
         var on = S.page === p[0], c = compte[p[0]] || '';
         return '<a href="#" data-a="page" data-v="' + p[0] + '" style="display:flex;align-items:center;padding:12px 16px;margin-bottom:-1px;border-bottom:2px solid ' + (on ? '#d9b36a' : 'transparent') + ';color:' + (on ? '#f4efe0' : '#a39d8e') + '"><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">' + p[1] + '</span>' +
           (c ? '<span style="margin-left:8px;padding:2px 8px;border-radius:999px;font-size:10.5px;background:rgba(255,255,255,.07);color:#b4ad9c">' + c + '</span>' : '') + '</a>';
@@ -303,12 +305,19 @@
   }
 
   /* ---------- Rendu ---------- */
+  function staffPage() {
+    var R = S.st || {}, erreur = R.err ? '<div role="alert" style="font-size:13px;color:#e8788a">' + esc(R.err) + '</div>' : '';
+    var res = R.mdp ? '<div style="margin-top:26px;padding:18px 20px;border-radius:12px;background:rgba(217,179,106,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3)"><div class="lb" style="color:#c4bdac">Mot de passe provisoire' + (R.pseudo ? ' · ' + esc(R.pseudo) : '') + '</div><div class="ci" style="margin-top:8px;font-size:26px;letter-spacing:.08em;color:#f0d28f;word-break:break-all">' + esc(R.mdp) + '</div><div style="margin-top:10px;font-size:13px;line-height:1.6;color:#cfc9ba">Donne-le au membre. À sa première connexion, il devra le remplacer par le sien. Ses sessions ouvertes ont été fermées.' + (R.cree ? ' Une fiche vide a été créée : pense à vérifier son année.' : '') + '</div><button type="button" class="bt" data-a="stc" style="margin-top:14px">' + (R.copie ? 'Copié ✓' : 'Copier') + '</button></div>' : '';
+    return '<section class="rise" style="position:absolute;left:64px;top:150px;width:520px"><div class="gr" style="font-size:26px;color:#f4efe0">Mots de passe des membres</div><div style="margin-top:8px;font-size:14px;line-height:1.6;color:#a39d8e">Génère un mot de passe provisoire pour un membre, ou choisis-le toi-même. Le membre le change à sa première connexion.</div>' +
+      '<form id="rvf-staff" style="margin-top:24px;display:flex;flex-direction:column;gap:12px"><input name="uid" inputmode="numeric" placeholder="Numéro du membre (le N de /uN)" value="' + esc(R.uid || '') + '" style="' + CH + '"><input name="mdp" placeholder="Mot de passe de ton choix (laisse vide pour en générer un)" autocomplete="off" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Créer le mot de passe</button></form>' + res + '</section>';
+  }
   function ecran() {
     var f = S.fiche;
     if (S.charge) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">Chargement de la fiche…</div>';
     if (S.login) return connexion();
+    if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'staff' ? staffPage() : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     return entete(f) + menu(f) + contenu;
   }
   /* ---------- Page de connexion ---------- */
@@ -391,6 +400,7 @@
     var el = e.target.closest && e.target.closest('[data-a]'); if (!el || !stage.contains(el)) return;
     var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), G = S.g;
     if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; }
+    else if (a === 'stc') { copier(S.st.mdp); S.st.copie = true; }
     else if (a === 'lm') { S.mode = v; S.erreur = ''; }
     else if (a === 'year') S.yearPop = +v;
     else if (a === 'gf') { G.f = v; G.pg = 0; }
@@ -412,10 +422,15 @@
   function echec(er) { S.erreur = er.message; render(); }
   function envoi(e) {
     var id = e.target.id;
-    if (id !== 'rvf-login' && id !== 'rvf-code' && id !== 'rvf-lier' && id !== 'rvf-nouveau') return;
+    if (id !== 'rvf-staff' && id !== 'rvf-login' && id !== 'rvf-code' && id !== 'rvf-lier' && id !== 'rvf-nouveau') return;
     e.preventDefault();
     var f = e.target;
-    if (id === 'rvf-login') {
+    if (id === 'rvf-staff') {
+      var u = f.uid.value.trim(), mp = f.mdp.value.trim(); S.st = { uid: u };
+      if (!/^\d+$/.test(u)) { S.st.err = 'Entre le numéro du membre (des chiffres).'; render(); return; }
+      if (mp && [].concat(mp).join('').length < 10) { S.st.err = 'Le mot de passe doit faire au moins 10 caractères.'; render(); return; }
+      appel('POST', '/admin/fiches/' + u + '/mot-de-passe', mp ? { mot_de_passe: mp } : {}).then(function (r) { S.st = { uid: u, mdp: r.mot_de_passe_temporaire, pseudo: r.pseudo, cree: r.fiche_creee }; render(); }).catch(function (er) { S.st.err = er.message; render(); });
+    } else if (id === 'rvf-login') {
       var pseudo = f.pseudo.value.trim(), mdp = f.mdp.value; S.pseudo = pseudo;
       var corps = /^\d+$/.test(pseudo) ? { uid: +pseudo, mot_de_passe: mdp } : { pseudo: pseudo, mot_de_passe: mdp };
       appel('POST', '/connexion', corps).then(function (r) {

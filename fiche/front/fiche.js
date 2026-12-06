@@ -94,6 +94,10 @@
   }
   function demoAppel(methode, chemin, corps) {
     return demoCharger().then(function (d) {
+      if (chemin === '/connexion') { if (corps.mot_de_passe === 'provisoire123') return { jeton: 'demo', temporaire: true }; if (!corps.mot_de_passe) throw Object.assign(new Error('Identifiant ou mot de passe incorrect.'), { statut: 401 }); return { jeton: 'demo', temporaire: false }; }
+      if (chemin === '/liaison/code') return { code: 'RVL-7K4P-2QX9', champ: null, expire_dans_minutes: 30 };
+      if (chemin === '/liaison/valider') return { jeton: 'demo' };
+      if (chemin === '/mot-de-passe') return { ok: true };
       if (chemin === '/moi') return { uid: 3, pseudo: 'Hermione', staff: false, temporaire: false };
       if (chemin.indexOf('/fiche') === 0) return demoFiche(d);
       if (chemin === '/achat') {
@@ -112,6 +116,7 @@
 
   /* ---------- État ---------- */
   var root, stage, S = {
+    mode: 'connexion', lia: {}, pseudo: '',
     page: 'identite', fiche: null, moi: null, erreur: '', charge: true, login: false,
     yearPop: 0, anime: {},
     g: { f: 'all', yr: 0, q: '', sort: 'famille', pg: 0, sel: {}, dt: null, use: false, copied: false, rv: null, err: '' }
@@ -306,10 +311,35 @@
     var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     return entete(f) + menu(f) + contenu;
   }
+  /* ---------- Page de connexion ---------- */
+  var CH = 'width:100%;box-sizing:border-box;padding:14px 18px;border:0;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3);color:#f4efe0;font:400 14px Poppins,sans-serif;outline:0';
+  function membreForum() { try { var u = window._userdata; return u && +u.user_id > 0 ? { uid: +u.user_id, pseudo: u.username || '' } : null; } catch (e) { return null; } }
   function connexion() {
-    return '<div style="position:absolute;left:50%;top:230px;width:420px;margin-left:-210px;text-align:center"><div class="ci" style="font-size:30px;letter-spacing:.2em;color:#f4efe0">REVELIO</div><div class="mo" style="margin-top:8px;font-size:10.5px;font-weight:700;letter-spacing:.24em;color:#d9b36a">FICHE TECHNIQUE</div>' +
-      '<form id="rvf-login" style="margin-top:36px;display:flex;flex-direction:column;gap:14px;text-align:left"><input name="pseudo" placeholder="Pseudo ou numéro de membre" autocomplete="username" style="padding:14px 18px;border:0;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3);color:#f4efe0;font:400 14px Poppins,sans-serif;outline:0"><input name="mdp" type="password" placeholder="Mot de passe de la fiche" autocomplete="current-password" style="padding:14px 18px;border:0;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3);color:#f4efe0;font:400 14px Poppins,sans-serif;outline:0">' +
-      (S.erreur ? '<div style="font-size:13px;color:#e8788a">' + esc(S.erreur) + '</div>' : '') + '<button type="submit" class="bt" style="justify-content:center">Ouvrir ma fiche</button></form></div>';
+    var L = S.lia, mode = S.mode, mf = membreForum(), erreur = S.erreur ? '<div role="alert" style="font-size:13px;line-height:1.5;color:#e8788a">' + esc(S.erreur) + '</div>' : '';
+    var onglet = function (m, lib) { var on = mode === m; return '<button type="button" class="ch" data-a="lm" data-v="' + m + '" style="flex:1;height:40px;border:0;border-radius:999px;font:700 11px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;' + (on ? 'background:rgba(217,179,106,.16);color:#f0d28f;box-shadow:inset 0 0 0 1px rgba(217,179,106,.5)' : 'background:transparent;color:#a39d8e') + '">' + lib + '</button>'; };
+    var corps = '';
+    if (mode === 'connexion') {
+      corps = '<form id="rvf-login" style="display:flex;flex-direction:column;gap:14px">' +
+        '<label class="lb" style="color:#c4bdac">Pseudo ou numéro de membre</label><input name="pseudo" value="' + esc(S.pseudo || (mf ? mf.pseudo : '')) + '" autocomplete="username" style="' + CH + '">' +
+        '<label class="lb" style="color:#c4bdac;margin-top:4px">Mot de passe de la fiche</label><input name="mdp" type="password" autocomplete="current-password" style="' + CH + '">' +
+        erreur + '<button type="submit" class="bt" style="justify-content:center;margin-top:6px">Ouvrir ma fiche</button>' +
+        '<div style="font-size:12.5px;line-height:1.6;color:#8f897b">Ce mot de passe est propre à la fiche : ce n’est pas celui du forum. Pas encore de mot de passe, ou tu l’as oublié ? Passe par « Première visite ».</div></form>';
+    } else if (mode === 'liaison') {
+      var etape1 = '<form id="rvf-code" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:14px"><span class="ci" style="font-size:26px;color:' + (L.code ? '#8f897b' : '#f0d28f') + '">1</span><div><div class="gr" style="font-size:19px;color:#f4efe0">Demande ton code</div><div style="margin-top:4px;font-size:13px;line-height:1.55;color:#a39d8e">Il prouve que ce compte du forum est bien le tien.</div></div></div>' +
+        '<input name="uid" inputmode="numeric" placeholder="Numéro de membre (le N de /uN dans ton profil)" value="' + esc(L.uid || (mf ? mf.uid : '')) + '" style="' + CH + '">' +
+        (L.code ? '' : '<button type="submit" class="bt" style="justify-content:center">Obtenir mon code</button>') + '</form>';
+      var etape2 = L.code ? '<div style="margin-top:22px;padding:18px 20px;border-radius:12px;background:rgba(217,179,106,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3)"><div class="lb" style="color:#c4bdac">Ton code · valable ' + (L.exp || 30) + ' min</div><div class="ci" style="margin-top:8px;font-size:30px;letter-spacing:.18em;color:#f0d28f">' + esc(L.code) + '</div><div style="margin-top:10px;font-size:13px;line-height:1.6;color:#cfc9ba">Colle-le dans ' + (L.champ ? 'le champ « ' + esc(L.champ) + ' »' : 'un champ libre') + ' de ton profil (Profil › Modifier), enregistre, puis reviens ici. Tu pourras l’effacer ensuite.</div></div>' +
+        '<form id="rvf-lier" style="margin-top:22px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:14px"><span class="ci" style="font-size:26px;color:#f0d28f">2</span><div><div class="gr" style="font-size:19px;color:#f4efe0">Choisis le mot de passe de ta fiche</div><div style="margin-top:4px;font-size:13px;color:#a39d8e">10 caractères au minimum.</div></div></div>' +
+        '<input name="mdp" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe" style="' + CH + '"><input name="mdp2" type="password" autocomplete="new-password" placeholder="Répète-le" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Lier ma fiche</button></form>' : '';
+      corps = L.code ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start"><div>' + etape1 + '<div style="margin-top:22px">' + etape2.split('<form id="rvf-lier"')[0] + '</div></div><form id="rvf-lier"' + etape2.split('<form id="rvf-lier"')[1].replace('margin-top:22px;','') + '</div>' : etape1 + erreur;
+    } else {
+      corps = '<form id="rvf-nouveau" style="display:flex;flex-direction:column;gap:14px"><div class="gr" style="font-size:20px;color:#f4efe0">Choisis ton mot de passe</div><div style="font-size:13px;line-height:1.6;color:#a39d8e">Le staff t’a donné un mot de passe provisoire. Remplace-le par le tien pour continuer.</div>' +
+        '<input name="actuel" type="password" autocomplete="current-password" placeholder="Mot de passe provisoire" style="' + CH + '"><input name="mdp" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe (10 caractères min.)" style="' + CH + '"><input name="mdp2" type="password" autocomplete="new-password" placeholder="Répète-le" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Enregistrer</button></form>';
+    }
+    return '<div class="rise" style="position:absolute;left:0;right:0;top:70px;text-align:center"><div class="ci" style="font-size:34px;letter-spacing:.3em;color:#f4efe0">REVELIO</div><div class="mo" style="margin-top:10px;font-size:11px;font-weight:700;letter-spacing:.28em;color:#d9b36a">FICHE TECHNIQUE</div></div>' +
+      '<div class="rise" style="animation-delay:.15s;position:absolute;left:50%;top:170px;width:' + (mode === 'liaison' && L.code ? 920 : 480) + 'px;margin-left:-' + (mode === 'liaison' && L.code ? 460 : 240) + 'px;padding:26px 32px 30px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px rgba(217,179,106,.22)">' +
+      (mode === 'nouveau' ? '' : '<div style="display:flex;gap:4px;padding:3px;margin-bottom:24px;border-radius:999px;background:rgba(255,255,255,.04)">' + onglet('connexion', 'Se connecter') + onglet('liaison', 'Première visite') + '</div>') + corps + '</div>' +
+      '<div style="position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:12.5px;color:#7d776a">Seuls toi, tes alliés et le staff pouvez voir ta fiche.</div>';
   }
   function echelle() {
     var w = root.clientWidth || 1600, k = w / 1600;
@@ -330,7 +360,7 @@
   function charger() {
     S.charge = true; render();
     var uid = CFG.uid || (/[?&]uid=(\d+)/.exec(location.search) || [])[1];
-    var etape = DEMO || jeton() ? appel('GET', '/moi').then(function (m) { S.moi = m; return uid || m.uid; }) : Promise.resolve(uid || null);
+    var etape = (DEMO && !/[?&]login=1/.test(location.search)) || jeton() ? appel('GET', '/moi').then(function (m) { S.moi = m; if (m.temporaire) { S.mode = 'nouveau'; return null; } return uid || m.uid; }) : Promise.resolve(uid || null);
     return etape.then(function (id) {
       if (!id) { S.charge = false; S.login = true; S.erreur = ''; return null; }
       return appel('GET', '/fiche?uid=' + encodeURIComponent(id)).then(function (f) { S.fiche = f; S.login = false; S.charge = false; });
@@ -361,6 +391,7 @@
     var el = e.target.closest && e.target.closest('[data-a]'); if (!el || !stage.contains(el)) return;
     var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), G = S.g;
     if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; }
+    else if (a === 'lm') { S.mode = v; S.erreur = ''; }
     else if (a === 'year') S.yearPop = +v;
     else if (a === 'gf') { G.f = v; G.pg = 0; }
     else if (a === 'gy') { G.yr = +v; G.pg = 0; }
@@ -378,12 +409,33 @@
     render();
   }
   function saisie(e) { if (e.target.id === 'rvf-q') { S.g.q = e.target.value; S.g.pg = 0; render(); } }
+  function echec(er) { S.erreur = er.message; render(); }
   function envoi(e) {
-    if (e.target.id !== 'rvf-login') return;
+    var id = e.target.id;
+    if (id !== 'rvf-login' && id !== 'rvf-code' && id !== 'rvf-lier' && id !== 'rvf-nouveau') return;
     e.preventDefault();
-    var pseudo = e.target.pseudo.value.trim(), mdp = e.target.mdp.value;
-    var corps = /^\d+$/.test(pseudo) ? { uid: +pseudo, mot_de_passe: mdp } : { pseudo: pseudo, mot_de_passe: mdp };
-    appel('POST', '/connexion', corps).then(function (r) { setJeton(r.jeton); S.erreur = ''; return charger(); }).catch(function (er) { S.erreur = er.message; render(); });
+    var f = e.target;
+    if (id === 'rvf-login') {
+      var pseudo = f.pseudo.value.trim(), mdp = f.mdp.value; S.pseudo = pseudo;
+      var corps = /^\d+$/.test(pseudo) ? { uid: +pseudo, mot_de_passe: mdp } : { pseudo: pseudo, mot_de_passe: mdp };
+      appel('POST', '/connexion', corps).then(function (r) {
+        setJeton(r.jeton); S.erreur = '';
+        if (r.temporaire) { S.mode = 'nouveau'; S.login = true; S.mdpProvisoire = mdp; render(); return; }
+        return charger();
+      }).catch(echec);
+    } else if (id === 'rvf-code') {
+      var uid = f.uid.value.trim();
+      if (!/^\d+$/.test(uid)) { S.erreur = 'Entre ton numéro de membre (des chiffres).'; render(); return; }
+      S.lia.uid = uid;
+      appel('POST', '/liaison/code', { uid: +uid }).then(function (r) { S.lia.code = r.code; S.lia.champ = r.champ; S.lia.exp = r.expire_dans_minutes; S.erreur = ''; render(); }).catch(echec);
+    } else if (id === 'rvf-lier') {
+      if (f.mdp.value !== f.mdp2.value) { S.erreur = 'Les deux mots de passe ne sont pas identiques.'; render(); return; }
+      if ([].concat(f.mdp.value).join('').length < 10) { S.erreur = 'Le mot de passe doit faire au moins 10 caractères.'; render(); return; }
+      appel('POST', '/liaison/valider', { uid: +S.lia.uid, mot_de_passe: f.mdp.value }).then(function (r) { setJeton(r.jeton); S.erreur = ''; S.lia = {}; return charger(); }).catch(echec);
+    } else {
+      if (f.mdp.value !== f.mdp2.value) { S.erreur = 'Les deux mots de passe ne sont pas identiques.'; render(); return; }
+      appel('POST', '/mot-de-passe', { actuel: f.actuel.value, nouveau: f.mdp.value }).then(function () { S.erreur = ''; S.mode = 'connexion'; return charger(); }).catch(echec);
+    }
   }
 
   function monter() {

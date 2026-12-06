@@ -3559,3 +3559,7 @@ body:has(.rvo) .statistics{display:none !important}
 .postbody .content .rvg-box .note b{color:#8cc7a0}
 .postbody .content .rvg-box .note svg{flex:0 0 auto;width:22px;height:22px;fill:none;stroke:#8cc7a0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){.postbody .content .rvg-box{padding:28px 20px !important}.postbody .content .rvg-box .tri{grid-template-columns:1fr}.postbody .content .rvg-box .step{grid-template-columns:1fr}.postbody .content .rvg-box h1{font-size:28px !important}}
+.postbody .content .rvg-box,.postbody .content .rvg-box *{hyphens:none !important;-webkit-hyphens:none !important;word-break:normal !important}
+.postbody .content .rvg-box .code pre{color:#f0d28f !important}
+.postbody .content .rvg-box .code pre i{color:#a8a193 !important}
+.postbody .content .rvg-box .code pre *{color:inherit !important;text-shadow:none !important}

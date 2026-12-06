@@ -1,0 +1,21 @@
+name = "revelio-fiche"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Seul ce site peut envoyer des achats et des connexions.
+ALLOWED_ORIGIN = "https://reveliorpg.forumactif.com"
+FORUM_URL = "https://reveliorpg.forumactif.com"
+# Libellés tels qu'ils s'affichent sur le profil /uN (accents et majuscules ignorés).
+LIBELLE_POINTS = "Gallions"
+LIBELLE_ANNEE = "Année scolaire"
+# Champ du profil où le membre colle son code de liaison (vide = n'importe quel champ du profil).
+LIBELLE_CODE = ""
+# Année utilisée pour les personnages sans cursus (factions). HYPOTHÈSE à valider : 7 = tous les sorts d'année.
+ANNEE_SANS_CURSUS = "7"
+
+# Base des achats. Sans "database_id", Cloudflare la crée automatiquement au premier déploiement.
+# Les tables sont créées par le Worker lui-même au premier appel.
+[[d1_databases]]
+binding = "DB"
+database_name = "revelio-fiche"

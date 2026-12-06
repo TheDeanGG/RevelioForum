@@ -3583,3 +3583,46 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
+
+/* Guide « Spoilers » : un post qui commence par GUIDE-SPOILERS est remplacé par la mise en page du guide */
+(function () {
+	function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+	function ex(label, bb, live) {
+		return '<div class="ex"><div><div class="lab">' + label + '</div><div class="code"><button class="cp" type="button">Copier</button><pre>' + esc(bb) + '</pre></div></div>' +
+			'<div class="live"><div class="lab">Rendu (clique pour déplier)</div>' + live + '</div></div>';
+	}
+	function sp(title, txt) {
+		return '<dl class="codebox spoiler"><dt style="cursor: pointer;" class="spoiler_title">' + title + ':</dt><dd><div class="spoiler_content" hidden="until-found">' + txt + '</div></dd></dl>';
+	}
+	function build() {
+		return '<div class="rvg-box"><div class="eb">Guide · Mise en forme</div>' +
+			'<h1>LES <span>SPOILERS</span></h1>' +
+			'<p class="in">Un spoiler est un texte caché derrière un titre : on ne le voit que si l’on clique dessus. Sur Revelio, il sert à ne pas gâcher la surprise : une révélation d’intrigue, l’issue d’une scène, un secret de personnage, ou tout ce qui ne doit être lu que par ceux qui le souhaitent.</p>' +
+			'<div class="tri"><div class="cell"><div class="k">1 · Cacher</div><p>Le texte est placé entre les balises [spoiler] et [/spoiler].</p></div>' +
+			'<div class="cell"><div class="k">2 · Titrer</div><p>Un titre facultatif annonce ce qui se cache dessous.</p></div>' +
+			'<div class="cell"><div class="k">3 · Déplier</div><p>Le lecteur clique sur le titre pour lire, à son rythme.</p></div></div>' +
+			'<div class="step" style="margin-top:34px"><div class="num"><span>I</span></div><div><h2>CACHER UN TEXTE</h2><p class="sub">Deux écritures possibles : avec ou sans titre.</p>' +
+			ex('Spoiler sans titre', '[spoiler]Un spoiler sans titre.[/spoiler]', sp('Spoiler', 'Un spoiler sans titre.')) +
+			ex('Spoiler avec titre', '[spoiler="Ce que Luna a trouvé"]Derrière l\'étagère des grimoires interdits, un escalier que personne n\'avait jamais signalé.[/spoiler]', sp('Ce que Luna a trouvé', 'Derrière l’étagère des grimoires interdits, un escalier que personne n’avait jamais signalé.')) +
+			'</div></div>' +
+			'<div class="step"><div class="num"><span>II</span></div><div><h2>MISE EN FORME</h2><p class="sub">Le texte caché accepte la mise en forme habituelle.</p>' +
+			ex('Gras et italique dans un spoiler', '[spoiler="La suite"]Il descendait, [b]descendait encore[/b], et l\'air y sentait [i]la pluie[/i].[/spoiler]', sp('La suite', 'Il descendait, <strong>descendait encore</strong>, et l’air y sentait <em>la pluie</em>.')) +
+			'</div></div>' +
+			'<div class="step"><div class="num"><span>III</span></div><div><h2>BONNES PRATIQUES</h2><div style="margin-top:18px">' +
+			'<p class="rule"><span>Donne un <b>titre clair</b> : il dit au lecteur s’il a envie de déplier ou non, sans rien révéler.</span></p>' +
+			'<p class="rule"><span>Réserve le spoiler aux <b>vraies surprises</b> : un message entièrement caché se lit mal.</span></p>' +
+			'<p class="rule"><span>Pense à <b>fermer</b> la balise [/spoiler], sinon tout le reste du message est caché.</span></p>' +
+			'<p class="rule"><span>Mets un guillemet de chaque côté du titre : <b>[spoiler="Titre"]</b>.</span></p></div></div></div>' +
+			'<div class="note"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Pour copier un modèle, clique sur <b>Copier</b> et colle-le dans ton message.</span></div></div>';
+	}
+	function run() {
+		var list = document.querySelectorAll('.postbody .content');
+		for (var i = 0; i < list.length; i++) {
+			var c = list[i];
+			if (c.getAttribute('data-rvg') || !/^\s*GUIDE-SPOILERS/.test(c.textContent)) continue;
+			c.setAttribute('data-rvg', '1');
+			c.innerHTML = build();
+		}
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();

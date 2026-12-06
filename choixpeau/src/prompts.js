@@ -48,8 +48,10 @@ On te donne une fiche de présentation complète. Fais une proposition que l'adm
 - maison_proposee et confiance (forte, moyenne, faible) ;
 - faction : la faction qui correspond si le personnage n'est pas étudiant, sinon « aucune » ;
 - indices : 3 à 5 courtes citations exactes de la fiche (moins de 15 mots chacune) qui fondent la proposition ;
-- points_attention : incohérences avec le lore ou le règlement (âge, année, faction impossible, contradiction avec l'uchronie), sans juger la qualité d'écriture ; liste vide s'il n'y en a pas ;
-- souhait_joueur : la maison ou faction que le joueur dit souhaiter, et si la fiche le soutient ; chaîne vide s'il n'en exprime pas.
+- points_attention : liste d'objets {texte, gravite} pour les incohérences avec le lore ou le règlement, sans juger la qualité d'écriture ; liste vide s'il n'y en a pas. Titre court en tête du texte, puis la précision. gravite : « haute » = incohérence bloquante (âge incompatible avec le statut, faction impossible, informations contradictoires comme deux statuts de sang) ; « moyenne » = à valider ou à adapter (personnage canon, chronologie sans l'uchronie, règlement) ; « basse » = simple remarque ou précision ;
+- souhait_maison : la maison que le joueur dit souhaiter, ou « aucun » ;
+- souhait_faction : la faction que le joueur dit avoir ou souhaiter (« Élève de Poudlard » si c'est ce qu'il indique), ou « aucune » ;
+- avis : 2 à 3 phrases du Choixpeau, à la première personne, qui comparent ce souhait à ta proposition et expliquent l'écart ou l'accord ; chaîne vide s'il n'y a aucun souhait.
 Ton neutre et bref, en français.`;
 
 const FACTION_ENUM = ['aucune', 'Corps enseignant', 'Ministère', 'Sorciers', 'Serpentcendres', 'Sans pouvoirs magiques'];
@@ -102,9 +104,19 @@ export const SCHEMA_STAFF = {
       enum: FACTION_ENUM,
     },
     indices: { type: 'array', items: { type: 'string' } },
-    points_attention: { type: 'array', items: { type: 'string' } },
-    souhait_joueur: { type: 'string' },
+    points_attention: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { texte: { type: 'string' }, gravite: { type: 'string', enum: ['haute', 'moyenne', 'basse'] } },
+        required: ['texte', 'gravite'],
+        additionalProperties: false,
+      },
+    },
+    souhait_maison: { type: 'string' },
+    souhait_faction: { type: 'string' },
+    avis: { type: 'string' },
   },
-  required: ['etudiant', 'scores', 'scores_factions', 'maison_proposee', 'confiance', 'faction', 'indices', 'points_attention', 'souhait_joueur'],
+  required: ['etudiant', 'scores', 'scores_factions', 'maison_proposee', 'confiance', 'faction', 'indices', 'points_attention', 'souhait_maison', 'souhait_faction', 'avis'],
   additionalProperties: false,
 };

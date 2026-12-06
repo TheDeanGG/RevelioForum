@@ -2012,10 +2012,13 @@
 			setTimeout(function () { var t = box.querySelector('#qz-libre'), c = box.querySelector('#qz-cnt'); if (t && c) { t.oninput = function () { c.textContent = t.value.length; }; } }, 700);
 		}
 		function demander(texte, profil) {
-			swap(stepper(3) + '<div class="qz2-orb">' + ['gryffondor:le courage', 'serdaigle:le savoir', 'serpentard:l’ambition', 'poufsouffle:la patience'].map(function (z, k) { var p = z.split(':'); return '<div class="o o' + k + '" style="--hc:' + HC[p[0]] + '"><img alt="" src="' + QB + 'img/ecussons/' + p[0].charAt(0).toUpperCase() + p[0].slice(1) + '.png"><span>' + p[1] + '</span></div>'; }).join('') + hatBlk('Hmm…', 1) + '</div><div class="qz-eye">Le Choixpeau délibère</div>', 'qz-w qz2-wide');
-			var L = ['Hmm… voyons ce que tu caches…', 'Difficile, très difficile…', 'Je crois que je tiens ma réponse.'], k = 0, MO = ['think', 'stern', 'warm'], fini = false;
-			function tick() { var sub = box.querySelector('.qz-sub'); if (!fini && sub) { speak(MO[k % 3]); sub.textContent = L[k % 3]; k++; setTimeout(tick, 1800); } }
-			setTimeout(tick, 700);
+			var CR = [['gryffondor', 'Gryffondor', 'le courage'], ['serdaigle', 'Serdaigle', 'le savoir'], ['serpentard', 'Serpentard', 'l’ambition'], ['poufsouffle', 'Poufsouffle', 'la patience']];
+			var thr = '<svg class="qz2-thr" viewBox="0 0 860 470" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="qzg" x1="0" x2="1"><stop offset="0" stop-color="#d9b36a" stop-opacity=".7"></stop><stop offset="1" stop-color="#d9b36a" stop-opacity="0"></stop></linearGradient></defs><ellipse cx="430" cy="250" rx="400" ry="190" fill="none" stroke="rgba(217,179,106,.16)" stroke-dasharray="3 9"></ellipse>' + [[110, 110], [750, 110], [110, 390], [750, 390]].map(function (p, k) { return '<line class="l' + k + '" x1="430" y1="235" x2="' + p[0] + '" y2="' + p[1] + '" stroke="url(#qzg)" stroke-dasharray="2 7"></line>'; }).join('') + '</svg>';
+			swap(stepper(3) + '<div class="qz2-orb">' + thr + '<div class="qz2-halo"></div>' + CR.map(function (z, k) { return '<div class="o o' + k + '" style="--hc:' + HC[z[0]] + '"><i></i><img alt="" src="' + QB + 'img/ecussons/' + z[1] + '.png"><b>' + z[1] + '</b><span>' + z[2] + '</span></div>'; }).join('') + '<div class="qz-hat">' + (window.RVHat ? window.RVHat.face('che1') : '') + '</div></div><div class="qz-eye">Le Choixpeau délibère</div><div class="qz-sub qz2-dsub">Hmm… voyons ce que tu caches…</div><div class="qz-dotsw"><i></i><i></i><i></i></div>', 'qz-w qz2-wide');
+			var L = ['Hmm… voyons ce que tu caches…', 'Difficile, très difficile…', 'Je crois que je tiens ma réponse.'], k = 0, fini = false;
+			function tick() { var sub = box.querySelector('.qz2-dsub'); if (!fini && sub) { sub.textContent = L[k % 3]; k++; setTimeout(tick, 2200); } }
+			setTimeout(function () { var R = window.RVHat, e = box.querySelector('.qz-hat'); if (R && e) { R.idle(e, R.IDLE.warm); } }, 400);
+			setTimeout(tick, 2200);
 			var x = new XMLHttpRequest(); x.open('POST', CHX + '/repartition'); x.setRequestHeader('Content-Type', 'application/json'); x.timeout = 90000;
 			x.onload = function () {
 				fini = true; var d = null; try { d = JSON.parse(x.responseText); } catch (e) { }

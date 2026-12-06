@@ -1,45 +1,73 @@
-# Fiche technique de Revelio : serveur des achats
+# Fiche technique de Revelio : serveur
 
-Petit service (Cloudflare Worker + base D1) qui gère la bourse et la boutique de la fiche technique.
+Cloudflare Worker + base D1. Portage de l'API `revelio-api` du banc d'essai, adaptée aux décisions suivantes :
+gallions = points natifs de Forumactif (crédités automatiquement), une fiche par compte du forum, pas d'atouts ni de faiblesses, « gallions » au lieu de « mornilles ».
 
 ## Principe
 
-- **Gallions gagnés** : ce sont les points natifs de Forumactif. Forumactif les crédite tout seul ; le serveur les **relit lui-même** sur `/uN` (ligne « Gallions » du profil). Le navigateur du membre ne transmet jamais de chiffre.
-- **Dépenses** : la base D1 enregistre chaque achat (qui, quoi, prix, date). Rien n'est écrit dans Forumactif.
-- **Bourse = points du profil − total des achats.** L'année reste celle du profil : acheter ne fait jamais reculer.
-- **Débit immédiat et sûr** : l'achat est inscrit en une seule requête SQL, seulement si la bourse couvre le prix (et si un sort n'est pas déjà possédé). Doubles clics et onglets multiples ne peuvent pas dépenser deux fois. Les points sont relus sur le forum juste avant chaque achat ; si le forum ne répond pas, l'achat est refusé.
-- **Qui achète** : à la première visite, le membre demande un code (`REVELIO-XXXX-XXXX`), le colle dans un champ de son profil, puis choisit le mot de passe de sa fiche (règlement, art. 5.5). Le serveur vérifie le code sur `/uN` (dans les champs du profil, pas dans la signature). Même chemin si le mot de passe est oublié.
+- **Gallions gagnés** : le serveur relit lui-même la ligne « Gallions » du profil `/uN`. Le navigateur du membre ne transmet jamais de chiffre.
+- **Registre** : seuls les mouvements faits par la fiche y sont inscrits (achats, corrections du staff). **Bourse = points du profil + registre.** Rien n'est écrit dans Forumactif, et l'année ne recule jamais quand on achète.
+- **Débit immédiat et atomique** : l'achat (débit + sort ou objet + journal) est une transaction D1 ; la dépense n'est inscrite que si la bourse la couvre. Doubles clics et onglets multiples ne dépensent jamais deux fois. Les points sont relus juste avant chaque achat ; forum injoignable = achat refusé.
+- **Mot de passe de la fiche** (règlement 5.5), connexion par pseudo ou numéro de membre. Deux façons de l'obtenir :
+  1. **Seul** : le membre demande un code `REVELIO-XXXX-XXXX`, le colle dans un champ de son profil, puis choisit son mot de passe. Même chemin s'il l'oublie. Sa fiche est créée à ce moment, avec l'année de son profil.
+  2. **Par le staff** : création de la fiche avec un mot de passe temporaire, à changer à la première connexion (comme dans le banc d'essai). Le staff peut aussi en régénérer un.
 
 ## Routes
 
+**Public**
 | Route | Rôle |
 |---|---|
-| `GET /catalogue` | articles en vente (`src/catalogue.json`) |
-| `GET /bourse?uid=N` | `{ points, depense, bourse, annee }` |
-| `GET /inventaire?uid=N` | achats du membre |
-| `POST /liaison/code` `{ uid }` | code à coller dans le profil (valable 30 min, 5 par jour) |
+| `GET /catalogue` | sorts et objets |
+| `GET /bourse?uid=N` | `{ points, depense, solde }` |
+| `GET /fiche?uid=N` | fiche ; le détail dépend de l'accès : propriétaire et staff (tout), allié (identité + sorts maîtrisés), autres (refusé, ou comme un allié si `FICHE_PUBLIQUE=1`) |
+| `POST /liaison/code` `{ uid }` | code à coller dans le profil (30 min, 5 par jour) |
 | `POST /liaison/valider` `{ uid, mot_de_passe }` | vérifie le code sur le profil, fixe le mot de passe, ouvre une session |
-| `POST /connexion` `{ uid, mot_de_passe }` | ouvre une session (30 jours ; 10 échecs par jour au plus) |
-| `POST /deconnexion` | ferme la session |
-| `POST /achat` `{ article }` | débit immédiat (en-tête `Authorization: Bearer <jeton>`) |
+| `POST /connexion` `{ pseudo \| uid, mot_de_passe }` | session de 30 jours (10 échecs par jour au plus) |
+| `POST /deconnexion` | |
 
-## Catalogue
+**Membre connecté** (`Authorization: Bearer <jeton>`)
+| Route | Rôle |
+|---|---|
+| `GET /moi` | `{ uid, pseudo, staff, temporaire }` |
+| `POST /mot-de-passe` `{ actuel, nouveau }` | 10 caractères minimum |
+| `POST /achat` `{ type: 'sort'\|'objet', id, qte }` | débit immédiat |
 
-`src/catalogue.json` : 152 sorts tirés de *sorts-par-annee* (proposition v1, années à valider), au prix d'exemple 60 G (1re) → 300 G (7e), plus 3 articles d'exemple (`"exemple": true`) à remplacer. Un article `"unique": true` ne s'achète qu'une fois. Modifier ce fichier puis pousser suffit : Cloudflare redéploie.
+**Staff** (uid listés dans `STAFF_UIDS`)
+| Route | Rôle |
+|---|---|
+| `GET /admin/fiches?q=&filtre=toutes\|actives\|archivees\|supprimees` | liste |
+| `POST /admin/fiches` `{ uid, pseudo, prenom, nom, … , gallions_depart, allies }` | création (+ mot de passe temporaire si le membre n'a pas de compte) |
+| `GET / PUT / DELETE /admin/fiches/:uid` | voir, tout modifier (diff dans l'historique), supprimer (récupérable) |
+| `POST /admin/fiches/:uid/archiver \| restaurer \| recuperer` | |
+| `POST /admin/fiches/:uid/registre` `{ type: gain\|depense\|correction, montant, motif }` | bourse jamais négative |
+| `POST /admin/fiches/:uid/sorts` `{ sort, forcer }` · `DELETE …/sorts/:sort` | accorder, forcer, retirer |
+| `POST /admin/fiches/:uid/objets` `{ objet, qte, source }` · `DELETE …/objets/:objet?qte=` | |
+| `POST /admin/fiches/:uid/evenements` `{ nom }` | un événement portant le nom d'un sort « É » le débloque |
+| `POST /admin/fiches/:uid/mot-de-passe` | nouveau mot de passe temporaire |
+| `GET /admin/fiches/:uid/historique` · `GET /admin/journal` | |
+
+Champs d'une fiche : `prenom, nom, alias, age, groupe, sang, fonction, annee (0 = hors cursus), karma, allegeance, origine, motivation, resume, citation, patronus, baguette_bois, baguette_coeur, baguette_longueur, avatar_url`.
+
+## Catalogue (`src/catalogue.json`)
+
+162 sorts tirés de *sorts-par-annee* (proposition v1) : 152 par année au prix d'exemple 60 G (1re) → 300 G (7e), 7 « É » (seulement par le staff), 3 interdits. Objets : 3 exemples (`"exemple": true`) à remplacer. Un objet avec `"prix": null` peut être offert par le staff mais pas acheté. Modifier le fichier et pousser suffit : Cloudflare redéploie.
 
 ## Réglages (wrangler.toml)
 
-- `LIBELLE_POINTS` : libellé de la ligne des points sur le profil (`Gallions` à confirmer sur /u2).
-- `LIBELLE_ANNEE` : `Année scolaire`.
-- `LIBELLE_CODE` : champ du profil où coller le code (vide = n'importe quel champ du profil).
-- `ANNEE_SANS_CURSUS` : année retenue pour les personnages de faction (hypothèse : 7).
+`LIBELLE_POINTS` (« Gallions », à confirmer sur /u2), `LIBELLE_ANNEE`, `LIBELLE_CODE` (champ où coller le code ; vide = n'importe quel champ du profil), `ANNEE_SANS_CURSUS` (hypothèse : 7), `STAFF_UIDS` (à remplir), `FICHE_PUBLIQUE`.
+
+## Pas encore porté du banc d'essai
+
+- Édition du catalogue depuis l'interface (ici : le fichier JSON).
+- Sorts de lignée et sorts offerts à la création : prévus dans l'état des sorts (`lignee`, `par_defaut`), aucun sort ne les porte encore.
+- Demandes de mot de passe oublié traitées par le staff : remplacées par la liaison par code.
 
 ## Mise en route (pas encore faite)
 
 1. Cloudflare > Workers & Pages > Create > Import a repository : `RevelioForum`, **Root directory `fiche`**, commande `npx wrangler deploy`. La base D1 est créée automatiquement, les tables au premier appel.
-2. Vérifier sur le forum que la ligne des points est visible des invités sur `/uN`.
+2. Remplir `STAFF_UIDS`. Vérifier que la ligne des points est visible des invités sur `/uN`.
 3. Conseillé : couper les **dons de points** entre membres dans l'ACP.
 
 ## Tests
 
-`npm test` (Node 22+, base SQLite locale qui imite D1).
+`npm test` (Node 22+, base SQLite locale qui imite D1) : 19 scénarios.

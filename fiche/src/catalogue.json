@@ -1,1551 +1,1184 @@
 {
- "_note": "Prix = hypothèses (sorts 60 G en 1re → 300 G en 7e). Années tirées de sorts-par-annee-revelio.md (proposition v1). Les articles marqués exemple sont à remplacer.",
- "articles": [
+ "_note": "Années : sorts-par-annee-revelio.md (proposition v1). Prix des sorts = hypothèse (60 G en 1re → 300 G en 7e). evenement = seulement accordé par le staff ; interdit = jamais. Objets marqués exemple à remplacer.",
+ "sorts": [
   {
    "id": "sort-wingardium-leviosa",
    "nom": "Wingardium Leviosa",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-accio",
    "nom": "Accio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-arresto-momentum",
    "nom": "Arresto Momentum",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-ascendio",
    "nom": "Ascendio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-carpe-retractum",
    "nom": "Carpe Retractum",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-depulso",
    "nom": "Depulso",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-descendo",
    "nom": "Descendo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-failamalle",
    "nom": "Failamalle",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-glisseo",
    "nom": "Glisseo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-locomotor",
    "nom": "Locomotor",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-mobiliarbus",
    "nom": "Mobiliarbus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-mobilicorpus",
    "nom": "Mobilicorpus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-piertotum-locomotor",
    "nom": "Piertotum Locomotor",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 7,
    "prix": 300,
-   "unique": true
+   "remarque": "Niveau ASPIC"
   },
   {
    "id": "sort-portus",
    "nom": "Portus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 6,
    "prix": 260,
-   "unique": true
+   "remarque": "Fabriquer un Portoloin demande un permis du Ministère"
   },
   {
    "id": "sort-sortilege-de-placement",
    "nom": "Sortilège de Placement",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-waddiwasi",
    "nom": "Waddiwasi",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-aberto",
    "nom": "Aberto",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-alohomora",
    "nom": "Alohomora",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-bombarda",
    "nom": "Bombarda",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-bombarda-maxima",
    "nom": "Bombarda Maxima",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-cistem-aperio",
    "nom": "Cistem Aperio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-collaporta",
    "nom": "Collaporta",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-confringo",
    "nom": "Confringo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-defodio",
    "nom": "Defodio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-deprimo",
    "nom": "Deprimo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-diffindo",
    "nom": "Diffindo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-dissendium",
    "nom": "Dissendium",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-expulso",
    "nom": "Expulso",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-finestra",
    "nom": "Finestra",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-partis-temporus",
    "nom": "Partis Temporus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-portaberto",
    "nom": "Portaberto",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-reducto",
    "nom": "Reducto",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-aguamenti",
    "nom": "Aguamenti",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-aqua-eructo",
    "nom": "Aqua Eructo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-charme-atmospherique",
    "nom": "Charme atmosphérique",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-flammes-bleues",
    "nom": "Flammes bleues",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-fumos",
    "nom": "Fumos",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-glacius",
    "nom": "Glacius",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-incendio",
    "nom": "Incendio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-lacarnum-inflamari",
    "nom": "Lacarnum Inflamari",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-lumos",
    "nom": "Lumos",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-lumos-maxima",
    "nom": "Lumos Maxima",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-lumos-solem",
    "nom": "Lumos Solem",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-nox",
    "nom": "Nox",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-sortilege-de-gele-flammes",
    "nom": "Sortilège de Gèle-Flammes",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-vermillious",
    "nom": "Vermillious",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-aparecium",
    "nom": "Aparecium",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-assurdiato-muffliato",
    "nom": "Assurdiato (Muffliato)",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-charme-du-homonculus",
    "nom": "Charme du Homonculus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-flagrate",
    "nom": "Flagrate",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-homenum-revelio",
    "nom": "Homenum Revelio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-illegibilus",
    "nom": "Illegibilus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-pointe-au-nord",
    "nom": "Pointe au Nord",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-prior-incanto",
    "nom": "Prior Incanto",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-quietus",
    "nom": "Quietus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-revelio",
    "nom": "Revelio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 2,
    "prix": 100,
-   "unique": true
+   "remarque": "Le sort qui donne son nom au forum"
   },
   {
    "id": "sort-scarpin-s-revelaspell",
    "nom": "Scarpin's Revelaspell",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-silencio",
    "nom": "Silencio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-sonorus",
    "nom": "Sonorus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-sortilege-de-supersensibilite",
    "nom": "Sortilège de Supersensibilité",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Détection et sons",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-confundo",
    "nom": "Confundo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Esprit",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-enchantements-d-envoutement",
    "nom": "Enchantements d'envoûtement",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Esprit",
    "annee_min": 6,
    "prix": 260,
-   "unique": true
+   "remarque": "Tranché : ouvert en 6e. Article VI du Concordat : interdit sur un Moldu"
   },
   {
    "id": "sort-fausse-memoire",
    "nom": "Fausse mémoire",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Esprit",
    "annee_min": 6,
    "prix": 260,
-   "unique": true
+   "remarque": "Tranché : ouvert en 6e. Article VI : interdit sur un Moldu sans mandat"
   },
   {
    "id": "sort-legilimens",
    "nom": "Legilimens",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Esprit",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-oubliettes",
    "nom": "Oubliettes",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Esprit",
    "annee_min": 6,
    "prix": 260,
-   "unique": true
+   "remarque": "Tranché : ouvert en 6e. Article VI : mandat requis sur un Moldu"
   },
   {
    "id": "sort-riddikulus",
    "nom": "Riddikulus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Esprit",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-sortilege-de-bonne-humeur",
    "nom": "Sortilège de Bonne Humeur",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Esprit",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-avifors",
    "nom": "Avifors",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-avis",
    "nom": "Avis",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-capacious-extremis",
    "nom": "Capacious Extremis",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-colovaria",
    "nom": "Colovaria",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-diminuendo",
    "nom": "Diminuendo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-duro",
    "nom": "Duro",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-engorgio",
    "nom": "Engorgio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-evanesco",
    "nom": "Evanesco",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-gemino",
    "nom": "Gemino",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-lapifors",
    "nom": "Lapifors",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-molliare",
    "nom": "Molliare",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-orchideous",
    "nom": "Orchideous",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-reducio",
    "nom": "Reducio",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-serpensortia",
    "nom": "Serpensortia",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-sortilege-de-croissance",
    "nom": "Sortilège de Croissance",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-spongify",
    "nom": "Spongify",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-vera-verto",
    "nom": "Vera Verto",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-vipera-evanesca",
    "nom": "Vipera Evanesca",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-chauffe-eau",
    "nom": "Chauffe-eau",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-epoximise",
    "nom": "Epoximise",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-erigo",
    "nom": "Erigo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-impervius",
    "nom": "Impervius",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-oculus-reparo",
    "nom": "Oculus Reparo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-recurvite-scourgify",
    "nom": "Récurvite (Scourgify)",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-reparo",
    "nom": "Reparo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-skurge",
    "nom": "Skurge",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-sortilege-d-allegement",
    "nom": "Sortilège d'Allègement",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-sortilege-de-collage",
    "nom": "Sortilège de Collage",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-sortilege-de-protee",
    "nom": "Sortilège de Protée",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 7,
    "prix": 300,
-   "unique": true
+   "remarque": "Niveau ASPIC (indiqué dans le guide)"
   },
   {
    "id": "sort-sortilege-de-remplissage",
    "nom": "Sortilège de Remplissage",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-tergeo",
    "nom": "Tergeo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60,
-   "unique": true
+   "prix": 60
   },
   {
    "id": "sort-vaisselle-automatique",
    "nom": "Vaisselle automatique",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-croissance-des-roses",
    "nom": "Croissance des roses",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Nature, balais, créatures",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-harmonia-nectere-passus",
    "nom": "Harmonia Nectere Passus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Nature, balais, créatures",
    "annee_min": 7,
    "prix": 300,
-   "unique": true
+   "remarque": "Réparer une armoire à disparaître"
   },
   {
    "id": "sort-herbivicus",
    "nom": "Herbivicus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Nature, balais, créatures",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-horton-keitch",
    "nom": "Horton-Keitch",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Nature, balais, créatures",
    "annee_min": 3,
    "prix": 140,
-   "unique": true
+   "remarque": "Utile au club de Quidditch"
   },
   {
    "id": "sort-sortilege-contre-les-marche-arriere",
    "nom": "Sortilège contre les Marche-arrière",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Nature, balais, créatures",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-taille-griffes",
    "nom": "Taille-griffes",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Nature, balais, créatures",
    "annee_min": 4,
    "prix": 180,
-   "unique": true
+   "remarque": "Soins aux créatures"
   },
   {
    "id": "sort-tetenbulle",
    "nom": "Têtenbulle",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Nature, balais, créatures",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-anti-alohomora",
    "nom": "Anti-Alohomora",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-anti-transplanage",
    "nom": "Anti-Transplanage",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
+  },
+  {
+   "id": "sort-anti-triche",
+   "nom": "Anti-Triche",
+   "famille": "Protections durables",
+   "evenement": true,
+   "prix": null,
+   "remarque": "Posé par les examinateurs"
+  },
+  {
+   "id": "sort-brouillard-du-ministere",
+   "nom": "Brouillard du Ministère",
+   "famille": "Protections durables",
+   "evenement": true,
+   "prix": null,
+   "remarque": "Réservé au Ministère"
   },
   {
    "id": "sort-charme-du-cridurut",
    "nom": "Charme du Cridurut",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
+  },
+  {
+   "id": "sort-fidelitas-fidelius",
+   "nom": "Fidelitas (Fidelius)",
+   "famille": "Protections durables",
+   "evenement": true,
+   "prix": null,
+   "remarque": "Trop rare et trop lourd pour un étudiant"
+  },
+  {
+   "id": "sort-incartable",
+   "nom": "Incartable",
+   "famille": "Protections durables",
+   "evenement": true,
+   "prix": null,
+   "remarque": "Sort d'Enclave"
+  },
+  {
+   "id": "sort-ligne-d-age",
+   "nom": "Ligne d'Âge",
+   "famille": "Protections durables",
+   "evenement": true,
+   "prix": null,
+   "remarque": "Posée par le staff"
   },
   {
    "id": "sort-repello-moldus",
    "nom": "Repello Moldus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-sortilege-d-imperturbabilite",
    "nom": "Sortilège d'Imperturbabilité",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-sortilege-d-incassabilite",
    "nom": "Sortilège d'Incassabilité",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-sortilege-d-invisibilite",
    "nom": "Sortilège d'Invisibilité",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-sortilege-de-desillusion",
    "nom": "Sortilège de Désillusion",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Protections durables",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
+  },
+  {
+   "id": "sort-trace",
+   "nom": "Trace",
+   "famille": "Protections durables",
+   "evenement": true,
+   "prix": null,
+   "remarque": "Appartient au Ministère"
   },
   {
    "id": "sort-arania-exumai",
    "nom": "Arania Exumai",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-cave-inimicum",
    "nom": "Cave Inimicum",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-fianto-duri",
    "nom": "Fianto Duri",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-protego",
    "nom": "Protego",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-protego-duo",
    "nom": "Protego Duo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-protego-horribilis",
    "nom": "Protego Horribilis",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 7,
    "prix": 300,
-   "unique": true
+   "remarque": "Magie très noire"
   },
   {
    "id": "sort-protego-maxima",
    "nom": "Protego Maxima",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-protego-totalum",
    "nom": "Protego Totalum",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-repello-inimicum",
    "nom": "Repello Inimicum",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-salvio-hexia",
    "nom": "Salvio Hexia",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
+   "prix": 260
   },
   {
    "id": "sort-spero-patronum-patronus",
    "nom": "Spero Patronum (Patronus)",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Boucliers et défense",
    "annee_min": 5,
    "prix": 220,
-   "unique": true
+   "remarque": "Tranché : 5e année"
   },
   {
    "id": "sort-deletrius",
    "nom": "Deletrius",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Contre-sorts",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-enervatum",
    "nom": "Enervatum",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Contre-sorts",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-finite-incantatem",
    "nom": "Finite Incantatem",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Contre-sorts",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-liberacorpus",
    "nom": "Liberacorpus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Contre-sorts",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-meteolojinx-recanto",
    "nom": "Meteolojinx Recanto",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Contre-sorts",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-bloclang",
    "nom": "Bloclang",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-conjonctivitus",
    "nom": "Conjonctivitus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-dentesaugmento-densaugeo",
    "nom": "Dentesaugmento (Densaugeo)",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-expelliarmus",
    "nom": "Expelliarmus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 2,
    "prix": 100,
-   "unique": true
+   "remarque": "Club de duel, ouvert en 2e année"
   },
   {
    "id": "sort-flipendo",
    "nom": "Flipendo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-furnunculus",
    "nom": "Furnunculus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-immobilus",
    "nom": "Immobilus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-impedimenta",
    "nom": "Impedimenta",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-incarcerem",
    "nom": "Incarcerem",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-jambencoton",
    "nom": "Jambencoton",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-levicorpus",
    "nom": "Levicorpus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-mucus-ad-nauseam",
    "nom": "Mucus ad Nauseam",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-obscuro",
    "nom": "Obscuro",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-petrificus-totalus",
    "nom": "Pétrificus Totalus",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-rictusempra",
    "nom": "Rictusempra",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 2,
-   "prix": 100,
-   "unique": true
+   "prix": 100
   },
   {
    "id": "sort-stupefix",
    "nom": "Stupéfix",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180,
-   "unique": true
+   "prix": 180
   },
   {
    "id": "sort-tarantallegra",
    "nom": "Tarantallegra",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
+  },
+  {
+   "id": "sort-avada-kedavra",
+   "nom": "Avada Kedavra",
+   "famille": "Malédictions",
+   "interdit": true,
+   "prix": null,
+   "remarque": "Impardonnable : jamais débloqué par année"
+  },
+  {
+   "id": "sort-endoloris",
+   "nom": "Endoloris",
+   "famille": "Malédictions",
+   "interdit": true,
+   "prix": null,
+   "remarque": "Impardonnable : jamais débloqué par année"
+  },
+  {
+   "id": "sort-impero",
+   "nom": "Impero",
+   "famille": "Malédictions",
+   "interdit": true,
+   "prix": null,
+   "remarque": "Impardonnable : jamais débloqué par année"
+  },
+  {
+   "id": "sort-sectumsempra",
+   "nom": "Sectumsempra",
+   "famille": "Malédictions",
+   "evenement": true,
+   "prix": null,
+   "remarque": "Magie noire : seulement par événement du staff"
   },
   {
    "id": "sort-anapneo",
    "nom": "Anapneo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Soins",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-brackium-emendo",
    "nom": "Brackium Emendo",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Soins",
    "annee_min": 5,
-   "prix": 220,
-   "unique": true
+   "prix": 220
   },
   {
    "id": "sort-episkey",
    "nom": "Épiskey",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Soins",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-ferula",
    "nom": "Ferula",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Soins",
    "annee_min": 3,
-   "prix": 140,
-   "unique": true
+   "prix": 140
   },
   {
    "id": "sort-vulnera-sanentur",
    "nom": "Vulnera Sanentur",
-   "echoppe": "fleury-bott",
-   "type": "sort",
    "famille": "Soins",
    "annee_min": 6,
-   "prix": 260,
-   "unique": true
-  },
+   "prix": 260
+  }
+ ],
+ "objets": [
   {
-   "id": "objet-plume-a-papote",
+   "id": "plume-a-papote",
    "nom": "Plume à Papote",
    "echoppe": "weasley",
-   "type": "objet",
    "prix": 40,
-   "unique": false,
    "exemple": true
   },
   {
-   "id": "objet-boursouflet",
+   "id": "boursouflet",
    "nom": "Boursouflet",
    "echoppe": "menagerie",
-   "type": "compagnon",
    "prix": 250,
-   "unique": true,
    "exemple": true
   },
   {
-   "id": "service-changement-pseudo",
+   "id": "changement-pseudo",
    "nom": "Changement de pseudo",
    "echoppe": "comptoir",
-   "type": "service",
    "prix": 500,
-   "unique": false,
    "exemple": true
   }
  ]

@@ -2,34 +2,37 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 import { _reinitialiser } from '../src/db.js';
-import { champsProfil, annee, nombre } from '../src/forum.js';
+import { champsProfil, annee, nombre, pseudo } from '../src/forum.js';
 import { d1 } from './d1-local.js';
 
 const ORIGIN = 'https://reveliorpg.forumactif.com';
-let env, profils, t;
+let env, profils, t, forumEnPanne;
 
-// Profil Forumactif simulé (mise en page dt/dd comme sur /uN).
+// Profil Forumactif simulé (dt/dd comme sur /uN).
 function page(p) {
-  return `<html><body><div id="profile-advanced-details">
+  return `<html><body><h1>Tout à propos de ${p.pseudo}</h1><div id="profile-advanced-details">
     <dl><dt><span>Gallions :</span></dt><dd><div class="field_uneditable">${p.points}</div></dd></dl>
     <dl><dt><span>Année scolaire :</span></dt><dd><div class="field_uneditable">${p.annee || '-'}</div></dd></dl>
     <dl><dt><span>Discord :</span></dt><dd><div class="field_uneditable">${p.discord || ''}</div></dd></dl>
   </div><div class="signature">${p.signature || ''}</div></body></html>`;
 }
 const fauxForum = async (url) => {
+  if (forumEnPanne) throw new Error('ERR_CERT_DATE_INVALID');
   const uid = +url.match(/\/u(\d+)$/)[1];
   if (!profils[uid]) return new Response('introuvable', { status: 404 });
   return new Response(page(profils[uid]), { status: 200 });
 };
 
-function appel(methode, chemin, corps, jeton) {
-  const h = { 'Origin': ORIGIN, 'Content-Type': 'application/json' };
+async function appel(methode, chemin, corps, jeton, origin = ORIGIN) {
+  const h = { 'Content-Type': 'application/json' };
+  if (origin) h.Origin = origin;
   if (jeton) h.Authorization = `Bearer ${jeton}`;
   const req = new Request(`https://fiche.test${chemin}`, { method: methode, headers: h, body: corps ? JSON.stringify(corps) : undefined });
-  return worker.fetch(req, env, {}, { fetch: fauxForum, maintenant: () => t }).then(async (r) => ({ statut: r.status, ...(await r.json()) }));
+  const r = await worker.fetch(req, env, {}, { fetch: fauxForum, maintenant: () => t, debug: true });
+  return { statut: r.status, ...(await r.json()) };
 }
 
-async function lier(uid, mdp = 'motdepasse1') {
+async function lier(uid, mdp = 'motdepasse-1') {
   const { code } = await appel('POST', '/liaison/code', { uid });
   profils[uid].discord = `pseudo ${code}`;
   const r = await appel('POST', '/liaison/valider', { uid, mot_de_passe: mdp });
@@ -39,110 +42,198 @@ async function lier(uid, mdp = 'motdepasse1') {
 
 beforeEach(() => {
   _reinitialiser();
-  env = { DB: d1(), ALLOWED_ORIGIN: ORIGIN, FORUM_URL: ORIGIN, LIBELLE_POINTS: 'Gallions', LIBELLE_ANNEE: 'Année scolaire', LIBELLE_CODE: '', ANNEE_SANS_CURSUS: '7' };
-  profils = { 2: { points: 500, annee: '3e année' }, 3: { points: 100, annee: '1re année' }, 4: { points: 9999 } };
+  forumEnPanne = false;
+  env = { DB: d1(), ALLOWED_ORIGIN: ORIGIN, FORUM_URL: ORIGIN, LIBELLE_POINTS: 'Gallions', LIBELLE_ANNEE: 'Année scolaire', LIBELLE_CODE: '', ANNEE_SANS_CURSUS: '7', STAFF_UIDS: '1' };
+  profils = {
+    1: { pseudo: 'Gellert Grindelwald', points: 0 },
+    2: { pseudo: 'Hermione Granger', points: 500, annee: '3e année' },
+    3: { pseudo: 'Neville', points: 100, annee: '1re année' },
+    4: { pseudo: 'Kingsley', points: 9999 },
+  };
   t = Date.parse('2026-12-25T10:00:00Z');
 });
 
-test('lecture du profil', () => {
-  const c = champsProfil(page({ points: '1 234', annee: '- 3ème année -' }));
+/* ---------- Lecture du forum ---------- */
+test('lecture du profil Forumactif', () => {
+  const html = page({ pseudo: 'Hermione Granger', points: '1 234', annee: '- 3ème année -' });
+  const c = champsProfil(html);
   assert.equal(nombre(c['gallions']), 1234);
   assert.equal(annee(c['annee scolaire']), 3);
   assert.equal(annee('Diplômée'), null);
+  assert.equal(pseudo(html), 'Hermione Granger');
 });
 
-test('bourse = points du profil − achats', async () => {
-  const r = await appel('GET', '/bourse?uid=2');
-  assert.deepEqual([r.points, r.depense, r.bourse, r.annee], [500, 0, 500, 3]);
+/* ---------- Comptes ---------- */
+test('liaison par code : crée la fiche, reprend l’année du profil, connexion par pseudo', async () => {
+  await lier(2);
+  const c = await appel('POST', '/connexion', { pseudo: 'hermione granger', mot_de_passe: 'motdepasse-1' });
+  assert.equal(c.statut, 200); assert.equal(c.temporaire, false);
+  const f = await appel('GET', '/fiche?uid=2', null, c.jeton);
+  assert.equal(f.annee, 3); assert.equal(f.acces, 'proprietaire');
+  assert.deepEqual(f.bourse, { points: 500, depense: 0, solde: 500 });
 });
 
-test('achat : débit immédiat, puis refus si pas assez', async () => {
-  const j = await lier(2);
-  let r = await appel('POST', '/achat', { article: 'sort-accio' }, j); // 2e année, 100 G
-  assert.equal(r.statut, 200); assert.equal(r.bourse, 400);
-  r = await appel('POST', '/achat', { article: 'sort-glisseo' }, j); // 3e, 140
-  r = await appel('POST', '/achat', { article: 'sort-waddiwasi' }, j); // 3e, 140
-  assert.equal(r.bourse, 120);
-  r = await appel('POST', '/achat', { article: 'sort-ascendio' }, j); // 140 > 120
-  assert.equal(r.statut, 402); assert.equal(r.bourse, 120);
-  const b = await appel('GET', '/bourse?uid=2');
-  assert.equal(b.depense, 380);
-  assert.equal(b.points, 500, 'les points du profil (et donc l’année) ne baissent pas');
-});
-
-test('un sort ne s’achète qu’une fois, un objet plusieurs fois', async () => {
-  const j = await lier(2);
-  assert.equal((await appel('POST', '/achat', { article: 'sort-accio' }, j)).statut, 200);
-  assert.equal((await appel('POST', '/achat', { article: 'sort-accio' }, j)).statut, 409);
-  assert.equal((await appel('POST', '/achat', { article: 'objet-plume-a-papote' }, j)).statut, 200);
-  assert.equal((await appel('POST', '/achat', { article: 'objet-plume-a-papote' }, j)).statut, 200);
-});
-
-test('sort verrouillé par l’année', async () => {
-  const j = await lier(3);
-  const r = await appel('POST', '/achat', { article: 'sort-accio' }, j);
-  assert.equal(r.statut, 403);
-});
-
-test('personnage sans année (faction) : ANNEE_SANS_CURSUS', async () => {
-  const j = await lier(4);
-  assert.equal((await appel('POST', '/achat', { article: 'sort-piertotum-locomotor' }, j)).statut, 200);
-});
-
-test('achats simultanés : jamais de dépense au-delà de la bourse', async () => {
-  profils[2].points = 150;
-  const j = await lier(2);
-  const rs = await Promise.all(['objet-plume-a-papote', 'objet-plume-a-papote', 'objet-plume-a-papote', 'objet-plume-a-papote', 'objet-plume-a-papote'].map((a) => appel('POST', '/achat', { article: a }, j)));
-  assert.equal(rs.filter((r) => r.statut === 200).length, 3); // 3 × 40 = 120 ≤ 150
-  assert.equal((await appel('GET', '/bourse?uid=2')).bourse, 30);
-});
-
-test('le navigateur ne peut pas imposer un prix ni un autre membre', async () => {
-  const j = await lier(3);
-  const r = await appel('POST', '/achat', { article: 'sort-alohomora', prix: 0, uid: 2 }, j);
-  assert.equal(r.statut, 200); assert.equal(r.prix, 60);
-  assert.equal((await appel('GET', '/bourse?uid=3')).bourse, 40);
-  assert.equal((await appel('GET', '/bourse?uid=2')).depense, 0);
-});
-
-test('achat sans session ou avec un faux jeton', async () => {
-  assert.equal((await appel('POST', '/achat', { article: 'sort-accio' })).statut, 401);
-  assert.equal((await appel('POST', '/achat', { article: 'sort-accio' }, 'a'.repeat(64))).statut, 401);
-});
-
-test('liaison : le code doit être dans un champ du profil, pas dans la signature', async () => {
+test('liaison : le code doit être dans un champ du profil (pas la signature) et expire', async () => {
   const { code } = await appel('POST', '/liaison/code', { uid: 2 });
   profils[2].signature = code;
-  let r = await appel('POST', '/liaison/valider', { uid: 2, mot_de_passe: 'motdepasse1' });
-  assert.equal(r.statut, 409);
-  profils[2].discord = code;
-  r = await appel('POST', '/liaison/valider', { uid: 2, mot_de_passe: 'motdepasse1' });
-  assert.equal(r.statut, 200);
-});
-
-test('liaison : code expiré après 30 min', async () => {
-  await appel('POST', '/liaison/code', { uid: 2 });
+  assert.equal((await appel('POST', '/liaison/valider', { uid: 2, mot_de_passe: 'motdepasse-1' })).statut, 409);
   t += 31 * 60 * 1000;
-  const r = await appel('POST', '/liaison/valider', { uid: 2, mot_de_passe: 'motdepasse1' });
-  assert.equal(r.statut, 410);
+  profils[2].discord = code;
+  assert.equal((await appel('POST', '/liaison/valider', { uid: 2, mot_de_passe: 'motdepasse-1' })).statut, 410);
 });
 
-test('connexion par mot de passe, limite des essais ratés', async () => {
-  await lier(2, 'bonmotdepasse');
-  assert.equal((await appel('POST', '/connexion', { uid: 2, mot_de_passe: 'bonmotdepasse' })).statut, 200);
+test('mot de passe temporaire donné par le staff, à changer à la première connexion', async () => {
+  const adm = await lier(1);
+  const r = await appel('POST', '/admin/fiches', { uid: 3, pseudo: 'Neville', prenom: 'Neville', nom: 'Londubat', annee: 1, gallions_depart: 50 }, adm);
+  assert.equal(r.statut, 201); assert.ok(r.mot_de_passe_temporaire);
+  const c = await appel('POST', '/connexion', { pseudo: 'Neville', mot_de_passe: r.mot_de_passe_temporaire });
+  assert.equal(c.temporaire, true);
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-alohomora' }, c.jeton)).statut, 403);
+  assert.equal((await appel('POST', '/mot-de-passe', { actuel: r.mot_de_passe_temporaire, nouveau: 'court' }, c.jeton)).statut, 422);
+  assert.equal((await appel('POST', '/mot-de-passe', { actuel: r.mot_de_passe_temporaire, nouveau: 'nouveau-mdp-1' }, c.jeton)).statut, 200);
+  const a = await appel('POST', '/achat', { type: 'sort', id: 'sort-alohomora' }, c.jeton);
+  assert.equal(a.statut, 200); assert.equal(a.solde, 90); // 100 points + 50 dotation − 60
+});
+
+test('connexion : 10 échecs par jour au plus', async () => {
+  await lier(2);
   for (let i = 0; i < 10; i++) assert.equal((await appel('POST', '/connexion', { uid: 2, mot_de_passe: 'faux' })).statut, 401);
   assert.equal((await appel('POST', '/connexion', { uid: 2, mot_de_passe: 'faux' })).statut, 429);
 });
 
-test('origine étrangère refusée', async () => {
-  const req = new Request('https://fiche.test/connexion', { method: 'POST', headers: { Origin: 'https://pirate.example' }, body: '{}' });
-  assert.equal((await worker.fetch(req, env, {}, { fetch: fauxForum })).status, 403);
+test('origine étrangère refusée, route staff interdite aux joueurs', async () => {
+  assert.equal((await appel('POST', '/connexion', {}, null, 'https://pirate.example')).statut, 403);
+  const j = await lier(2);
+  assert.equal((await appel('GET', '/admin/fiches', null, j)).statut, 403);
+});
+
+/* ---------- Achats ---------- */
+test('achat de sort : débit immédiat, refus si pas assez, points du profil intacts', async () => {
+  const j = await lier(2);
+  let r = await appel('POST', '/achat', { type: 'sort', id: 'sort-accio' }, j); // 2e année, 100
+  assert.equal(r.statut, 200); assert.equal(r.solde, 400);
+  await appel('POST', '/achat', { type: 'sort', id: 'sort-glisseo' }, j); // 140
+  r = await appel('POST', '/achat', { type: 'sort', id: 'sort-waddiwasi' }, j); // 140
+  assert.equal(r.solde, 120);
+  r = await appel('POST', '/achat', { type: 'sort', id: 'sort-ascendio' }, j);
+  assert.equal(r.statut, 402); assert.equal(r.solde, 120);
+  const f = await appel('GET', '/fiche?uid=2', null, j);
+  assert.deepEqual(f.bourse, { points: 500, depense: 380, solde: 120 });
+  assert.equal(f.grimoire.find((s) => s.id === 'sort-accio').etat, 'maitrise');
+});
+
+test('sort : une seule fois, verrou d’année, sorts d’événement et interdits non achetables', async () => {
+  const j = await lier(3); // 1re année
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-accio' }, j)).statut, 403);
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-alohomora' }, j)).statut, 200);
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-alohomora' }, j)).statut, 409);
+  const j4 = await lier(4);
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-trace' }, j4)).statut, 403);
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-avada-kedavra' }, j4)).statut, 403);
+});
+
+test('personnage sans année (faction) : ANNEE_SANS_CURSUS', async () => {
+  const j = await lier(4);
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-piertotum-locomotor' }, j)).statut, 200);
+});
+
+test('objets : quantités qui s’ajoutent', async () => {
+  const j = await lier(2);
+  assert.equal((await appel('POST', '/achat', { type: 'objet', id: 'plume-a-papote', qte: 2 }, j)).solde, 420);
+  await appel('POST', '/achat', { type: 'objet', id: 'plume-a-papote' }, j);
+  const f = await appel('GET', '/fiche?uid=2', null, j);
+  assert.equal(f.inventaire[0].qte, 3);
+});
+
+test('achats simultanés : jamais au-delà de la bourse', async () => {
+  profils[2].points = 150;
+  const j = await lier(2);
+  const rs = await Promise.all(Array.from({ length: 6 }, () => appel('POST', '/achat', { type: 'objet', id: 'plume-a-papote' }, j)));
+  assert.equal(rs.filter((r) => r.statut === 200).length, 3);
+  const f = await appel('GET', '/fiche?uid=2', null, j);
+  assert.equal(f.bourse.solde, 30); assert.equal(f.inventaire[0].qte, 3);
+});
+
+test('le navigateur ne peut imposer ni prix ni membre', async () => {
+  const j = await lier(3);
+  const r = await appel('POST', '/achat', { type: 'sort', id: 'sort-alohomora', prix: 0, uid: 2 }, j);
+  assert.equal(r.prix, 60);
+  assert.equal((await appel('GET', '/bourse?uid=3')).solde, 40);
+  assert.equal((await appel('GET', '/bourse?uid=2')).depense, 0);
 });
 
 test('forum injoignable : achat refusé (503), rien débité', async () => {
   const j = await lier(2);
-  const req = new Request('https://fiche.test/achat', { method: 'POST', headers: { Origin: ORIGIN, Authorization: `Bearer ${j}` }, body: JSON.stringify({ article: 'sort-accio' }) });
-  const r = await worker.fetch(req, env, {}, { fetch: async () => { throw new Error('ERR_CERT_DATE_INVALID'); }, maintenant: () => t });
-  assert.equal(r.status, 503);
+  forumEnPanne = true;
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-accio' }, j)).statut, 503);
+  forumEnPanne = false;
   assert.equal((await appel('GET', '/bourse?uid=2')).depense, 0);
+});
+
+/* ---------- Consultation ---------- */
+test('accès : allié voit les sorts maîtrisés sans bourse, inconnu refusé', async () => {
+  const adm = await lier(1);
+  const j2 = await lier(2), j3 = await lier(3);
+  await appel('POST', '/achat', { type: 'sort', id: 'sort-accio' }, j2);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, j3)).statut, 403);
+  assert.equal((await appel('PUT', '/admin/fiches/3', { allies: [2] }, adm)).statut, 200);
+  const f = await appel('GET', '/fiche?uid=2', null, j3);
+  assert.equal(f.acces, 'allie'); assert.equal(f.bourse, undefined);
+  assert.deepEqual(f.grimoire.map((s) => s.id), ['sort-accio']);
+});
+
+/* ---------- Modération ---------- */
+test('staff : modifier la fiche (diff dans l’historique), refus d’un directeur en année 5', async () => {
+  const adm = await lier(1); await lier(2);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { fonction: 'directeur', annee: 5 }, adm)).statut, 422);
+  const r = await appel('PUT', '/admin/fiches/2', { prenom: 'Hermione', karma: 'bon', groupe: 'Gryffondor' }, adm);
+  assert.deepEqual(r.changements.karma, [null, 'bon']);
+  const h = await appel('GET', '/admin/fiches/2/historique', null, adm);
+  assert.equal(h.historique[0].action, 'fiche.modification');
+  assert.equal(h.historique[0].pseudo, 'Gellert Grindelwald');
+});
+
+test('staff : accorder, forcer, retirer un sort ; événement qui débloque', async () => {
+  const adm = await lier(1); await lier(3);
+  assert.equal((await appel('POST', '/admin/fiches/3/sorts', { sort: 'sort-accio' }, adm)).statut, 409);
+  assert.equal((await appel('POST', '/admin/fiches/3/sorts', { sort: 'sort-accio', forcer: true }, adm)).statut, 201);
+  assert.equal((await appel('DELETE', '/admin/fiches/3/sorts/sort-accio', null, adm)).statut, 200);
+  await appel('POST', '/admin/fiches/3/evenements', { nom: 'Trace' }, adm);
+  assert.equal((await appel('POST', '/admin/fiches/3/sorts', { sort: 'sort-trace' }, adm)).statut, 201);
+  const h = await appel('GET', '/admin/fiches/3/historique', null, adm);
+  assert.deepEqual(h.historique.slice(0, 4).map((x) => x.action), ['sort.accorde', 'evenement.ajout', 'sort.retire', 'sort.force']);
+});
+
+test('staff : objets offerts et retirés, correction de bourse sans solde négatif', async () => {
+  const adm = await lier(1); await lier(3);
+  await appel('POST', '/admin/fiches/3/objets', { objet: 'boursouflet', qte: 2 }, adm);
+  await appel('DELETE', '/admin/fiches/3/objets/boursouflet?qte=1', null, adm);
+  let f = await appel('GET', '/admin/fiches/3', null, adm);
+  assert.equal(f.inventaire[0].qte, 1);
+  assert.equal((await appel('POST', '/admin/fiches/3/registre', { type: 'depense', montant: 500, motif: 'Amende' }, adm)).statut, 422);
+  const r = await appel('POST', '/admin/fiches/3/registre', { type: 'gain', montant: 25, motif: 'Récompense de quête' }, adm);
+  assert.equal(r.solde, 125);
+});
+
+test('staff : archiver, supprimer (récupérable), récupérer', async () => {
+  const adm = await lier(1); const j = await lier(2);
+  await appel('POST', '/admin/fiches/2/archiver', null, adm);
+  assert.equal((await appel('POST', '/achat', { type: 'sort', id: 'sort-accio' }, j)).statut, 409);
+  await appel('POST', '/admin/fiches/2/restaurer', null, adm);
+  assert.equal((await appel('DELETE', '/admin/fiches/2', null, adm)).statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, adm)).statut, 404);
+  const l = await appel('GET', '/admin/fiches?filtre=supprimees', null, adm);
+  assert.deepEqual(l.fiches.map((x) => x.uid), [2]);
+  assert.equal((await appel('GET', '/admin/fiches/2', null, adm)).supprimee_le !== null, true);
+  await appel('POST', '/admin/fiches/2/recuperer', null, adm);
+  assert.equal((await appel('GET', '/admin/fiches?filtre=actives', null, adm)).fiches.length, 2);
+  const h = await appel('GET', '/admin/fiches/2/historique', null, adm);
+  assert.deepEqual(h.historique.slice(0, 4).map((x) => x.action), ['fiche.recuperation', 'fiche.suppression', 'fiche.restauration', 'fiche.archivage']);
+});
+
+test('staff : nouveau mot de passe temporaire coupe les sessions', async () => {
+  const adm = await lier(1); const j = await lier(2);
+  const r = await appel('POST', '/admin/fiches/2/mot-de-passe', null, adm);
+  assert.ok(r.mot_de_passe_temporaire);
+  assert.equal((await appel('GET', '/moi', null, j)).statut, 401);
 });

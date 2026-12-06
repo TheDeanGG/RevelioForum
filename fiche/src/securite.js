@@ -27,3 +27,10 @@ export function codeLiaison() {
   const h = aleatoire(4).toUpperCase();
   return `REVELIO-${h.slice(0, 4)}-${h.slice(4, 8)}`;
 }
+
+// Mot de passe temporaire donné par le staff (le membre doit le changer à la première connexion).
+export function motDePasseTemporaire() {
+  const al = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const a = new Uint32Array(14); crypto.getRandomValues(a);
+  return [...a].map((x) => al[x % al.length]).join('');
+}

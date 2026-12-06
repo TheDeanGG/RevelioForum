@@ -1,29 +1,15 @@
 // Fiche technique de Revelio : Cloudflare Worker + base D1.
-//
-// Principe : les gallions GAGNÉS sont les points natifs de Forumactif, relus par le serveur sur /uN.
-// La base ne garde que les DÉPENSES. Bourse = points du profil − total des achats.
-// Le navigateur du membre n'envoie jamais de montant : il demande un article, le serveur décide.
-//
-//   GET  /catalogue                      articles en vente
-//   GET  /bourse?uid=N                   { points, depense, bourse, annee }
-//   GET  /inventaire?uid=N               achats du membre
-//   POST /liaison/code      { uid }      code à coller dans un champ du profil
-//   POST /liaison/valider   { uid, mot_de_passe }   vérifie le code sur /uN, fixe le mot de passe de la fiche
-//   POST /connexion         { uid, mot_de_passe }   ouvre une session
-//   POST /deconnexion                    (Authorization: Bearer <jeton>)
-//   POST /achat             { article }  (Authorization: Bearer <jeton>) débit immédiat
+// Portage de l'API « revelio-api » du banc d'essai, avec les gallions lus sur Forumactif.
+// Liste des routes : README.md.
 
 import CATALOGUE from './catalogue.json' with { type: 'json' };
 import { lireProfil, contientCode, ForumIndisponible } from './forum.js';
-import { preparer, depense, inventaire, acheter, possede, compter } from './db.js';
-import { aleatoire, empreinte, sha256, egal, codeLiaison } from './securite.js';
+import { preparer, compter, mouvements } from './db.js';
+import { aleatoire, empreinte, sha256, egal, codeLiaison, motDePasseTemporaire } from './securite.js';
+import { Refus, V, SORTS, OBJETS, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
 
-const ARTICLES = new Map(CATALOGUE.articles.map((a) => [a.id, a]));
 const JOUR = 24 * 3600 * 1000;
-
-class Refus extends Error {
-  constructor(message, statut = 400, extra = {}) { super(message); this.statut = statut; this.extra = extra; }
-}
+const MDP_MIN = 10;
 
 export default {
   async fetch(request, env, ctx, deps = {}) {
@@ -32,7 +18,7 @@ export default {
     const origin = request.headers.get('Origin') || '';
     const cors = {
       'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN,
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Vary': 'Origin',
     };
@@ -40,35 +26,45 @@ export default {
       new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    if (request.method === 'POST' && origin !== env.ALLOWED_ORIGIN) return json({ erreur: 'origine refusée' }, 403);
+    if (request.method !== 'GET' && origin !== env.ALLOWED_ORIGIN) return json({ erreur: 'origine refusée' }, 403);
 
     const url = new URL(request.url);
-    const route = `${request.method} ${url.pathname}`;
+    const chemin = '/' + url.pathname.replace(/^\/+|\/+$/g, '');
+    const q = url.searchParams;
+    const M = request.method;
 
     try {
       await preparer(env.DB);
       const db = env.DB;
+      const ctxt = { env, db, fetcher, maintenant, request };
       const lire = (uid) => lireProfil(env, uid, fetcher);
+      const points = async (uid) => { const p = await lire(uid); if (!p) throw new Refus('Profil introuvable.', 404); return p.points; };
 
-      if (route === 'GET /catalogue') return json({ articles: CATALOGUE.articles });
+      /* ----- Public ----- */
+      if (M === 'GET' && chemin === '/catalogue') return json(CATALOGUE);
 
-      if (route === 'GET /bourse') {
-        const uid = idMembre(url.searchParams.get('uid'));
+      if (M === 'GET' && chemin === '/bourse') {
+        const uid = idMembre(q.get('uid'));
         const p = await lire(uid);
         if (!p) throw new Refus('Membre introuvable.', 404);
-        const d = await depense(db, uid);
-        return json({ uid, points: p.points, depense: d, bourse: Math.max(0, p.points - d), annee: p.annee });
+        const m = await mouvements(db, uid);
+        return json({ uid, points: p.points, depense: m.depense, solde: Math.max(0, p.points + m.total) });
       }
 
-      if (route === 'GET /inventaire') {
-        const uid = idMembre(url.searchParams.get('uid'));
-        const liste = (await inventaire(db, uid)).map((a) => ({ ...a, nom: (ARTICLES.get(a.article) || {}).nom || a.article }));
-        return json({ uid, articles: liste });
+      if (M === 'GET' && chemin === '/fiche') {
+        const uid = idMembre(q.get('uid'));
+        const viewer = await session(ctxt, { optionnelle: true });
+        const niveau = await acces(db, viewer, uid, env);
+        const f = await trouver(db, uid);
+        if (f.archivee && niveau !== 'admin' && niveau !== 'proprietaire') throw new Refus('Fiche introuvable.', 404);
+        let pts = null;
+        if (niveau === 'proprietaire' || niveau === 'admin') { try { pts = await points(uid); } catch (e) { if (!(e instanceof ForumIndisponible)) throw e; } }
+        return json(await fiche(db, env, uid, niveau, pts));
       }
 
-      if (route === 'POST /liaison/code') {
-        const { uid } = await corps(request);
-        const id = idMembre(uid);
+      /* ----- Accès ----- */
+      if (M === 'POST' && chemin === '/liaison/code') {
+        const id = idMembre((await corps(request)).uid);
         if (!(await compter(db, `code:${id}`, 5))) throw new Refus('Trop de codes demandés aujourd’hui. Réessaie demain.', 429);
         const code = codeLiaison();
         await db.prepare('INSERT INTO codes (uid, code, expire_le) VALUES (?1, ?2, ?3) ON CONFLICT (uid) DO UPDATE SET code = ?2, expire_le = ?3')
@@ -76,103 +72,338 @@ export default {
         return json({ code, champ: env.LIBELLE_CODE || null, expire_dans_minutes: 30 });
       }
 
-      if (route === 'POST /liaison/valider') {
+      if (M === 'POST' && chemin === '/liaison/valider') {
         const b = await corps(request);
         const id = idMembre(b.uid);
         const mdp = String(b.mot_de_passe || '');
-        if (mdp.length < 8) throw new Refus('Le mot de passe de la fiche doit faire au moins 8 caractères.');
+        if ([...mdp].length < MDP_MIN) throw new Refus(`Le mot de passe doit faire au moins ${MDP_MIN} caractères.`, 422);
         const c = await db.prepare('SELECT code, expire_le FROM codes WHERE uid = ?').bind(id).first();
         if (!c || c.expire_le < maintenant()) throw new Refus('Code expiré : demande un nouveau code.', 410);
         const p = await lire(id);
         if (!contientCode(p, c.code, env.LIBELLE_CODE)) throw new Refus(`Code introuvable sur ton profil. Colle-le dans le champ « ${env.LIBELLE_CODE || 'de ton choix'} », enregistre, puis réessaie.`, 409);
-        const sel = aleatoire(16);
-        await db.batch([
-          db.prepare('INSERT INTO membres (uid, sel, empreinte, cree_le) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (uid) DO UPDATE SET sel = ?2, empreinte = ?3')
-            .bind(id, sel, await empreinte(mdp, sel), new Date(maintenant()).toISOString()),
-          db.prepare('DELETE FROM codes WHERE uid = ?').bind(id),
-          db.prepare('DELETE FROM sessions WHERE uid = ?').bind(id),
-        ]);
+        await definirMotDePasse(db, id, mdp, { pseudo: p.pseudo, temporaire: 0, maintenant: maintenant() });
+        await db.batch([db.prepare('DELETE FROM codes WHERE uid = ?').bind(id), db.prepare('DELETE FROM sessions WHERE uid = ?').bind(id)]);
+        // Première liaison : la fiche est créée vide, l'année reprise du profil (le staff la corrige au besoin).
+        if (!(await db.prepare('SELECT 1 AS x FROM fiches WHERE uid = ?').bind(id).first())) {
+          const an = p.annee || 0;
+          await creer(db, id, { annee: an, fonction: an ? 'eleve' : 'aucun' }, id, maintenant());
+        }
+        await noter(db, id, 'compte.liaison', id);
         return json({ ...(await ouvrirSession(db, id, maintenant())), message: 'Fiche liée. Tu peux retirer le code de ton profil.' });
       }
 
-      if (route === 'POST /connexion') {
+      if (M === 'POST' && chemin === '/connexion') {
         const b = await corps(request);
-        const id = idMembre(b.uid);
-        const m = await db.prepare('SELECT sel, empreinte FROM membres WHERE uid = ?').bind(id).first();
-        if (!m) throw new Refus('Fiche pas encore liée : demande un code de liaison.', 404);
-        if (!egal(await empreinte(String(b.mot_de_passe || ''), m.sel), m.empreinte)) {
-          if (!(await compter(db, `echec:${id}`, 10))) throw new Refus('Trop d’essais aujourd’hui. Réessaie demain ou refais la liaison.', 429);
-          throw new Refus('Mot de passe incorrect.', 401);
+        const m = b.uid != null
+          ? await db.prepare('SELECT * FROM membres WHERE uid = ?').bind(idMembre(b.uid)).first()
+          : await db.prepare('SELECT * FROM membres WHERE pseudo = ?').bind(V.str(b, 'pseudo', 1, 60)).first();
+        const cle = `echec:${b.uid ?? String(b.pseudo).toLowerCase()}`;
+        const ok = m && egal(await empreinte(String(b.mot_de_passe || ''), m.sel), m.empreinte);
+        if (!ok) {
+          if (!(await compter(db, cle, 10))) throw new Refus('Trop de tentatives aujourd’hui. Réessaie demain ou refais la liaison.', 429);
+          throw new Refus('Identifiant ou mot de passe incorrect.', 401);
         }
-        return json(await ouvrirSession(db, id, maintenant()));
+        return json({ ...(await ouvrirSession(db, m.uid, maintenant())), temporaire: !!m.temporaire, staff: estStaff(env, m.uid) });
       }
 
-      if (route === 'POST /deconnexion') {
-        const jeton = lireJeton(request);
-        if (jeton) await db.prepare('DELETE FROM sessions WHERE jeton = ?').bind(await sha256(jeton)).run();
+      if (M === 'POST' && chemin === '/deconnexion') {
+        const j = jeton(request);
+        if (j) await db.prepare('DELETE FROM sessions WHERE jeton = ?').bind(await sha256(j)).run();
         return json({ ok: true });
       }
 
-      if (route === 'POST /achat') {
-        const uid = await membreConnecte(db, request, maintenant());
-        const { article } = await corps(request);
-        const a = ARTICLES.get(String(article || ''));
-        if (!a) throw new Refus('Article inconnu.', 404);
-        if (a.unique && (await possede(db, uid, a.id))) throw new Refus('Tu possèdes déjà cet article.', 409);
-        const p = await lire(uid); // toujours relu, jamais en cache, juste avant le débit
-        if (!p) throw new Refus('Profil introuvable.', 404);
-        if (a.annee_min) {
-          const an = p.annee || parseInt(env.ANNEE_SANS_CURSUS || '0', 10) || 0;
-          if (an < a.annee_min) throw new Refus(`Ce sort s’ouvre en ${a.annee_min}e année.`, 403);
-        }
-        const ok = await acheter(db, { uid, article: a.id, prix: a.prix, unique: !!a.unique, points: p.points, maintenant: new Date(maintenant()).toISOString() });
-        const d = await depense(db, uid);
-        const bourse = Math.max(0, p.points - d);
-        if (!ok) {
-          if (a.unique && (await possede(db, uid, a.id))) throw new Refus('Tu possèdes déjà cet article.', 409);
-          throw new Refus('Pas assez de gallions.', 402, { bourse, prix: a.prix });
-        }
-        return json({ ok: true, article: { id: a.id, nom: a.nom }, prix: a.prix, bourse });
+      const moi = await session(ctxt, { optionnelle: false, temporaireOk: chemin === '/mot-de-passe' || chemin === '/moi' });
+
+      if (M === 'GET' && chemin === '/moi') return json(moi);
+
+      if (M === 'POST' && chemin === '/mot-de-passe') {
+        const b = await corps(request);
+        const m = await db.prepare('SELECT * FROM membres WHERE uid = ?').bind(moi.uid).first();
+        if (!egal(await empreinte(String(b.actuel || ''), m.sel), m.empreinte)) throw new Refus('Mot de passe actuel incorrect.', 403);
+        const nv = String(b.nouveau || '');
+        if ([...nv].length < MDP_MIN) throw new Refus(`Le mot de passe doit faire au moins ${MDP_MIN} caractères.`, 422);
+        await definirMotDePasse(db, moi.uid, nv, { temporaire: 0, maintenant: maintenant() });
+        await noter(db, moi.uid, 'compte.mot_de_passe', moi.uid);
+        return json({ ok: true });
+      }
+
+      /* ----- Joueur ----- */
+      if (M === 'POST' && chemin === '/achat') {
+        const b = await corps(request);
+        const pts = await points(moi.uid); // relu sur le forum juste avant le débit, jamais en cache
+        return json(await acheter(db, env, { uid: moi.uid, type: b.type || 'sort', id: String(b.id || ''), qte: b.qte == null ? 1 : b.qte, points: pts, maintenant: maintenant() }));
+      }
+
+      /* ----- Staff ----- */
+      if (chemin.startsWith('/admin')) {
+        if (!moi.staff) throw new Refus('Accès réservé au staff.', 403);
+        return json(...(await admin(M, chemin.slice(6), q, request, moi, ctxt, points)));
       }
 
       return json({ erreur: 'introuvable' }, 404);
     } catch (e) {
       if (e instanceof Refus) return json({ erreur: e.message, ...e.extra }, e.statut);
       if (e instanceof ForumIndisponible) return json({ erreur: e.message, forum: true }, 503);
+      if (deps.debug) throw e;
       return json({ erreur: 'erreur interne' }, 500);
     }
   },
 };
 
+/* ---------- Modération ---------- */
+async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points) {
+  let m;
+  const a = moi.uid;
+  const le = () => iso(maintenant());
+
+  if (M === 'GET' && chemin === '/fiches') {
+    const t = (q.get('q') || '').trim().toLowerCase();
+    const filtre = q.get('filtre') || 'toutes';
+    const where = filtre === 'supprimees' ? 'f.supprimee_le IS NOT NULL'
+      : filtre === 'archivees' ? 'f.supprimee_le IS NULL AND f.archivee = 1'
+      : filtre === 'actives' ? 'f.supprimee_le IS NULL AND f.archivee = 0' : 'f.supprimee_le IS NULL';
+    const r = await db.prepare(
+      `SELECT f.uid, f.prenom, f.nom, f.groupe, f.annee, f.fonction, f.archivee, f.supprimee_le, f.supprimee_par, mb.pseudo
+       FROM fiches f LEFT JOIN membres mb ON mb.uid = f.uid
+       WHERE ${where} AND (?1 = '' OR lower(coalesce(f.prenom,'')) LIKE ?2 OR lower(coalesce(f.nom,'')) LIKE ?2 OR lower(coalesce(mb.pseudo,'')) LIKE ?2)
+       ORDER BY f.uid DESC LIMIT 200`).bind(t, `%${t}%`).all();
+    return [{ fiches: r.results }];
+  }
+
+  if (M === 'POST' && chemin === '/fiches') {
+    const i = await corps(request);
+    const uid = idMembre(i.uid);
+    const f = champs(i, false); verifierCursus(f, null);
+    if (await db.prepare('SELECT 1 AS x FROM fiches WHERE uid = ?').bind(uid).first()) throw new Refus('Ce membre a déjà une fiche.', 409);
+    const out = { uid };
+    await creer(db, uid, f, a, maintenant());
+    if (!(await db.prepare('SELECT 1 AS x FROM membres WHERE uid = ?').bind(uid).first())) {
+      const tmp = motDePasseTemporaire();
+      await definirMotDePasse(db, uid, tmp, { pseudo: V.str(i, 'pseudo', 2, 60, false), temporaire: 1, maintenant: maintenant() });
+      out.mot_de_passe_temporaire = tmp;
+    }
+    if (i.gallions_depart != null) {
+      const g = V.int(i, 'gallions_depart', 0, 10000000);
+      if (g > 0) await db.prepare("INSERT INTO registre (uid, montant, type, motif, par, le) VALUES (?, ?, 'correction', 'Dotation de départ', ?, ?)").bind(uid, g, a, le()).run();
+    }
+    await syncAllies(db, uid, i);
+    return [out, 201];
+  }
+
+  if ((m = chemin.match(/^\/fiches\/(\d+)$/))) {
+    const uid = +m[1];
+    if (M === 'GET') {
+      const f = await trouver(db, uid, { supprimees: true });
+      let pts = null; try { pts = await points(uid); } catch (e) { if (!(e instanceof ForumIndisponible) && !(e instanceof Refus)) throw e; }
+      return [await fiche(db, env, uid, 'admin', pts, { supprimees: !!f.supprimee_le })];
+    }
+    if (M === 'PUT') {
+      const i = await corps(request);
+      const avant = await trouver(db, uid);
+      const f = champs(i, true); verifierCursus(f, avant);
+      const ch = {};
+      for (const [k, v] of Object.entries(f)) if (String(avant[k] ?? '') !== String(v ?? '')) ch[k] = [avant[k] ?? null, v ?? null];
+      const alliesAvant = (await db.prepare('SELECT allie FROM allies WHERE uid = ? ORDER BY allie').bind(uid).all()).results.map((x) => x.allie);
+      const cols = Object.keys(f);
+      if (cols.length) await db.prepare(`UPDATE fiches SET ${cols.map((k) => `${k} = ?`).join(', ')}, maj_le = ?, maj_par = ? WHERE uid = ?`).bind(...cols.map((k) => f[k]), le(), a, uid).run();
+      if (await syncAllies(db, uid, i)) {
+        const apres = (await db.prepare('SELECT allie FROM allies WHERE uid = ? ORDER BY allie').bind(uid).all()).results.map((x) => x.allie);
+        if (JSON.stringify(apres) !== JSON.stringify(alliesAvant)) ch.allies = [alliesAvant, apres];
+      }
+      await noter(db, a, 'fiche.modification', uid, { changements: ch });
+      return [{ ok: true, changements: ch }];
+    }
+    if (M === 'DELETE') {
+      await trouver(db, uid);
+      await db.batch([
+        db.prepare('UPDATE fiches SET supprimee_le = ?, supprimee_par = ? WHERE uid = ?').bind(le(), a, uid),
+        db.prepare('DELETE FROM sessions WHERE uid = ?').bind(uid),
+        noteStmt(db, a, 'fiche.suppression', uid, null, le()),
+      ]);
+      return [{ ok: true }];
+    }
+  }
+
+  if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/(archiver|restaurer|recuperer)$/))) {
+    const uid = +m[1];
+    if (m[2] === 'recuperer') {
+      const f = await trouver(db, uid, { supprimees: true });
+      if (!f.supprimee_le) throw new Refus('Cette fiche n’est pas supprimée.', 409);
+      await db.batch([db.prepare('UPDATE fiches SET supprimee_le = NULL, supprimee_par = NULL WHERE uid = ?').bind(uid), noteStmt(db, a, 'fiche.recuperation', uid, null, le())]);
+    } else {
+      await trouver(db, uid);
+      const v = m[2] === 'archiver' ? 1 : 0;
+      await db.batch([db.prepare('UPDATE fiches SET archivee = ?, maj_le = ?, maj_par = ? WHERE uid = ?').bind(v, le(), a, uid), noteStmt(db, a, v ? 'fiche.archivage' : 'fiche.restauration', uid, null, le())]);
+    }
+    return [{ ok: true }];
+  }
+
+  if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/registre$/))) {
+    const uid = +m[1]; await trouver(db, uid);
+    const i = await corps(request);
+    const type = V.enumv(i, 'type', ['gain', 'depense', 'correction']);
+    let montant = V.int(i, 'montant', -10000000, 10000000);
+    if (montant === 0) throw new Refus('Le montant ne peut pas être nul.', 422);
+    const motif = V.str(i, 'motif', 2, 200);
+    if (type === 'gain') montant = Math.abs(montant);
+    if (type === 'depense') montant = -Math.abs(montant);
+    const pts = await points(uid);
+    const r = await db.prepare(
+      `INSERT INTO registre (uid, montant, type, motif, par, le)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE ?7 + (SELECT COALESCE(SUM(montant), 0) FROM registre WHERE uid = ?1) + ?2 >= 0`
+    ).bind(uid, montant, type, motif, a, le(), pts).run();
+    if (r.meta.changes !== 1) throw new Refus('Solde insuffisant : la bourse ne peut pas devenir négative.', 422);
+    await noter(db, a, 'bourse.mouvement', uid, { montant, type, motif });
+    const mv = await mouvements(db, uid);
+    return [{ points: pts, depense: mv.depense, solde: Math.max(0, pts + mv.total) }, 201];
+  }
+
+  if ((m = chemin.match(/^\/fiches\/(\d+)\/sorts(?:\/([a-z0-9-]+))?$/))) {
+    const uid = +m[1];
+    const f = await trouver(db, uid);
+    if (M === 'POST' && !m[2]) {
+      const i = await corps(request);
+      const s = SORTS.get(String(i.sort || ''));
+      if (!s) throw new Refus('Sort introuvable.', 404);
+      if (await db.prepare('SELECT 1 AS x FROM fiche_sorts WHERE uid = ? AND sort = ?').bind(uid, s.id).first()) throw new Refus('Sort déjà maîtrisé.', 409);
+      const evts = (await db.prepare('SELECT nom FROM evenements WHERE uid = ?').bind(uid).all()).results.map((e) => e.nom);
+      const e = etatSort(f, s, new Set(), evts, env);
+      const forcer = !!i.forcer;
+      if (e.etat === 'verrouille' && !forcer) throw new Refus(`Conditions non remplies : ${e.manques.join(', ')}. Utilise « forcer » pour passer outre.`, 409, { manques: e.manques });
+      const force = e.etat === 'verrouille' ? 1 : 0;
+      await db.batch([
+        db.prepare("INSERT INTO fiche_sorts (uid, sort, origine, force, par, le) VALUES (?, ?, 'staff', ?, ?, ?)").bind(uid, s.id, force, a, le()),
+        noteStmt(db, a, force ? 'sort.force' : 'sort.accorde', uid, { sort: s.id, nom: s.nom }, le()),
+      ]);
+      return [{ ok: true }, 201];
+    }
+    if (M === 'DELETE' && m[2]) {
+      const r = await db.prepare('DELETE FROM fiche_sorts WHERE uid = ? AND sort = ?').bind(uid, m[2]).run();
+      if (r.meta.changes !== 1) throw new Refus('Ce sort n’est pas maîtrisé par cette fiche.', 404);
+      await noter(db, a, 'sort.retire', uid, { sort: m[2] });
+      return [{ ok: true }];
+    }
+  }
+
+  if ((m = chemin.match(/^\/fiches\/(\d+)\/objets(?:\/([a-z0-9-]+))?$/))) {
+    const uid = +m[1]; await trouver(db, uid);
+    if (M === 'POST' && !m[2]) {
+      const i = await corps(request);
+      const o = OBJETS.get(String(i.objet || ''));
+      if (!o) throw new Refus('Objet introuvable.', 404);
+      const qte = V.int(i, 'qte', 1, 999, false, 1);
+      const source = V.str(i, 'source', 1, 60, false) ?? 'Offert';
+      await db.batch([
+        db.prepare('INSERT INTO inventaire (uid, objet, qte, source) VALUES (?, ?, ?, ?) ON CONFLICT (uid, objet) DO UPDATE SET qte = qte + excluded.qte').bind(uid, o.id, qte, source),
+        noteStmt(db, a, 'objet.ajout', uid, { objet: o.id, qte }, le()),
+      ]);
+      return [{ ok: true }, 201];
+    }
+    if (M === 'DELETE' && m[2]) {
+      const r = await db.prepare('SELECT qte FROM inventaire WHERE uid = ? AND objet = ?').bind(uid, m[2]).first();
+      if (!r) throw new Refus('Objet absent de l’inventaire.', 404);
+      const qte = q.has('qte') ? Math.max(1, parseInt(q.get('qte'), 10) || 1) : null;
+      await db.batch([
+        qte === null || qte >= r.qte
+          ? db.prepare('DELETE FROM inventaire WHERE uid = ? AND objet = ?').bind(uid, m[2])
+          : db.prepare('UPDATE inventaire SET qte = qte - ? WHERE uid = ? AND objet = ?').bind(qte, uid, m[2]),
+        noteStmt(db, a, 'objet.retrait', uid, { objet: m[2], qte }, le()),
+      ]);
+      return [{ ok: true }];
+    }
+  }
+
+  if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/evenements$/))) {
+    const uid = +m[1]; await trouver(db, uid);
+    const nom = V.str(await corps(request), 'nom', 1, 80);
+    await db.batch([
+      db.prepare('INSERT OR IGNORE INTO evenements (uid, nom) VALUES (?, ?)').bind(uid, nom),
+      noteStmt(db, a, 'evenement.ajout', uid, { nom }, le()),
+    ]);
+    return [{ ok: true }, 201];
+  }
+
+  if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/mot-de-passe$/))) {
+    const uid = +m[1];
+    const mb = await db.prepare('SELECT pseudo FROM membres WHERE uid = ?').bind(uid).first();
+    const tmp = motDePasseTemporaire();
+    await definirMotDePasse(db, uid, tmp, { pseudo: mb ? mb.pseudo : null, temporaire: 1, maintenant: maintenant() });
+    await db.prepare('DELETE FROM sessions WHERE uid = ?').bind(uid).run();
+    await noter(db, a, 'compte.mot_de_passe_temporaire', uid);
+    return [{ mot_de_passe_temporaire: tmp }];
+  }
+
+  if (M === 'GET' && (m = chemin.match(/^\/fiches\/(\d+)\/historique$/))) {
+    const r = await db.prepare('SELECT j.id, j.action, j.details, j.le, j.acteur, mb.pseudo FROM journal j LEFT JOIN membres mb ON mb.uid = j.acteur WHERE j.cible = ? ORDER BY j.id DESC LIMIT 500').bind(+m[1]).all();
+    return [{ historique: r.results.map((h) => ({ ...h, details: h.details ? JSON.parse(h.details) : null })) }];
+  }
+
+  if (M === 'GET' && chemin === '/journal') {
+    const r = await db.prepare('SELECT j.id, j.action, j.cible, j.details, j.le, j.acteur, mb.pseudo FROM journal j LEFT JOIN membres mb ON mb.uid = j.acteur ORDER BY j.id DESC LIMIT 200').all();
+    return [{ journal: r.results.map((h) => ({ ...h, details: h.details ? JSON.parse(h.details) : null })) }];
+  }
+
+  throw new Refus('Route inconnue.', 404);
+}
+
+/* ---------- Utilitaires ---------- */
+function estStaff(env, uid) { return String(env.STAFF_UIDS || '').split(/[\s,]+/).filter(Boolean).map(Number).includes(uid); }
+
 function idMembre(v) {
   const n = parseInt(v, 10);
-  if (!(n > 0) || String(n) !== String(v).trim()) throw new Refus('Membre invalide.');
+  if (!(n > 0) || String(n) !== String(v).trim()) throw new Refus('Membre invalide.', 422);
   return n;
 }
 
 async function corps(request) {
-  try { return (await request.json()) || {}; } catch { throw new Refus('Requête illisible.'); }
+  try { const b = await request.clone().json(); if (b === null || typeof b !== 'object') throw 0; return b; }
+  catch { throw new Refus('Corps JSON invalide.', 400); }
 }
 
-function lireJeton(request) {
-  const h = request.headers.get('Authorization') || '';
-  const m = h.match(/^Bearer ([a-f0-9]{64})$/);
+function jeton(request) {
+  const m = (request.headers.get('Authorization') || '').match(/^Bearer ([a-f0-9]{64})$/);
   return m ? m[1] : null;
 }
 
-async function ouvrirSession(db, uid, maintenant) {
-  const jeton = aleatoire(32);
-  await db.batch([
-    db.prepare('DELETE FROM sessions WHERE expire_le < ?').bind(maintenant),
-    db.prepare('INSERT INTO sessions (jeton, uid, expire_le) VALUES (?, ?, ?)').bind(await sha256(jeton), uid, maintenant + 30 * JOUR),
-  ]);
-  return { jeton, uid, expire_dans_jours: 30 };
+async function definirMotDePasse(db, uid, mdp, { pseudo = null, temporaire = 0, maintenant }) {
+  const sel = aleatoire(16);
+  const h = await empreinte(mdp, sel);
+  try {
+    await db.prepare(
+      `INSERT INTO membres (uid, pseudo, sel, empreinte, temporaire, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+       ON CONFLICT (uid) DO UPDATE SET sel = ?3, empreinte = ?4, temporaire = ?5, pseudo = coalesce(?2, pseudo)`
+    ).bind(uid, pseudo, sel, h, temporaire, iso(maintenant)).run();
+  } catch (e) {
+    if (/UNIQUE/i.test(String(e && e.message))) throw new Refus('Ce pseudo est déjà lié à une autre fiche.', 409);
+    throw e;
+  }
 }
 
-async function membreConnecte(db, request, maintenant) {
-  const jeton = lireJeton(request);
-  if (!jeton) throw new Refus('Connecte-toi à ta fiche.', 401);
-  const s = await db.prepare('SELECT uid, expire_le FROM sessions WHERE jeton = ?').bind(await sha256(jeton)).first();
-  if (!s || s.expire_le < maintenant) throw new Refus('Session expirée : reconnecte-toi.', 401);
-  return s.uid;
+async function ouvrirSession(db, uid, maintenant) {
+  const j = aleatoire(32);
+  await db.batch([
+    db.prepare('DELETE FROM sessions WHERE expire_le < ?').bind(maintenant),
+    db.prepare('INSERT INTO sessions (jeton, uid, expire_le) VALUES (?, ?, ?)').bind(await sha256(j), uid, maintenant + 30 * JOUR),
+  ]);
+  return { jeton: j, uid, expire_dans_jours: 30 };
+}
+
+async function session({ env, db, maintenant, request }, { optionnelle, temporaireOk = false }) {
+  const j = jeton(request);
+  if (!j) { if (optionnelle) return null; throw new Refus('Connecte-toi à ta fiche.', 401); }
+  const s = await db.prepare('SELECT s.uid, s.expire_le, m.pseudo, m.temporaire FROM sessions s JOIN membres m ON m.uid = s.uid WHERE s.jeton = ?').bind(await sha256(j)).first();
+  if (!s || s.expire_le < maintenant()) { if (optionnelle) return null; throw new Refus('Session expirée : reconnecte-toi.', 401); }
+  const moi = { uid: s.uid, pseudo: s.pseudo, staff: estStaff(env, s.uid), temporaire: !!s.temporaire };
+  if (moi.temporaire && !temporaireOk && !optionnelle) throw new Refus('Tu dois d’abord choisir un nouveau mot de passe.', 403, { temporaire: true });
+  return moi;
+}
+
+async function syncAllies(db, uid, i) {
+  if (!('allies' in i)) return false;
+  if (!Array.isArray(i.allies) || i.allies.length > 20) throw new Refus('Champ « allies » : 20 alliés maximum.', 422);
+  for (const x of i.allies) {
+    if (!Number.isInteger(x) || x === uid || !(await db.prepare('SELECT 1 AS x FROM fiches WHERE uid = ?').bind(x).first())) throw new Refus('Champ « allies » : fiche invalide.', 422);
+  }
+  await db.batch([db.prepare('DELETE FROM allies WHERE uid = ?').bind(uid), ...i.allies.map((x) => db.prepare('INSERT OR IGNORE INTO allies (uid, allie) VALUES (?, ?)').bind(uid, x))]);
+  return true;
 }

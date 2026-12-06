@@ -13,6 +13,10 @@ LIBELLE_ANNEE = "Année scolaire"
 LIBELLE_CODE = ""
 # Année utilisée pour les personnages sans cursus (factions). HYPOTHÈSE à valider : 7 = tous les sorts d'année.
 ANNEE_SANS_CURSUS = "7"
+# Numéros de membre (uid Forumactif) du staff, séparés par des virgules. À REMPLIR.
+STAFF_UIDS = ""
+# "1" : tout le monde voit l'identité et les sorts maîtrisés d'une fiche. "0" : seulement le propriétaire, ses alliés et le staff (comme le banc d'essai).
+FICHE_PUBLIQUE = "0"
 
 # Base des achats. Sans "database_id", Cloudflare la crée automatiquement au premier déploiement.
 # Les tables sont créées par le Worker lui-même au premier appel.

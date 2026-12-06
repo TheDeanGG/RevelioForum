@@ -1,46 +1,47 @@
-// Base D1 : achats (registre des dépenses), membres (mot de passe de la fiche), sessions, codes de liaison.
-// Les gallions GAGNÉS ne sont jamais stockés ici : ils sont relus sur le profil Forumactif.
+// Base D1. Les gallions GAGNÉS ne sont jamais stockés ici : ce sont les points Forumactif, relus sur /uN.
+// Le registre ne contient que les mouvements faits par la fiche : achats (négatifs) et corrections du staff (±).
+// Bourse = points du profil + somme du registre.
 
 export const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS achats (
+  // Fiche d'un personnage = un compte du forum (uid Forumactif).
+  `CREATE TABLE IF NOT EXISTS fiches (
+     uid INTEGER PRIMARY KEY,
+     prenom TEXT, nom TEXT, alias TEXT, age INTEGER,
+     groupe TEXT, sang TEXT, fonction TEXT NOT NULL DEFAULT 'eleve', annee INTEGER NOT NULL DEFAULT 1,
+     karma TEXT, allegeance TEXT, origine TEXT, motivation TEXT, resume TEXT, citation TEXT,
+     patronus TEXT, baguette_bois TEXT, baguette_coeur TEXT, baguette_longueur REAL, avatar_url TEXT,
+     archivee INTEGER NOT NULL DEFAULT 0,
+     supprimee_le TEXT, supprimee_par INTEGER,
+     cree_le TEXT NOT NULL, maj_le TEXT NOT NULL, maj_par INTEGER
+   )`,
+  `CREATE TABLE IF NOT EXISTS fiche_sorts (
+     uid INTEGER NOT NULL, sort TEXT NOT NULL, origine TEXT NOT NULL, force INTEGER NOT NULL DEFAULT 0,
+     par INTEGER, le TEXT NOT NULL,
+     PRIMARY KEY (uid, sort)
+   )`,
+  `CREATE TABLE IF NOT EXISTS inventaire (
+     uid INTEGER NOT NULL, objet TEXT NOT NULL, qte INTEGER NOT NULL CHECK (qte > 0), source TEXT,
+     PRIMARY KEY (uid, objet)
+   )`,
+  `CREATE TABLE IF NOT EXISTS evenements (uid INTEGER NOT NULL, nom TEXT NOT NULL, PRIMARY KEY (uid, nom))`,
+  `CREATE TABLE IF NOT EXISTS allies (uid INTEGER NOT NULL, allie INTEGER NOT NULL, PRIMARY KEY (uid, allie))`,
+  `CREATE TABLE IF NOT EXISTS registre (
      id INTEGER PRIMARY KEY AUTOINCREMENT,
-     uid INTEGER NOT NULL,
-     article TEXT NOT NULL,
-     prix INTEGER NOT NULL CHECK (prix >= 0),
-     cree_le TEXT NOT NULL
+     uid INTEGER NOT NULL, montant INTEGER NOT NULL, type TEXT NOT NULL, motif TEXT,
+     ref TEXT UNIQUE, par INTEGER, le TEXT NOT NULL
    )`,
-  `CREATE INDEX IF NOT EXISTS achats_uid ON achats (uid)`,
-  `CREATE TABLE IF NOT EXISTS membres (
-     uid INTEGER PRIMARY KEY,
-     sel TEXT NOT NULL,
-     empreinte TEXT NOT NULL,
-     cree_le TEXT NOT NULL
+  `CREATE INDEX IF NOT EXISTS registre_uid ON registre (uid)`,
+  `CREATE TABLE IF NOT EXISTS journal (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     acteur INTEGER, action TEXT NOT NULL, cible INTEGER, details TEXT, le TEXT NOT NULL
    )`,
-  `CREATE TABLE IF NOT EXISTS sessions (
-     jeton TEXT PRIMARY KEY,
-     uid INTEGER NOT NULL,
-     expire_le INTEGER NOT NULL
-   )`,
-  `CREATE TABLE IF NOT EXISTS codes (
-     uid INTEGER PRIMARY KEY,
-     code TEXT NOT NULL,
-     expire_le INTEGER NOT NULL
-   )`,
-  `CREATE TABLE IF NOT EXISTS essais (
-     cle TEXT PRIMARY KEY,
-     n INTEGER NOT NULL
-   )`,
+  `CREATE INDEX IF NOT EXISTS journal_cible ON journal (cible)`,
+  // Accès : mot de passe de la fiche, sessions, codes de liaison, compteurs d'essais.
+  `CREATE TABLE IF NOT EXISTS membres (uid INTEGER PRIMARY KEY, pseudo TEXT UNIQUE COLLATE NOCASE, sel TEXT NOT NULL, empreinte TEXT NOT NULL, temporaire INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS sessions (jeton TEXT PRIMARY KEY, uid INTEGER NOT NULL, expire_le INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS codes (uid INTEGER PRIMARY KEY, code TEXT NOT NULL, expire_le INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS essais (cle TEXT PRIMARY KEY, n INTEGER NOT NULL)`,
 ];
-
-// Compteur d'essais par jour (connexions ratées, demandes de code). Renvoie false si la limite est atteinte.
-export async function compter(db, cle, max) {
-  const k = `${cle}:${new Date().toISOString().slice(0, 10)}`;
-  const r = await db.prepare(
-    `INSERT INTO essais (cle, n) VALUES (?1, 1)
-     ON CONFLICT (cle) DO UPDATE SET n = n + 1 WHERE n < ?2`
-  ).bind(k, max).run();
-  return (r.meta && r.meta.changes) === 1;
-}
 
 let pret = false;
 export async function preparer(db) {
@@ -50,30 +51,19 @@ export async function preparer(db) {
 }
 export function _reinitialiser() { pret = false; }
 
-export async function depense(db, uid) {
-  const r = await db.prepare('SELECT COALESCE(SUM(prix), 0) AS total FROM achats WHERE uid = ?').bind(uid).first();
-  return r ? Number(r.total) : 0;
-}
-
-export async function inventaire(db, uid) {
-  const r = await db.prepare('SELECT article, prix, cree_le FROM achats WHERE uid = ? ORDER BY id').bind(uid).all();
-  return r.results || [];
-}
-
-// Débit atomique : une seule requête SQL, qui n'insère l'achat que si
-//  - la bourse (points − dépenses déjà enregistrées) couvre le prix ;
-//  - l'article unique n'est pas déjà possédé.
-// SQLite exécute chaque requête d'un bloc : deux clics simultanés ne peuvent pas dépenser deux fois.
-export async function acheter(db, { uid, article, prix, unique, points, maintenant }) {
-  const sql =
-    `INSERT INTO achats (uid, article, prix, cree_le)
-     SELECT ?1, ?2, ?3, ?4
-     WHERE (SELECT COALESCE(SUM(prix), 0) FROM achats WHERE uid = ?1) + ?3 <= ?5
-       AND (?6 = 0 OR NOT EXISTS (SELECT 1 FROM achats WHERE uid = ?1 AND article = ?2))`;
-  const r = await db.prepare(sql).bind(uid, article, prix, maintenant, points, unique ? 1 : 0).run();
+// Compteur par jour. Renvoie false si la limite est atteinte.
+export async function compter(db, cle, max) {
+  const k = `${cle}:${new Date().toISOString().slice(0, 10)}`;
+  const r = await db.prepare(
+    `INSERT INTO essais (cle, n) VALUES (?1, 1) ON CONFLICT (cle) DO UPDATE SET n = n + 1 WHERE n < ?2`
+  ).bind(k, max).run();
   return (r.meta && r.meta.changes) === 1;
 }
 
-export async function possede(db, uid, article) {
-  return !!(await db.prepare('SELECT 1 AS x FROM achats WHERE uid = ? AND article = ? LIMIT 1').bind(uid, article).first());
+export async function mouvements(db, uid) {
+  const r = await db.prepare(
+    `SELECT COALESCE(SUM(montant), 0) AS total,
+            COALESCE(SUM(CASE WHEN montant < 0 AND type = 'achat' THEN -montant ELSE 0 END), 0) AS depense
+     FROM registre WHERE uid = ?`).bind(uid).first();
+  return { total: Number(r.total), depense: Number(r.depense) };
 }

@@ -64,7 +64,7 @@ export async function lireProfil(env, uid, fetcher = fetch) {
   if (!(lp in champs)) throw new ForumIndisponible(`Ligne « ${env.LIBELLE_POINTS} » introuvable sur le profil (invisible aux invités ?).`);
   const points = nombre(champs[lp]);
   if (points === null) throw new ForumIndisponible('Nombre de gallions illisible sur le profil.');
-  return { points, annee: annee(champs[la]), champs, html };
+  return { points, annee: annee(champs[la]), pseudo: pseudo(html), champs, html };
 }
 
 // Le code de liaison doit apparaître dans un champ du profil (que seul le membre ou le staff peut écrire),
@@ -73,4 +73,12 @@ export function contientCode(profil, code, libelle) {
   if (!profil || !code) return false;
   const vals = libelle ? [profil.champs[normalise(libelle)] || ''] : Object.values(profil.champs);
   return vals.some((v) => v.includes(code));
+}
+
+// Pseudo du membre, d'après le titre de la page de profil (« Tout à propos de X »), comme revelio.js.
+export function pseudo(html) {
+  const m = String(html).match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  if (!m) return null;
+  const t = texte(m[1]).replace(/^(tout|toutes?) (à|a) propos d[e']\s*/i, '').trim();
+  return t || null;
 }

@@ -44,6 +44,7 @@ ${DONNEES}
 On te donne une fiche de présentation complète. Fais une proposition que l'administrateur validera :
 - etudiant : vrai si le personnage est (ou entre) étudiant à Poudlard, d'après l'âge, l'année et le rôle ;
 - scores : de 0 à 100 pour chaque maison, selon l'adéquation du caractère et de l'histoire (même pour un non-étudiant : la maison qu'il aurait eue) ;
+- scores_factions : de 0 à 100 pour chacune des cinq factions (Corps enseignant, Ministère, Sorciers, Serpentcendres, Sans pouvoirs magiques), selon l'adéquation du rôle et de l'histoire (même pour un étudiant : la faction qu'il pourrait rejoindre après ses études) ;
 - maison_proposee et confiance (forte, moyenne, faible) ;
 - faction : la faction qui correspond si le personnage n'est pas étudiant, sinon « aucune » ;
 - indices : 3 à 5 courtes citations exactes de la fiche (moins de 15 mots chacune) qui fondent la proposition ;
@@ -82,6 +83,18 @@ export const SCHEMA_STAFF = {
       required: ['Gryffondor', 'Serpentard', 'Serdaigle', 'Poufsouffle'],
       additionalProperties: false,
     },
+    scores_factions: {
+      type: 'object',
+      properties: {
+        'Corps enseignant': { type: 'integer' },
+        'Ministère': { type: 'integer' },
+        Sorciers: { type: 'integer' },
+        Serpentcendres: { type: 'integer' },
+        'Sans pouvoirs magiques': { type: 'integer' },
+      },
+      required: ['Corps enseignant', 'Ministère', 'Sorciers', 'Serpentcendres', 'Sans pouvoirs magiques'],
+      additionalProperties: false,
+    },
     maison_proposee: MAISON,
     confiance: { type: 'string', enum: ['forte', 'moyenne', 'faible'] },
     faction: {
@@ -92,6 +105,6 @@ export const SCHEMA_STAFF = {
     points_attention: { type: 'array', items: { type: 'string' } },
     souhait_joueur: { type: 'string' },
   },
-  required: ['etudiant', 'scores', 'maison_proposee', 'confiance', 'faction', 'indices', 'points_attention', 'souhait_joueur'],
+  required: ['etudiant', 'scores', 'scores_factions', 'maison_proposee', 'confiance', 'faction', 'indices', 'points_attention', 'souhait_joueur'],
   additionalProperties: false,
 };

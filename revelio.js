@@ -1857,39 +1857,79 @@
 		var CHX = String(window.RV_CHOIXPEAU_URL || '').replace(/\/+$/, ''), ud = window._userdata || {};
 		if (!CHX || !(ud.user_level == 1 || ud.user_level == 2) || !isPres() || document.querySelector('.rv-chx')) { return; }
 		var first = document.querySelector('.post .content'); if (!first) { return; }
+		var QB = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/', sq = document.querySelector('script[src*="revelio.js"]'); if (sq) { QB = sq.getAttribute('src').replace(/revelio\.js.*$/, ''); }
+		var FA = [
+			{ n: 'Corps enseignant', c: '#b07a4a', i: 'Poudlard-4-maisons.png' },
+			{ n: 'Sorciers', c: '#d9b36a', i: 'sor.png' },
+			{ n: 'Ministère', c: '#8fa3b8', i: 'Ministere-de-la-Magie.png' },
+			{ n: 'Serpentcendres', c: '#8a74b0', i: 'mag.png' },
+			{ n: 'Sans pouvoirs magiques', c: '#ffa57d', i: 'mol.png' }
+		];
+		function fac(n) { var k; for (k = 0; k < FA.length; k++) { if (norm(FA[k].n) === norm(n)) { return FA[k]; } } return null; }
+		function hImg(k) { return QB + 'img/ecussons/' + H[k].n + '.png'; }
 		var box = document.createElement('div'); box.className = 'rv-chx';
 		var code = ''; try { code = localStorage.getItem('rv_chx_staff') || ''; } catch (e) { }
-		box.innerHTML = '<div class="chx-hd"><b>Choixpeau · proposition staff</b><span>Visible du staff seulement</span></div><div class="chx-bd">' +
-			(code ? '' : '<label>Code staff du Choixpeau<input type="password" class="chx-code" autocomplete="off"></label>') +
-			'<button type="button" class="chx-go">Consulter le Choixpeau</button></div>';
+		var HD = '<div class="chx-hd"><img src="' + QB + 'img/cire.png" alt=""><h3>Choixpeau · proposition staff</h3><span class="chx-pill">Visible du staff seulement</span></div>';
+		function intro() {
+			box.innerHTML = HD + '<div class="chx-bd chx-intro"><p>Le Choixpeau lit cette fiche et propose une <b>maison</b> ou une <b>faction</b>. C’est un avis : tu tranches.</p>' +
+				(code ? '' : '<label>Code staff du Choixpeau<input type="password" class="chx-code" autocomplete="off"></label>') +
+				'<button type="button" class="chx-go">Consulter le Choixpeau</button></div>';
+			box.querySelector('.chx-go').onclick = go;
+		}
 		var anchor = document.querySelector('.rv-fiche') || first; anchor.parentNode.insertBefore(box, anchor);
-		var bd = box.querySelector('.chx-bd');
-		box.querySelector('.chx-go').onclick = function () {
+		function body() { return box.querySelector('.chx-bd'); }
+		function fail(t) { box.innerHTML = HD + '<div class="chx-bd chx-intro"><p class="chx-err">' + esc(t) + '</p><button type="button" class="chx-go">Réessayer</button></div>'; box.querySelector('.chx-go').onclick = function () { intro(); }; }
+		function go() {
 			var ci = box.querySelector('.chx-code'); if (ci) { code = ci.value.replace(/^\s+|\s+$/g, ''); if (!code) { ci.focus(); return; } }
-			bd.innerHTML = '<p class="chx-wait">Le Choixpeau lit la fiche…</p>';
+			box.innerHTML = HD + '<div class="chx-bd chx-intro"><p class="chx-wait"><span class="chx-dot"></span><span class="chx-dot"></span><span class="chx-dot"></span><br>Le Choixpeau lit la fiche…</p></div>';
 			var x = new XMLHttpRequest(); x.open('POST', CHX + '/fiche'); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-Staff-Code', code); x.timeout = 120000;
 			x.onload = function () {
 				var d = null; try { d = JSON.parse(x.responseText); } catch (e) { }
-				if (x.status === 401) { try { localStorage.removeItem('rv_chx_staff'); } catch (e) { } }
-				if (x.status !== 200 || !d || !d.scores) { bd.innerHTML = '<p class="chx-err">' + esc((d && d.erreur) || 'Erreur ' + x.status) + '</p>'; return; }
+				if (x.status === 401) { try { localStorage.removeItem('rv_chx_staff'); } catch (e) { } code = ''; }
+				if (x.status !== 200 || !d || !d.scores) { fail((d && d.erreur) || 'Erreur ' + x.status); return; }
 				try { localStorage.setItem('rv_chx_staff', code); } catch (e) { }
 				show(d);
 			};
-			x.onerror = x.ontimeout = function () { bd.innerHTML = '<p class="chx-err">Le Choixpeau ne répond pas.</p>'; };
+			x.onerror = x.ontimeout = function () { fail('Le Choixpeau ne répond pas.'); };
 			var tx = first.innerText || ''; if (tx.length < 200) { tx = first.textContent || ''; } x.send(JSON.stringify({ texte: tx }));
-		};
-		function li(a) { return a && a.length ? '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
-		function show(d) {
-			var hk = norm(d.maison_proposee), pn = document.querySelector('.rv-fiche .pp-name'), nm = pn ? (pn.innerText || pn.textContent).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '') : '';
-			var bars = KEYS.map(function (k) { var v = Math.max(0, Math.min(100, +d.scores[H[k].n] || 0)); return '<div class="chx-bar' + (k === hk ? ' on' : '') + '"><span>' + H[k].n + '</span><div><i style="width:' + v + '%;background:' + H[k].c + '"></i></div><em>' + v + '</em></div>'; }).join('');
-			bd.innerHTML = '<p class="chx-prop">Proposition : <b style="color:' + (H[hk] ? H[hk].c : 'inherit') + '">' + esc(d.maison_proposee) + '</b> · confiance ' + esc(d.confiance) + (d.etudiant ? '' : ' · <b>non étudiant</b>, faction : ' + esc(d.faction)) + '</p>' + bars +
-				(d.indices && d.indices.length ? '<h4>Indices</h4>' + li(d.indices) : '') + (d.points_attention && d.points_attention.length ? '<h4>Points d’attention</h4>' + li(d.points_attention) : '') + (d.souhait_joueur ? '<h4>Souhait du joueur</h4><p>' + esc(d.souhait_joueur) + '</p>' : '') +
-				(d.etudiant ? '<div class="chx-val"><label>Élève<input type="text" class="chx-n" value="' + esc(nm) + '"></label><label>Maison<select class="chx-h">' + KEYS.map(function (k) { return '<option value="' + k + '"' + (k === hk ? ' selected' : '') + '>' + H[k].n + '</option>'; }).join('') + '</select></label><button type="button" class="chx-bb">Copier le BBCode de répartition</button></div><p class="chx-note">Colle-le en réponse à la fiche : la cérémonie se jouera pour le membre.</p>' : '');
-			var bb = bd.querySelector('.chx-bb'); if (bb) { bb.onclick = function () {
-				var t = '[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : ' + bd.querySelector('.chx-n').value + '\nMaison : ' + H[bd.querySelector('.chx-h').value].n, ta = document.createElement('textarea');
-				ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); bb.textContent = 'Copié !'; } catch (e) { } document.body.removeChild(ta);
-			}; }
 		}
+		function li(a) { return a && a.length ? '<ul>' + a.map(function (t) { return '<li><i></i>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<p class="chx-none">Rien à signaler.</p>'; }
+		function sev(t) { return /âge|age|incompatib|contradict|impossib|incohér/i.test(t) ? 'haut' : (/canon|chronolog|uchronie|règlement|reglement/i.test(t) ? 'moyen' : 'bas'); }
+		function rank(rows, key) {
+			rows.sort(function (a, b) { return b.v - a.v; });
+			return rows.map(function (r, i) { return '<div class="chx-rk' + (i === 0 ? ' win' : '') + '" style="--c:' + r.c + '"><span class="n">' + (i + 1) + '</span><img src="' + r.i + '" alt=""><span class="nm">' + esc(r.n) + '</span><div class="tr"><i style="width:' + r.v + '%;background:linear-gradient(90deg,' + r.c + '88,' + r.c + ')"></i></div><b>' + r.v + '</b></div>'; }).join('');
+		}
+		function show(d) {
+			var hk = norm(d.maison_proposee), fa = d.etudiant ? null : fac(d.faction), pn = document.querySelector('.rv-fiche .pp-name'), nm = pn ? (pn.innerText || pn.textContent).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '') : '';
+			var hs = KEYS.map(function (k) { return { n: H[k].n, c: H[k].c, i: hImg(k), v: Math.max(0, Math.min(100, +d.scores[H[k].n] || 0)) }; });
+			var sf = d.scores_factions || {}, fs = FA.map(function (f) { return { n: f.n, c: f.c, i: QB + 'img/ecussons/' + f.i, v: Math.max(0, Math.min(100, +sf[f.n] || 0)) }; });
+			var top = hs.slice().sort(function (a, b) { return b.v - a.v; }), gap = top.length > 1 ? top[0].v - top[1].v : 100;
+			var ftop = fs.slice().sort(function (a, b) { return b.v - a.v; }), fgap = ftop.length > 1 ? ftop[0].v - ftop[1].v : 100;
+			var col = fa ? fa.c : (H[hk] ? H[hk].c : '#d9b36a'), crest = fa ? QB + 'img/ecussons/' + fa.i : (H[hk] ? hImg(hk) : ''), title = fa ? fa.n : (H[hk] ? H[hk].n : esc(d.maison_proposee));
+			var conf = d.confiance === 'forte' ? 3 : (d.confiance === 'moyenne' ? 2 : 1);
+			var hero = '<div class="chx-hero" style="--c:' + col + '"><div class="chx-rays"></div><div class="chx-glow"></div><img class="chx-crest" src="' + crest + '" alt=""><div class="chx-eyb">Le Choixpeau propose</div><div class="chx-big">' + esc(String(title).toUpperCase()) + '</div>' +
+				(fa ? '<div class="chx-sub">Maison d’origine : <b>' + esc(d.maison_proposee) + '</b></div>' : '<div class="chx-sub">Faction : <b>aucune</b> (étudiant)</div>') +
+				'<div class="chx-conf"><div class="seg"><i' + (conf > 0 ? ' class="on"' : '') + '></i><i' + (conf > 1 ? ' class="on"' : '') + '></i><i' + (conf > 2 ? ' class="on"' : '') + '></i></div><span>Confiance ' + esc(d.confiance) + '</span></div>' +
+				'<div class="chx-chips"><span class="chx-chip"><b>' + (d.etudiant ? 'Étudiant' : 'Non étudiant') + '</b></span>' + (fa ? '<span class="chx-chip">Faction : <b>' + esc(fa.n) + '</b></span>' : '') + '</div></div>';
+			var rk = '<div class="chx-rank"><div class="chx-eye">Affinités avec les maisons</div>' + rank(hs) + '<div class="chx-gap">' + (gap < 15 ? esc(top[0].n) + ' devance ' + esc(top[1].n) + ' de <b>' + gap + ' points</b> seulement : le choix reste ouvert.' : esc(top[0].n) + ' l’emporte nettement.') + '</div>' +
+				'<div class="chx-eye" style="margin-top:22px">Affinités avec les factions</div><div' + (d.etudiant ? ' style="opacity:.4"' : '') + '>' + rank(fs) + '</div><div class="chx-gap">' + (d.etudiant ? 'Un étudiant n’a pas de faction : elle viendra après le cursus.' : (fgap < 15 ? esc(ftop[0].n) + ' devance ' + esc(ftop[1].n) + ' de <b>' + fgap + ' points</b> seulement.' : esc(ftop[0].n) + ' l’emporte nettement.')) + '</div></div>';
+			var cols = '<div class="chx-cols"><div class="chx-col"><div class="chx-eye">Indices relevés</div>' + li(d.indices) + '</div><div class="chx-col"><div class="chx-eye">Points d’attention</div>' +
+				((d.points_attention && d.points_attention.length) ? d.points_attention.map(function (t) { var s = sev(t); return '<div class="chx-at ' + s + '"><span class="ic">' + (s === 'bas' ? 'i' : '!') + '</span><div>' + esc(t) + '</div></div>'; }).join('') : '<p class="chx-none">Rien à signaler.</p>') + '</div></div>';
+			var wish = d.souhait_joueur ? '<div class="chx-wish"><div class="chx-eye">Souhait du joueur et avis du Choixpeau</div><div class="chx-parch"><div class="lb">Avis du Choixpeau</div><p>' + esc(d.souhait_joueur) + '</p><img src="' + QB + 'img/cire.png" alt=""></div></div>' : '';
+			var opts = KEYS.map(function (k) { return '<option value="' + k + '"' + (k === hk ? ' selected' : '') + '>' + H[k].n + '</option>'; }).join('');
+			var fopts = '<option value="">aucune</option>' + FA.map(function (f) { return '<option value="' + esc(f.n) + '"' + (fa && fa.n === f.n ? ' selected' : '') + '>' + esc(f.n) + '</option>'; }).join('');
+			var act = '<div class="chx-act"><div class="chx-val"><label>Élève<input type="text" class="chx-n" value="' + esc(nm) + '"></label><label>Maison<select class="chx-h">' + opts + '</select></label><label>Faction<select class="chx-f">' + fopts + '</select></label></div>' +
+				'<div class="chx-btns"><button type="button" class="chx-bb">Copier le BBCode de répartition</button><button type="button" class="chx-again">Relancer l’analyse</button><button type="button" class="chx-reset">Changer le code staff</button></div>' +
+				'<p class="chx-note">Colle le BBCode en réponse à la fiche : la cérémonie se jouera pour le membre. Tu peux corriger l’élève, la maison et la faction avant de copier.</p></div>';
+			box.innerHTML = HD + '<div class="chx-top">' + hero + rk + '</div>' + cols + wish + act;
+			box.querySelector('.chx-bb').onclick = function () {
+				var f = box.querySelector('.chx-f').value, t = '[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : ' + box.querySelector('.chx-n').value + '\nMaison : ' + H[box.querySelector('.chx-h').value].n + (f ? '\nFaction : ' + f : ''), ta = document.createElement('textarea'), bb = this;
+				ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); bb.textContent = 'Copié !'; } catch (e) { } document.body.removeChild(ta);
+			};
+			box.querySelector('.chx-again').onclick = go;
+			box.querySelector('.chx-reset').onclick = function () { try { localStorage.removeItem('rv_chx_staff'); } catch (e) { } code = ''; intro(); };
+		}
+		intro();
 	}
 	function run() { page(); posts(); staffChx(); }
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 80); }); } else { setTimeout(run, 80); }

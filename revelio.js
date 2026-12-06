@@ -1967,7 +1967,7 @@
 		var motes = '', mi; for (mi = 0; mi < 18; mi++) { motes += '<i style="left:' + Math.round(Math.random() * 100) + '%;width:' + (2 + Math.round(Math.random() * 3)) + 'px;height:' + (2 + Math.round(Math.random() * 3)) + 'px;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's;animation-duration:' + (9 + Math.random() * 9).toFixed(1) + 's"></i>'; }
 		stage.innerHTML = '<div class="qz-motes">' + motes + '</div>'; if (window.RVMusic) { var mbt = window.RVMusic.button(); mbt.className += ' qz-music'; stage.appendChild(mbt); }
 		var box = document.createElement('div'); box.className = 'rv-quiz'; stage.appendChild(box); root.appendChild(stage);
-		function swap(html, cls) { stage.classList.toggle('wide', /qz2-libre/.test(cls || '')); box.className = 'rv-quiz out'; setTimeout(function () { box.className = 'rv-quiz in ' + (cls || ''); box.innerHTML = html; bind(); }, 320); }
+		function swap(html, cls) { stage.classList.toggle('wide', /qz2-wide/.test(cls || '')); box.className = 'rv-quiz out'; setTimeout(function () { box.className = 'rv-quiz in ' + (cls || ''); box.innerHTML = html; bind(); }, 320); }
 		var REA = ['Hmm… intéressant.', 'Ah, je vois…', 'Voilà qui en dit long.', 'Oh, tiens, tiens…', 'Curieux… très curieux.', 'Je note, je note…'], INT = ['Voyons voir… une première question.'];
 		if (!document.getElementById('rv-imfell')) { var lkf = document.createElement('link'); lkf.id = 'rv-imfell'; lkf.rel = 'stylesheet'; lkf.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap'; document.head.appendChild(lkf); }
 		function hatBlk(txt, big) { var R = window.RVHat; return '<div class="qz-hatw' + (big ? ' big' : '') + '"><div class="qz-hat">' + (R ? R.face('neu1') : '') + '</div><div class="qz-sub">' + txt + '</div></div>'; }
@@ -1983,11 +1983,14 @@
 				'<div class="qz-crests">' + ['Gryffondor', 'Serdaigle', 'Serpentard', 'Poufsouffle'].map(function (n) { return '<img alt="' + n + '" src="' + QB + 'img/ecussons/' + n + '.png">'; }).join('') + '</div><label class="qz-lab">Ton nom de sorcier<input id="qz-n" type="text" maxlength="60" placeholder="Prénom Nom" value="' + esc(st.name) + '"></label><button type="button" class="qz-go" data-a="start">Commencer</button>', 'qz-intro');
 		}
 		function ask() {
-			var q = Q[st.i], opts = q.bin ? q.o : shuf(q.o);
-			var h = (useAI ? stepper(1) : '') + hatBlk(st.i === 0 ? INT[0] : REA[Math.floor(Math.random() * REA.length)]) + dots() + '<div class="qz-n">Question ' + (st.i + 1) + ' sur ' + Q.length + '</div><h3>' + esc(q.t) + '</h3>';
+			var q = Q[st.i], opts = q.bin ? q.o : shuf(q.o), rea = st.i === 0 ? INT[0] : REA[Math.floor(Math.random() * REA.length)];
+			var pr = ''; for (var kk = 0; kk < Q.length; kk++) { pr += '<i class="' + (kk < st.i ? 'd' : kk === st.i ? 'n' : '') + '"></i>'; }
+			var h = (useAI ? stepper(1) : '') + '<div class="qz2-grid qz2-askg"><div class="qz2-left"><div class="qz2-bubble">' + rea + '</div><div class="qz2-hatst"><i class="r1"></i><i class="r2"></i><div class="qz-hat">' + (window.RVHat ? window.RVHat.face('neu1') : '') + '</div></div></div>' +
+				'<div class="qz2-panel"><div class="qz2-eyeb">Question ' + (st.i + 1) + ' sur ' + Q.length + '</div><div class="qz2-prog">' + pr + '</div><h3 class="qz2-h1 qz2-q">' + esc(q.t) + '</h3><div class="qz2-rule"></div>';
 			if (q.bin) { h += '<div class="qz-bin">' + opts.map(function (o, k) { return '<button type="button" class="qz-b ' + o[3] + '" data-k="' + k + '"><b>' + o[0] + '</b><span>' + o[1] + '</span></button>'; }).join('') + '</div>'; }
-			else { h += '<div class="qz-opts">' + opts.map(function (o, k) { return '<button type="button" class="qz-o" data-k="' + k + '"><span class="qz-bul"></span>' + o[0] + '</button>'; }).join('') + '</div>'; }
-			q._cur = opts; swap(h, q.bin ? 'qz-q qz-isbin' : 'qz-q'); setTimeout(function () { speak(['sly', 'warm', 'stern', 'think', 'neutral'][Math.floor(Math.random() * 5)], 1700); }, 360);
+			else { h += '<div class="qz-opts">' + opts.map(function (o, k) { return '<button type="button" class="qz-o" data-k="' + k + '"><span class="qz-num">' + 'ABCDEFG'.charAt(k) + '</span><span class="qz-ot">' + o[0] + '</span></button>'; }).join('') + '</div>'; }
+			h += '</div></div>';
+			q._cur = opts; swap(h, (q.bin ? 'qz-q qz-isbin' : 'qz-q') + ' qz2-wide'); setTimeout(function () { speak(['sly', 'warm', 'stern', 'think', 'neutral'][Math.floor(Math.random() * 5)], 1700); }, 360);
 		}
 		function pick(k) {
 			var q = Q[st.i], o = q._cur[k], hs = q.bin ? o[2] : o[1], w = q.bin ? 1 : 2; hs.forEach(function (x) { st.sc[x] += w; });
@@ -1996,11 +1999,11 @@
 		}
 		/* Étape facultative : le membre parle de lui, puis le Choixpeau IA lit le tout. */
 		function libre() {
-			setTimeout(function () { speak('think', 2200); }, 360);
+			setTimeout(function () { speak('warm', 2200); }, 360);
 			swap(stepper(2) + '<div class="qz2-grid"><div class="qz2-left"><div class="qz2-bubble">Avant de trancher… parle-moi de toi, si tu le veux.</div><div class="qz2-hatst"><i class="r1"></i><i class="r2"></i><div class="qz-hat">' + (window.RVHat ? window.RVHat.face('neu1') : '') + '</div></div></div><div class="qz2-panel"><div class="qz2-eyeb">Le Choixpeau t’écoute</div><h3 class="qz2-h1">Qui es-tu, au fond ?</h3><div class="qz2-rule"></div><p class="qz2-intro">Ton caractère, ce que tu veux, ce que tu crains, ce que tu caches. Quelques lignes suffisent ; tu peux aussi laisser vide : le Choixpeau lira alors tes réponses aux sept questions.</p>' +
 				'<div class="qz2-who"><span>Ton personnage sera</span><div class="qz2-seg" id="qz-seg"><button type="button" class="on" data-a="prof" data-v="etudiant">Un étudiant</button><button type="button" data-a="prof" data-v="autre">Autre : professeur, Ministère…</button></div></div><input type="hidden" id="qz-prof" value="etudiant">' +
 				'<textarea id="qz-libre" class="qz2-area" rows="6" maxlength="3000" placeholder="Je suis…" aria-label="Parle-moi de toi"></textarea><div class="qz2-cnt"><span>Facultatif</span><span><b id="qz-cnt">0</b> / 3 000 caractères</span></div>' +
-				'<div class="qz2-act"><button type="button" class="qz-go" data-a="ai">Laisser le Choixpeau lire</button><span>Trois consultations par jour.<br>Le verdict n’engage à rien.</span></div></div></div>', 'qz-q qz2-libre');
+				'<div class="qz2-act"><button type="button" class="qz-go" data-a="ai">Laisser le Choixpeau lire</button><span>Trois consultations par jour.<br>Le verdict n’engage à rien.</span></div></div></div>', 'qz-q qz2-wide qz2-libre');
 			setTimeout(function () { var t = box.querySelector('#qz-libre'), c = box.querySelector('#qz-cnt'); if (t && c) { t.oninput = function () { c.textContent = t.value.length; }; } }, 700);
 		}
 		function demander(texte, profil) {

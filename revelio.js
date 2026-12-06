@@ -3626,3 +3626,43 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
+
+/* Guide « Parler au staff » : un post qui commence par GUIDE-STAFF est remplacé par la mise en page du guide */
+(function () {
+	function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+	function mod(label, bb) {
+		return '<div class="ex"><div><div class="lab">' + label + '</div><div class="code"><button class="cp" type="button">Copier</button><pre>' + esc(bb) + '</pre></div></div></div>';
+	}
+	function build() {
+		return '<div class="rvg-box"><div class="eb">Guide · Le staff</div>' +
+			'<h1>PARLER <span>AU STAFF</span></h1>' +
+			'<p class="in">Une question, une absence à signaler, une demande à faire : le staff de Revelio est là pour t’écouter. Tout se passe dans le <b>Tableau d’affichage</b>, qui contient deux espaces : <b>Absences &amp; pauses</b> pour prévenir de ton absence, et <b>Demandes</b> pour tout ce que tu veux demander au staff. Un sujet ouvert, c’est un échange avec le staff, qui te répond directement dedans.</p>' +
+			'<div class="tri"><div class="cell"><div class="k">1 · Choisir</div><p>Absence ou pause : Absences &amp; pauses. Toute autre demande : Demandes.</p></div>' +
+			'<div class="cell"><div class="k">2 · Ouvrir un sujet</div><p>Un sujet par absence ou par demande, avec un titre clair et le modèle ci-dessous.</p></div>' +
+			'<div class="cell"><div class="k">3 · Échanger</div><p>Le staff répond dans le sujet : tu peux y préciser ou compléter ta demande.</p></div></div>' +
+			'<div class="step" style="margin-top:34px"><div class="num"><span>I</span></div><div><h2>ABSENCES &amp; PAUSES</h2><p class="sub">Pour prévenir que tu t’éloignes un moment : le staff et tes partenaires de jeu savent à quoi s’en tenir.</p>' +
+			mod('Modèle de message', 'ABSENCE COURTE (ou LONGUE)\nDu : 11/11/2026\nRetour : 16/11/2026\nRaison : Vacances\nProphéties : Mes prophéties sont mises en attente jusqu\'à mon retour.\nJoignable : Discord ou Beuglantes') +
+			'<div class="lab" style="margin-top:22px">Que mettre dans chaque ligne ?</div>' +
+			'<span class="tag h">Du / Retour</span><span class="tag h">Raison</span><span class="tag h">Prophéties</span><span class="tag h">Joignable</span></div></div>' +
+			'<div class="step"><div class="num"><span>II</span></div><div><h2>DEMANDES</h2><p class="sub">Pour tout ce que tu veux demander au staff : une question, une modification, un coup de main.</p>' +
+			mod('Modèle de message', 'Personnage : Prénom Nom\nObjet : en une phrase\nDétails : ce que tu souhaites, avec les liens utiles (fiche, prophétie…)\nUrgence : aucune / avant le … (facultatif)') +
+			'</div></div>' +
+			'<div class="step"><div class="num"><span>III</span></div><div><h2>BONNES PRATIQUES</h2><div style="margin-top:18px">' +
+			'<p class="rule"><span>Ouvre <b>un sujet par demande</b> : c’est plus simple à suivre et à clore.</span></p>' +
+			'<p class="rule"><span>Donne un <b>titre clair</b> : « Absence de Prénom », « Demande : changement d’avatar »…</span></p>' +
+			'<p class="rule"><span>Mets les <b>liens</b> utiles (fiche, prophétie concernée) : le staff gagne du temps.</span></p>' +
+			'<p class="rule"><span>Réponds dans <b>ton sujet</b> plutôt que d’en ouvrir un nouveau : toute la discussion reste au même endroit.</span></p>' +
+			'<p class="rule"><span>Pour interpeller un membre du staff, utilise une <b>mention</b> (voir le guide des mentions).</span></p></div></div></div>' +
+			'<div class="note"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Pour copier un modèle, clique sur <b>Copier</b> et colle-le dans ton message.</span></div></div>';
+	}
+	function run() {
+		var list = document.querySelectorAll('.postbody .content');
+		for (var i = 0; i < list.length; i++) {
+			var c = list[i];
+			if (c.getAttribute('data-rvg') || !/^\s*GUIDE-STAFF/.test(c.textContent)) continue;
+			c.setAttribute('data-rvg', '1');
+			c.innerHTML = build();
+		}
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();

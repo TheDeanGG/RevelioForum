@@ -1200,10 +1200,89 @@
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 50); }); } else { setTimeout(run, 50); }
 })();
 
+/* REVELIO — carrousel : diapositive « Derniers hiboux » (1re position, injectée avant l'init du carrousel) */
+function rvHibouxSlide(R) {
+  var CDN = (function () { var m = /cdn\.jsdelivr\.net\/gh\/TheDeanGG\/RevelioForum@[^\/"']+/.exec(document.documentElement.innerHTML); return m ? 'https://' + m[0] : 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main'; })();
+  var slides = R.querySelector('.rvc-slides'), tabs = R.querySelector('.rvc-tabs'); if (!slides || !tabs) { return; }
+  var logged = false, nm = ''; try { var u = window._userdata || {}; logged = u.session_logged_in === 1 || u.session_logged_in === '1'; nm = u.username || ''; } catch (e) {}
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  var OWL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0d28f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9c0-3 3-5 7-5s7 2 7 5v6c0 3-3 5-7 5s-7-2-7-5z"/><circle cx="9.3" cy="10.3" r="2"/><circle cx="14.7" cy="10.3" r="2"/><path d="M12 12.5l-1 1.6h2z" fill="#f0d28f"/><path d="M5 9l-1.5-3M19 9l1.5-3"/></svg>';
+  var PLUME = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0d28f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-8 0-13 5-13 11l-2 5 5-2c6 0 10-5 10-14z"/><path d="M7 15L16 8"/></svg>';
+  var sl = document.createElement('div'); sl.className = 'rvc-sl'; sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositive');
+  sl.innerHTML = '<img class="bg" src="' + CDN + '/img/lieux/poudlard-nuit.jpg" alt="" style="object-position:40% 62%"><div class="rvc-tint" style="--t:#3d6f8c"></div><div class="rvc-sh"></div>' +
+    '<div class="rvh"><div class="rvh-card" aria-live="polite"><span class="rvc-kick">Dernier hibou</span><p class="rvh-load">Les hiboux arrivent…</p></div><div class="rvh-col"><div class="rvh-ct"></div><div class="rvh-list" role="list"></div></div></div>';
+  slides.insertBefore(sl, slides.firstChild);
+  var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'rvc-tab'; tb.setAttribute('aria-label', 'Diapositive 1 : Derniers hiboux');
+  tb.innerHTML = '<b></b><em>01</em><span>Derniers hiboux</span>'; tabs.insertBefore(tb, tabs.firstChild);
+  var all = slides.querySelectorAll('.rvc-sl'), allT = tabs.querySelectorAll('.rvc-tab');
+  for (var i = 0; i < all.length; i++) { all[i].setAttribute('aria-label', (i + 1) + ' sur ' + all.length); var em = allT[i].querySelector('em'); if (em) { em.textContent = (i < 9 ? '0' : '') + (i + 1); } if (i) { allT[i].setAttribute('aria-label', 'Diapositive ' + (i + 1) + ' : ' + allT[i].querySelector('span').textContent); } }
+  tabs.style.gridTemplateColumns = 'repeat(' + all.length + ',minmax(0,1fr))';
+  var card = sl.querySelector('.rvh-card'), col = sl.querySelector('.rvh-col'), ct = sl.querySelector('.rvh-ct'), list = sl.querySelector('.rvh-list'), bgimg = sl.querySelector('img.bg');
+  var LIEUX = [[/grand hall/i, 'grand-hall'], [/biblioth/i, 'bibliotheque'], [/infirmerie/i, 'infirmerie'], [/for[êe]t/i, 'foret-interdite'], [/lac/i, 'lac-noir'], [/quidditch/i, 'terrain-quidditch'], [/cours/i, 'salles-de-cours'], [/couloir/i, 'couloirs'], [/bureau/i, 'bureau-directeur'], [/gryffondor/i, 'salle-commune-gryffondor'], [/serpentard/i, 'salle-commune-serpentard']];
+  var CRESTS = { gryffondor: 'Gryffondor', serpentard: 'Serpentard', serdaigle: 'Serdaigle', poufsouffle: 'Poufsouffle' };
+  var HRP = /gazette|tableau|guide|magenmagot|règlement|annonce/i, FICHE = /pr[ée]sentation|fiche|portrait|h[ée]ritier|lien/i;
+  function cat(f) { return FICHE.test(f) ? 'fiche' : (HRP.test(f) ? 'hrp' : 'rp'); }
+  var KIND = { rp: 'En jeu', fiche: 'Fiche', hrp: 'Hors-jeu' };
+  function lieuImg(f) { for (var i = 0; i < LIEUX.length; i++) { if (LIEUX[i][0].test(f)) { return CDN + '/img/lieux/' + LIEUX[i][1] + '.jpg'; } } return CDN + '/img/lieux/poudlard-nuit.jpg'; }
+  var ROWS = [], sel = 0, filt = 'all', mode = 'owl', avCache = {};
+  function pills(t) { var p = String(t).split('|').map(function (s) { return s.trim(); }); return { title: p[0], date: p[1] || '', moment: p[2] || '', meteo: p[3] || '' }; }
+  function avatarOf(href, cb) {
+    if (!href) { return cb(''); } if (avCache[href] !== undefined) { return cb(avCache[href]); }
+    var x = new XMLHttpRequest(); x.open('GET', href); x.onload = function () { var src = ''; try { var d = new DOMParser().parseFromString(x.responseText, 'text/html'), im = d.querySelectorAll('img'); for (var i = 0; i < im.length; i++) { var s = im[i].getAttribute('src') || ''; if (/^https?:|^\/\//.test(s) && !/jsdelivr|forumactif|illiweb|\/fa\/|icon/i.test(s)) { src = s; break; } } } catch (e) {} avCache[href] = src; cb(src); };
+    x.onerror = function () { avCache[href] = ''; cb(''); }; x.send();
+  }
+  function vis() { return ROWS.filter(function (r) { return filt === 'all' || r.cat === filt; }).slice(0, 5); }
+  function av(r, size) { return '<span class="rvh-av" style="width:' + size + 'px;height:' + size + 'px"><i>' + (r.av ? '<img src="' + esc(r.av) + '" alt="">' : '<u>' + esc((r.by || '?').charAt(0)) + '</u>') + '</i></span>'; }
+  function renderCard(r) {
+    if (!r) { card.innerHTML = '<span class="rvc-kick">Dernier hibou</span><p class="rvh-load">Aucun hibou pour ce filtre.</p>'; return; }
+    var pl = r.cat === 'rp' ? '<div class="rvh-pl">' + [r.p.date, r.p.moment, r.p.meteo].filter(Boolean).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' : '';
+    card.innerHTML = '<span class="rvc-kick">Dernier hibou · ' + esc(KIND[r.cat]) + '</span><h2>' + esc(r.p.title) + '</h2>' + pl +
+      '<div class="rvh-by">' + av(r, 40) + '<span><b>' + esc(r.by) + '</b><small>' + esc(r.w) + (r.f ? ' · ' + esc(r.f) : '') + '</small></span></div>' +
+      (r.ex ? '<p class="rvh-ex">« ' + esc(r.ex) + ' »</p>' : '') + '<div class="rvc-cta"><a class="rvc-b1" href="' + esc(r.h) + '">Lire ce hibou</a>' + (r.fh ? '<a class="rvc-b2" href="' + esc(r.fh) + '">' + esc(r.f) + '</a>' : '') + '</div>';
+    bgimg.src = lieuImg(r.f);
+  }
+  function render() {
+    var V = vis(); if (sel >= V.length) { sel = 0; }
+    var nu = V.filter(function (r) { return r.unread; }).length;
+    var fl = [['all', 'Tous'], ['rp', 'En jeu'], ['fiche', 'Fiches'], ['hrp', 'Hors-jeu']].map(function (f) { return '<button type="button" data-f="' + f[0] + '" class="' + (f[0] === filt ? 'on' : '') + '">' + f[1] + '</button>'; }).join('');
+    ct.innerHTML = '<div class="rvh-fl">' + fl + '</div><div class="rvh-cnt">' + (logged ? (nu ? '<b>' + nu + '</b> nouveau' + (nu > 1 ? 'x' : '') + ' depuis ta dernière visite' : 'Tu es à jour') : 'Connecte-toi pour suivre les nouveaux hiboux') + '</div>';
+    list.innerHTML = '<span class="rvh-cur" style="top:' + (sel * 54 + 16) + 'px" aria-hidden="true">' + (mode === 'owl' ? OWL : PLUME) + '</span>' +
+      V.map(function (r, i) { return '<button type="button" role="listitem" class="rvh-row' + (i === sel ? ' on' : '') + '" data-i="' + i + '">' + (r.unread ? '<i class="rvh-dot" title="Non lu"></i>' : '') + av(r, 30) + '<span class="t"><b>' + esc(r.p.title) + '</b><small>' + esc(r.by) + ' · ' + esc(r.w) + '</small></span><em>' + esc(r.n) + '</em></button>'; }).join('');
+    renderCard(V[sel]);
+  }
+  ct.addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (b) { filt = b.getAttribute('data-f'); sel = 0; render(); } });
+  list.addEventListener('click', function (e) { var b = e.target.closest('.rvh-row'); if (b) { sel = +b.getAttribute('data-i'); render(); } });
+  function load() {
+    var x = new XMLHttpRequest(); x.open('GET', '/search?search_id=activetopics'); x.onload = function () {
+      try {
+        var doc = new DOMParser().parseFromString(x.responseText, 'text/html'), A = doc.querySelectorAll('a.topictitle'), seen = {}, seenMap = {}, prev = null;
+        try { prev = JSON.parse(localStorage.getItem('rv_hib_seen') || 'null'); } catch (e) {}
+        for (var i = 0; i < A.length && ROWS.length < 12; i++) {
+          var a = A[i], href = a.getAttribute('href'); if (seen[href]) { continue; } seen[href] = 1;
+          var row = a.closest('li.row, tr, dl.row-item, .topic-row') || a.parentNode.parentNode, lp = row.querySelector('.lastpost, dd.lastpost, .topic-lastpost') || row;
+          var who = lp.querySelector('a[href^="/u"], a.username, a.username-coloured'), forum = row.querySelector('a[href^="/f"]:not(.topictitle)'), cnt = row.querySelector('.posts, dd.posts, .topic-posts');
+          var when = (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui[^\d]*\d{1,2}:\d{2}|Hier[^\d]*\d{1,2}:\d{2}|\w{3} \d{1,2} \w+ \d{4}[^\d]*\d{1,2}:\d{2}|\d{1,2} \S+ \d{4}[^\d]*\d{1,2}:\d{2})/i);
+          var n = cnt ? (parseInt(cnt.textContent, 10) || 0) : 0, fn = forum ? forum.textContent.trim() : '';
+          var r = { h: href, p: pills(a.textContent), by: who ? who.textContent.trim() : '', uh: who ? who.getAttribute('href') : '', w: when ? when[1].replace(/\s+/g, ' ') : '', f: fn, fh: forum ? forum.getAttribute('href') : '', n: n + ' msg', cat: cat(fn), ex: '', av: '' };
+          seenMap[href] = n; r.unread = !!(logged && prev && (prev[href] === undefined || prev[href] !== n)); ROWS.push(r);
+        }
+        if (logged) { try { localStorage.setItem('rv_hib_seen', JSON.stringify(seenMap)); } catch (e) {} }
+        if (!ROWS.length) { card.innerHTML = '<span class="rvc-kick">Dernier hibou</span><p class="rvh-load">Aucun hibou pour le moment.</p>'; return; }
+        render();
+        ROWS.forEach(function (r) { avatarOf(r.uh, function (s) { if (s) { r.av = s; render(); } }); });
+        var y = new XMLHttpRequest(); y.open('GET', '/rss'); y.onload = function () { try { var d = new DOMParser().parseFromString(y.responseText, 'text/xml'), it = d.querySelectorAll('item'); for (var k = 0; k < it.length; k++) { var l = (it[k].querySelector('link') || {}).textContent || '', t = (it[k].querySelector('description') || {}).textContent || ''; ROWS.forEach(function (r) { if (l && l.indexOf(r.h.replace(/^https?:\/\/[^\/]+/, '').split('?')[0].replace(/-.*$/, '')) > -1 && !r.ex) { var tx = new DOMParser().parseFromString(t, 'text/html').body.textContent.replace(/\s+/g, ' ').replace(/[«»]/g, '').trim(); r.ex = tx.length > 150 ? tx.slice(0, 147) + '…' : tx; } }); } render(); } catch (e) {} }; y.send();
+      } catch (e) { card.innerHTML = '<span class="rvc-kick">Dernier hibou</span><p class="rvh-load">Impossible de lire les hiboux.</p>'; }
+    };
+    x.send();
+  }
+  load();
+}
+
 /* REVELIO — carrousel d'accueil */
 (function () {
   function init() {
     var R = document.querySelector('.rvc'); if (!R || R.__rvc) { return; } R.__rvc = 1;
+    try { rvHibouxSlide(R); } catch (e) {}
     var S = R.querySelectorAll('.rvc-sl'), T = R.querySelectorAll('.rvc-tab'), N = S.length, cur = 0, prog = 0, paused = false, hover = false;
     try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paused = true; } } catch (e) {}
     var btnP = R.querySelector('[data-rvc=pause]'), stage = R.querySelector('.rvc-stage'), roll = R.querySelector('.rvc-ht');
@@ -1212,7 +1291,7 @@
         var on = i === cur; S[i].classList.toggle('on', on); S[i].setAttribute('aria-hidden', on ? 'false' : 'true');
         S[i].style.opacity = on ? 1 : 0; S[i].style.visibility = on ? 'visible' : 'hidden';
         T[i].classList.toggle('on', on); T[i].setAttribute('aria-current', on ? 'true' : 'false');
-        T[i].querySelector('b').style.width = on ? Math.round(prog) + '%' : (i < cur ? '100%' : '0%');
+        T[i].querySelector('b').style.width = on ? '100%' : '0%';
       }
     }
     function go(i) { cur = (i + N) % N; prog = 0; paint(); }
@@ -1225,10 +1304,10 @@
     for (var k = 0; k < T.length; k++) { (function (j) { T[j].addEventListener('click', function () { go(j); }); })(k); }
     R.querySelector('[data-rvc=prev]').addEventListener('click', function () { go(cur - 1); });
     R.querySelector('[data-rvc=next]').addEventListener('click', function () { go(cur + 1); });
-    btnP.addEventListener('click', function () { paused = !paused; state(); });
+    btnP.style.display = 'none';
     stage.addEventListener('mouseenter', function () { hover = true; state(); }); stage.addEventListener('mouseleave', function () { hover = false; state(); });
     stage.addEventListener('focusin', function () { hover = true; state(); }); stage.addEventListener('focusout', function () { hover = false; state(); });
-    setInterval(function () { if (hover || paused || document.hidden) { return; } prog += 100 / 80; if (prog >= 100) { go(cur + 1); } else { paint(); } }, 100);
+    /* défilement automatique supprimé : on change de diapositive avec les flèches et les onglets */
     // personnage connecté
     try {
       var u = window._userdata || {}, nm = u.username || '', logged = u.session_logged_in === 1 || u.session_logged_in === '1';

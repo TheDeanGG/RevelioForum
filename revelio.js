@@ -1252,28 +1252,47 @@ function rvHibouxSlide(R) {
   }
   ct.addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (b) { filt = b.getAttribute('data-f'); sel = 0; render(); } });
   list.addEventListener('click', function (e) { var b = e.target.closest('.rvh-row'); if (b) { sel = +b.getAttribute('data-i'); render(); } });
-  function load() {
-    var x = new XMLHttpRequest(); x.open('GET', '/search?search_id=activetopics'); x.onload = function () {
+  function fmt(d) { var M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']; return d.getDate() + ' ' + M[d.getMonth()] + ' · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function txt(h) { return new DOMParser().parseFromString(h || '', 'text/html').body.textContent.replace(/\s+/g, ' ').replace(/[«»]/g, '').trim(); }
+  function topic(r, done) {
+    var x = new XMLHttpRequest(); x.open('GET', r.h); x.onload = function () {
       try {
-        var doc = new DOMParser().parseFromString(x.responseText, 'text/html'), A = doc.querySelectorAll('a.topictitle'), seen = {}, seenMap = {}, prev = null;
-        try { prev = JSON.parse(localStorage.getItem('rv_hib_seen') || 'null'); } catch (e) {}
-        for (var i = 0; i < A.length && ROWS.length < 12; i++) {
-          var a = A[i], href = a.getAttribute('href'); if (seen[href]) { continue; } seen[href] = 1;
-          var row = a.closest('li.row, tr, dl.row-item, .topic-row') || a.parentNode.parentNode, lp = row.querySelector('.lastpost, dd.lastpost, .topic-lastpost') || row;
-          var who = lp.querySelector('a[href^="/u"], a.username, a.username-coloured'), forum = row.querySelector('a[href^="/f"]:not(.topictitle)'), cnt = row.querySelector('.posts, dd.posts, .topic-posts');
-          var when = (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui[^\d]*\d{1,2}:\d{2}|Hier[^\d]*\d{1,2}:\d{2}|\w{3} \d{1,2} \w+ \d{4}[^\d]*\d{1,2}:\d{2}|\d{1,2} \S+ \d{4}[^\d]*\d{1,2}:\d{2})/i);
-          var n = cnt ? (parseInt(cnt.textContent, 10) || 0) : 0, fn = forum ? forum.textContent.trim() : '';
-          var r = { h: href, p: pills(a.textContent), by: who ? who.textContent.trim() : '', uh: who ? who.getAttribute('href') : '', w: when ? when[1].replace(/\s+/g, ' ') : '', f: fn, fh: forum ? forum.getAttribute('href') : '', n: n + ' msg', cat: cat(fn), ex: '', av: '' };
-          seenMap[href] = n; r.unread = !!(logged && prev && (prev[href] === undefined || prev[href] !== n)); ROWS.push(r);
+        var d = new DOMParser().parseFromString(x.responseText, 'text/html'), P = d.querySelectorAll('.post');
+        if (P.length) {
+          var last = P[P.length - 1], pr = last.querySelector('.postprofile') || last, who = pr.querySelector('a[href^="/u"]');
+          if (who) { r.by = who.textContent.trim(); r.uh = who.getAttribute('href'); }
+          var im = pr.querySelectorAll('img'); for (var i = 0; i < im.length; i++) { var s = im[i].getAttribute('src') || ''; if (/^https?:|^\/\//.test(s) && !/jsdelivr|forumactif|illiweb|\/fa\/|icon/i.test(s)) { r.av = s; break; } }
+          var m = (last.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \w+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i); if (m) { r.w = m[0].replace(/\s+/g, ' '); }
+          r.n = P.length + (P.length > 1 ? ' msg' : ' msg');
+          r.cnt = P.length;
         }
-        if (logged) { try { localStorage.setItem('rv_hib_seen', JSON.stringify(seenMap)); } catch (e) {} }
+      } catch (e) {}
+      done();
+    };
+    x.onerror = done; x.send();
+  }
+  function load() {
+    var y = new XMLHttpRequest(); y.open('GET', '/rss'); y.onload = function () {
+      try {
+        var d = new DOMParser().parseFromString(y.responseText, 'text/xml'), it = d.querySelectorAll('item'), prev = null, seenMap = {};
+        try { prev = JSON.parse(localStorage.getItem('rv_hib_seen') || 'null'); } catch (e) {}
+        for (var k = 0; k < it.length && ROWS.length < 6; k++) {
+          var q = function (t) { var e = it[k].querySelector(t); return e ? e.textContent : ''; };
+          var link = q('link').replace(/^https?:\/\/[^\/]+/, ''), fn = q('category'), by = (it[k].getElementsByTagName('dc:creator')[0] || {}).textContent || '', ex = txt(q('description'));
+          var dt = new Date(q('pubDate'));
+          ROWS.push({ h: link, p: pills(q('title')), by: by, uh: '', w: isNaN(dt) ? '' : fmt(dt), f: fn, fh: '', n: '', cat: cat(fn), ex: ex.length > 150 ? ex.slice(0, 147) + '…' : ex, av: '', unread: false });
+        }
         if (!ROWS.length) { card.innerHTML = '<span class="rvc-kick">Dernier hibou</span><p class="rvh-load">Aucun hibou pour le moment.</p>'; return; }
         render();
-        ROWS.forEach(function (r) { avatarOf(r.uh, function (s) { if (s) { r.av = s; render(); } }); });
-        var y = new XMLHttpRequest(); y.open('GET', '/rss'); y.onload = function () { try { var d = new DOMParser().parseFromString(y.responseText, 'text/xml'), it = d.querySelectorAll('item'); for (var k = 0; k < it.length; k++) { var l = (it[k].querySelector('link') || {}).textContent || '', t = (it[k].querySelector('description') || {}).textContent || ''; ROWS.forEach(function (r) { if (l && l.indexOf(r.h.replace(/^https?:\/\/[^\/]+/, '').split('?')[0].replace(/-.*$/, '')) > -1 && !r.ex) { var tx = new DOMParser().parseFromString(t, 'text/html').body.textContent.replace(/\s+/g, ' ').replace(/[«»]/g, '').trim(); r.ex = tx.length > 150 ? tx.slice(0, 147) + '…' : tx; } }); } render(); } catch (e) {} }; y.send();
+        var left = ROWS.length;
+        ROWS.forEach(function (r) { topic(r, function () {
+          left--; if (left > 0) { render(); return; }
+          if (logged) { ROWS.forEach(function (r2) { seenMap[r2.h] = r2.cnt || 0; r2.unread = !!(prev && (prev[r2.h] === undefined || prev[r2.h] !== (r2.cnt || 0))); }); try { localStorage.setItem('rv_hib_seen', JSON.stringify(seenMap)); } catch (e) {} }
+          render();
+        }); });
       } catch (e) { card.innerHTML = '<span class="rvc-kick">Dernier hibou</span><p class="rvh-load">Impossible de lire les hiboux.</p>'; }
     };
-    x.send();
+    y.onerror = function () { card.innerHTML = '<span class="rvc-kick">Dernier hibou</span><p class="rvh-load">Impossible de lire les hiboux.</p>'; }; y.send();
   }
   load();
 }

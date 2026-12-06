@@ -1283,8 +1283,7 @@ function rvHibouxSlide(R) {
     ids.forEach(function (g) { var x = new XMLHttpRequest(); x.open('GET', '/g' + g + '-x'); x.onload = function () { try { var d = new DOMParser().parseFromString(x.responseText, 'text/html'); res[g] = [].map.call(d.querySelectorAll('a[href^="/u"]'), function (a) { return a.textContent.trim(); }).filter(Boolean); } catch (e) {} if (!--left) { fin(); } }; x.onerror = function () { if (!--left) { fin(); } }; x.send(); });
     function fin() { [9, 4, 5, 6, 7].forEach(function (g) { (res[g] || []).forEach(function (n) { if (!HOUSE[n]) { HOUSE[n] = g; } }); }); cb(); }
   }
-  function load() {
-    try { var bt = document.body.innerText.match(/(\d+)\s*hiboux envoy/i); if (bt) { TOTAL = bt[1]; } } catch (e) {}
+  function loadRss() {
     var y = new XMLHttpRequest(); y.open('GET', '/rss'); y.onload = function () {
       try {
         var d = new DOMParser().parseFromString(y.responseText, 'text/xml'), it = d.querySelectorAll('item'), prev = null, seenMap = {};
@@ -1305,6 +1304,47 @@ function rvHibouxSlide(R) {
       } catch (e) { card.innerHTML = '<p class="rvh-load">Impossible de lire les hiboux.</p>'; }
     };
     y.onerror = function () { card.innerHTML = '<p class="rvh-load">Impossible de lire les hiboux.</p>'; }; y.send();
+  }
+  /* source principale : /latest = sujets triés par DERNIER message (une réponse dans un vieux sujet le fait remonter) */
+  function topicLast(r, done) {
+    var x = new XMLHttpRequest(); x.open('GET', r.h); x.onload = function () {
+      try {
+        var d = new DOMParser().parseFromString(x.responseText, 'text/html'), P = [].filter.call(d.querySelectorAll('.post'), function (p) { return p.querySelector('.postprofile'); });
+        if (P.length) {
+          var last = P[P.length - 1], pr = last.querySelector('.postprofile'), im = pr.querySelector('.postprofile-avatar img'), c = last.querySelector('.postbody .content') || last.querySelector('.content');
+          if (im) { var s = im.getAttribute('src') || ''; if (/^https?:|^\/\//.test(s)) { r.av = s; } }
+          if (c) { var ex = txt(c.innerHTML); r.ex = ex.length > 150 ? ex.slice(0, 147) + '…' : ex; }
+          r.cnt = Math.max(r.cnt || 0, P.length);
+        }
+      } catch (e) {}
+      done();
+    };
+    x.onerror = done; x.send();
+  }
+  function load() {
+    try { var bt = document.body.innerText.match(/(\d+)\s*hiboux envoy/i); if (bt) { TOTAL = bt[1]; } } catch (e) {}
+    var y = new XMLHttpRequest(); y.open('GET', '/latest'); y.onload = function () {
+      try {
+        var d = new DOMParser().parseFromString(y.responseText, 'text/html'), L = d.querySelectorAll('li.row'), prev = null, seenMap = {};
+        try { prev = JSON.parse(localStorage.getItem('rv_hib_seen') || 'null'); if (prev && !Object.keys(prev).length) { prev = null; } } catch (e) {}
+        for (var k = 0; k < L.length && ROWS.length < 6; k++) {
+          var a = L[k].querySelector('a.topictitle'); if (!a) { continue; }
+          var fa = L[k].querySelector('.topic-author a[href^="/f"]'), lp = L[k].querySelector('dd.lastpost'), np = L[k].querySelector('dd.posts'), who = null, LA = lp ? lp.querySelectorAll('a[href^="/u"]') : [];
+          for (var j = 0; j < LA.length; j++) { if (LA[j].textContent.trim()) { who = LA[j]; break; } }
+          var wm = lp ? (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \w+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i) : null, fn = fa ? fa.textContent.trim() : '', dp = L[k].querySelector('.topic-author a[href^="/u"]');
+          ROWS.push({ h: a.getAttribute('href').replace(/[#?].*$/, ''), p: pills(a.textContent), by: who ? who.textContent.trim() : (dp ? dp.textContent.trim() : ''), f: fn, cat: cat(fn), ex: '', av: '', d: wm ? parseWhen(wm[0]) : null, cnt: (parseInt(np ? np.textContent : '0', 10) || 0) + 1, unread: false });
+        }
+        if (!ROWS.length) { loadRss(); return; }
+        render();
+        var left = ROWS.length + 1, fini = function () {
+          if (--left > 0) { return; }
+          if (logged) { ROWS.forEach(function (r2) { seenMap[r2.h] = r2.cnt; r2.unread = !!(prev && prev[r2.h] !== r2.cnt); }); try { localStorage.setItem('rv_hib_seen', JSON.stringify(seenMap)); } catch (e) {} }
+          render();
+        };
+        ROWS.forEach(function (r) { topicLast(r, fini); }); houses(fini);
+      } catch (e) { ROWS.length = 0; loadRss(); }
+    };
+    y.onerror = function () { loadRss(); }; y.send();
   }
   load();
 }

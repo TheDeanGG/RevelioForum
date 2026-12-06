@@ -3501,3 +3501,7 @@ body:has(.rvo) .statistics{display:none !important}
 .rvh :focus-visible{outline:2px solid #f0d28f;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.rvh-cur{transition:none}}
 @container rvc (max-width: 1099px){.rvh-gr{grid-template-columns:1fr}.rvh-card{display:none}.rvh-hr .rvh-all{display:none}}
+
+/* Factions : bandeau (écusson à la place du Choixpeau) et cérémonie */
+.rv-hatcard .hc-cr { width: 66px; display: flex; justify-content: center; } .rv-hatcard .hc-cr img { height: 64px; width: auto; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,.55)); }
+.rv-hat.rv-fh .fh-c { width: min(230px, 56vw); } .rv-hat.rv-fh .fh-c img { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 30px var(--hc)) drop-shadow(0 18px 24px rgba(0,0,0,.6)); }

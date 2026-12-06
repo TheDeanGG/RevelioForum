@@ -3322,3 +3322,6 @@ body:has(.rvo) .statistics{display:none !important}
 .rv-quiz .qz2-note { max-width: 560px; margin: 0 auto 18px; padding: 13px 16px; border: 1px solid rgba(217,179,106,.28); border-radius: 14px; background: rgba(217,179,106,.07); font-size: 12.5px; line-height: 1.6; color: #cfc9ba; text-align: left; }
 .rv-quiz .qz2-note b { color: #f0d28f; font-weight: 600; }
 @media (max-width: 600px) { .rv-quiz .qz2-big { font-size: 30px; } .rv-quiz .qz2-crest { height: 140px; } .rv-quiz .qz2-orb { height: 270px; } .rv-quiz .qz2-bar { grid-template-columns: 84px 1fr 30px; } }
+.rv-quiz h2, .rv-quiz h3 { border: 0; text-decoration: none; box-shadow: none; background-image: none; }
+.rv-quiz .qz2-steps .st em { white-space: nowrap; }
+.rv-quiz .qz2-steps .st:not(.n) em { display: none; }

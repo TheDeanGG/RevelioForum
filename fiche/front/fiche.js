@@ -14,6 +14,7 @@
   var API = (CFG.api || 'https://revelio-fiche.w58v9gr74s.workers.dev').replace(/\/+$/, '');
   var DEMO = !!CFG.demo || /[?&]demo=1/.test(location.search);
   var CRESTS = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/ecussons/';
+  var ZOOM_MAX = 1.3; /* agrandissement maximal de la fiche sur grand écran */
   var TOKEN_KEY = 'rv_fiche_jeton';
 
   /* ---------- Données de référence ---------- */
@@ -406,7 +407,8 @@
       '<div style="position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:12.5px;color:#7d776a">Seuls toi, tes alliés et le staff pouvez voir ta fiche.</div>';
   }
   function echelle() {
-    var w = root.clientWidth || 1600, k = w / 1600;
+    var w = root.clientWidth || 1600, k = Math.min(w / 1600, ZOOM_MAX);
+    stage.style.left = Math.max(0, Math.round((w - 1600 * k) / 2)) + 'px';
     stage.style.transform = 'scale(' + k + ')';
     root.style.height = Math.round(780 * k) + 'px';
   }

@@ -2012,7 +2012,7 @@
 			setTimeout(function () { var t = box.querySelector('#qz-libre'), c = box.querySelector('#qz-cnt'); if (t && c) { t.oninput = function () { c.textContent = t.value.length; }; } }, 700);
 		}
 		function demander(texte, profil) {
-			swap(stepper(3) + '<div class="qz2-orb">' + ['gryffondor:le courage', 'serdaigle:le savoir', 'serpentard:l’ambition', 'poufsouffle:la patience'].map(function (z, k) { var p = z.split(':'); return '<div class="o o' + k + '" style="--hc:' + HC[p[0]] + '"><img alt="" src="' + QB + 'img/ecussons/' + p[0].charAt(0).toUpperCase() + p[0].slice(1) + '.png"><span>' + p[1] + '</span></div>'; }).join('') + hatBlk('Hmm…', 1) + '</div><div class="qz-eye">Le Choixpeau délibère</div>', 'qz-w');
+			swap(stepper(3) + '<div class="qz2-orb">' + ['gryffondor:le courage', 'serdaigle:le savoir', 'serpentard:l’ambition', 'poufsouffle:la patience'].map(function (z, k) { var p = z.split(':'); return '<div class="o o' + k + '" style="--hc:' + HC[p[0]] + '"><img alt="" src="' + QB + 'img/ecussons/' + p[0].charAt(0).toUpperCase() + p[0].slice(1) + '.png"><span>' + p[1] + '</span></div>'; }).join('') + hatBlk('Hmm…', 1) + '</div><div class="qz-eye">Le Choixpeau délibère</div>', 'qz-w qz2-wide');
 			var L = ['Hmm… voyons ce que tu caches…', 'Difficile, très difficile…', 'Je crois que je tiens ma réponse.'], k = 0, MO = ['think', 'stern', 'warm'], fini = false;
 			function tick() { var sub = box.querySelector('.qz-sub'); if (!fini && sub) { speak(MO[k % 3]); sub.textContent = L[k % 3]; k++; setTimeout(tick, 1800); } }
 			setTimeout(tick, 700);

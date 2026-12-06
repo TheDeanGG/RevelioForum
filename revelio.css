@@ -3408,3 +3408,13 @@ body:has(.rvo) .statistics{display:none !important}
 }
 .rv-qzstage .rv-quiz.qz-intro .qz-hatw.big .qz-hat { width: 150px; margin-top: 4px; }
 .rv-qzstage .rv-quiz.qz-intro .qz-hatw.big .qz-sub { min-height: 0; font-size: 19px; }
+/* Délibération en grand, comme la maquette */
+.rv-qzstage.wide .rv-quiz.qz-w { text-align: center; justify-content: flex-start; align-items: stretch; }
+.rv-qzstage.wide .qz-w .qz2-orb { max-width: 860px; height: 470px; margin: 8px auto 0; }
+.rv-qzstage.wide .qz-w .qz2-orb .qz-hatw { top: 50%; transform: translate(-50%, -50%) scale(1.15); }
+.rv-qzstage.wide .qz-w .qz2-orb .o { width: 150px; }
+.rv-qzstage.wide .qz-w .qz2-orb .o img { height: 96px; }
+.rv-qzstage.wide .qz-w .qz2-orb .o span { font-size: 16px; }
+.rv-qzstage.wide .qz-w .qz2-orb .o0 { left: 6%; top: 6%; } .rv-qzstage.wide .qz-w .qz2-orb .o1 { right: 6%; top: 6%; } .rv-qzstage.wide .qz-w .qz2-orb .o2 { left: 6%; bottom: 6%; } .rv-qzstage.wide .qz-w .qz2-orb .o3 { right: 6%; bottom: 6%; }
+.rv-qzstage.wide .qz-w .qz-eye { margin-top: 18px; }
+@media (max-width: 700px) { .rv-qzstage.wide .qz-w .qz2-orb { height: 340px; } .rv-qzstage.wide .qz-w .qz2-orb .o { width: 90px; } .rv-qzstage.wide .qz-w .qz2-orb .o img { height: 56px; } }

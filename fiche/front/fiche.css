@@ -31,3 +31,7 @@
 .rvf input::placeholder{color:#8f897b}
 .rvf-msg{padding:60px 20px;text-align:center;color:#a39d8e;font:400 15px 'Poppins',sans-serif}
 @media (prefers-reduced-motion:reduce){.rvf .rise,.rvf .mk,.rvf .gf,.rvf .pulse,.rvf .pop,.rvf .cd,.rvf .ring{animation:none}}
+
+.rvf .rvf-fl{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:rvf-fall linear infinite}
+@keyframes rvf-fall{to{transform:translate3d(30px,820px,0)}}
+@media (prefers-reduced-motion:reduce){.rvf .rvf-fl{animation:none;opacity:.2!important}}

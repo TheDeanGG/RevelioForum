@@ -3517,3 +3517,4 @@ body:has(.rvo) .statistics{display:none !important}
 #main-content > .h3:has(+ .post) ~ .post .postbody .author,
 #main-content > .h3:has(+ .post) ~ .post .postbody .author * { color: #a8a193; }
 #main-content > .h3:has(+ .post) ~ .post .postbody a { color: #d9b36a; }
+#main-content > .h3:has(+ .post) ~ .post .postbody > h3 { border: 0; height: 0; margin: 0; padding: 0; }

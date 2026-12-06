@@ -3544,3 +3544,42 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
+
+/* Guide « Mentions » : un post qui commence par GUIDE-MENTIONS est remplacé par la mise en page du guide */
+(function () {
+	function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+	function ex(label, bb, live) {
+		return '<div class="ex"><div><div class="lab">' + label + '</div><div class="code"><button class="cp" type="button">Copier</button><pre>' + esc(bb) + '</pre></div></div>' +
+			'<div class="live"><div class="lab">Rendu</div>' + live + '</div></div>';
+	}
+	function m(id, n) { return '<a href="/u' + id + '" rel="nofollow" data-id="' + id + '" class="mentiontag" title="Voir le profil : ' + n + '">@' + n + '</a>'; }
+	function build() {
+		return '<div class="rvg-box"><div class="eb">Guide · Mentions</div>' +
+			'<h1>LES <span>MENTIONS</span></h1>' +
+			'<p class="in">Une mention, c’est un coup de hibou à un membre au beau milieu d’un message : son nom devient un lien vers son profil, et le membre est prévenu. Pratique pour répondre à un joueur, l’appeler dans une scène ou attirer l’attention du staff.</p>' +
+			'<div class="tri"><div class="cell"><div class="k">1 · Écrire</div><p>Tape @ puis le début du pseudo : le forum propose les membres.</p></div>' +
+			'<div class="cell"><div class="k">2 · Résultat</div><p>Le nom devient un lien doré vers le profil du membre.</p></div>' +
+			'<div class="cell"><div class="k">3 · Prévenir</div><p>Le membre mentionné reçoit une notification (la cloche).</p></div></div>' +
+			'<div class="step" style="margin-top:34px"><div class="num"><span>I</span></div><div><h2>MENTIONNER UN MEMBRE</h2><p class="sub">Le pseudo exact, entre guillemets, précédé d’une arobase.</p>' +
+			ex('Mention simple', '@"Gellert Grindelwald"', '<p style="margin:0;font:400 16px/1.7 \'Lora\',serif;color:#e4dfd0">' + m(1, 'Gellert Grindelwald') + '</p>') +
+			ex('Mention dans une phrase', 'Merci @"La Mort" pour ton hibou, j\'arrive !', '<p style="margin:0;font:400 16px/1.7 \'Lora\',serif;color:#e4dfd0">Merci ' + m(2, 'La Mort') + ' pour ton hibou, j’arrive !</p>') +
+			ex('Plusieurs membres', '@"Gellert Grindelwald" @"La Mort", la scène commence.', '<p style="margin:0;font:400 16px/1.7 \'Lora\',serif;color:#e4dfd0">' + m(1, 'Gellert Grindelwald') + ' ' + m(2, 'La Mort') + ', la scène commence.</p>') +
+			'</div></div>' +
+			'<div class="step"><div class="num"><span>II</span></div><div><h2>ASTUCES</h2><div style="margin-top:18px">' +
+			'<p class="rule"><span>Le plus simple : écris <b>@</b> dans l’éditeur et choisis le membre dans la liste, le forum écrit la balise pour toi.</span></p>' +
+			'<p class="rule"><span>Le pseudo doit être <b>exact</b>, avec ses majuscules et ses espaces. Les guillemets sont obligatoires dès qu’il y a un espace.</span></p>' +
+			'<p class="rule"><span>Une mention par membre suffit : inutile de le répéter dans le même message.</span></p>' +
+			'<p class="rule"><span>Une mention n’est pas une citation : pour reprendre ses paroles, utilise <b>[quote]</b>.</span></p></div></div></div>' +
+			'<div class="note"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>À utiliser avec modération : une mention fait sonner la cloche du membre.</span></div></div>';
+	}
+	function run() {
+		var list = document.querySelectorAll('.postbody .content');
+		for (var i = 0; i < list.length; i++) {
+			var c = list[i];
+			if (c.getAttribute('data-rvg') || !/^\s*GUIDE-MENTIONS/.test(c.textContent)) continue;
+			c.setAttribute('data-rvg', '1');
+			c.innerHTML = build();
+		}
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();

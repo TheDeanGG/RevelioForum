@@ -3578,3 +3578,4 @@ body:has(.rvo) .statistics{display:none !important}
 /* Exemples : code au-dessus, rendu en dessous */
 .postbody .content .rvg-box .ex{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:26px}
 .postbody .content .rvg-box .ex .live{padding-top:0}
+.postbody .content .rvg-box .cell p,.postbody .content .rvg-box .rule span,.postbody .content .rvg-box .in,.postbody .content .rvg-box .sub{text-align:left !important}

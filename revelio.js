@@ -3643,7 +3643,10 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 			'<div class="step" style="margin-top:34px"><div class="num"><span>I</span></div><div><h2>ABSENCES &amp; PAUSES</h2><p class="sub">Pour prévenir que tu t’éloignes un moment : le staff et tes partenaires de jeu savent à quoi s’en tenir.</p>' +
 			mod('Modèle de message', 'ABSENCE COURTE (ou LONGUE)\nDu : 11/11/2026\nRetour : 16/11/2026\nRaison : Vacances\nProphéties : Mes prophéties sont mises en attente jusqu\'à mon retour.\nJoignable : Discord ou Beuglantes') +
 			'<div class="lab" style="margin-top:22px">Que mettre dans chaque ligne ?</div>' +
-			'<span class="tag h">Du / Retour</span><span class="tag h">Raison</span><span class="tag h">Prophéties</span><span class="tag h">Joignable</span></div></div>' +
+			'<p class="rule"><span><b>Du / Retour</b> : les dates de ton absence. Si tu ne sais pas, indique un retour estimé.</span></p>' +
+			'<p class="rule"><span><b>Raison</b> : si tu souhaites la partager.</span></p>' +
+			'<p class="rule"><span><b>Prophéties</b> : ce que deviennent tes prophéties en cours pendant ton absence.</span></p>' +
+			'<p class="rule"><span><b>Joignable</b> : où te joindre en cas de besoin (Discord, Beuglantes…).</span></p></div></div>' +
 			'<div class="step"><div class="num"><span>II</span></div><div><h2>DEMANDES</h2><p class="sub">Pour tout ce que tu veux demander au staff : une question, une modification, un coup de main.</p>' +
 			mod('Modèle de message', 'Personnage : Prénom Nom\nObjet : en une phrase\nDétails : ce que tu souhaites, avec les liens utiles (fiche, prophétie…)\nUrgence : aucune / avant le … (facultatif)') +
 			'</div></div>' +

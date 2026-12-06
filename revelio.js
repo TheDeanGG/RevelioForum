@@ -3502,3 +3502,45 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	});
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
+
+/* Guide « Citations et encadrés » : un post qui commence par GUIDE-CITATIONS est remplacé par la mise en page du guide */
+(function () {
+	function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+	function ex(label, bb, live) {
+		return '<div class="ex"><div><div class="lab">' + label + '</div><div class="code"><button class="cp" type="button">Copier</button><pre>' + esc(bb) + '</pre></div></div>' +
+			'<div class="live"><div class="lab">Rendu</div>' + live + '</div></div>';
+	}
+	function q(who, txt) { return '<blockquote><div>' + (who ? '<cite>' + who + ' a écrit:</cite>' : '') + txt + '</div></blockquote>'; }
+	function build() {
+		var boxes = [['Info', 'Les cours commencent à 8 h dans la Grande Salle.'], ['Astuce', 'Utilise la commande Revelio pour révéler les spoilers.'], ['Attention', 'Ce lieu est surveillé par Rusard.'], ['Interdit', 'Il est interdit de lancer des sortilèges dans les couloirs.'], ['Magie', 'Les escaliers changent de direction toutes les semaines.'], ['Note', 'Cette règle sera revue à la rentrée.']];
+		var h = '<div class="rvg-box"><div class="eb">Guide du staff · Mise en forme</div>' +
+			'<h1>CITATIONS ET <span>ENCADRÉS</span></h1>' +
+			'<p class="in">Pour citer un personnage, signaler une règle ou mettre en valeur une information, le forum propose deux outils : la <b>citation</b> et l’<b>encadré</b>. Les deux s’écrivent avec la même balise <b>[quote]</b> : c’est la présence d’un auteur, ou d’un mot-clé en début de texte, qui décide du rendu.</p>' +
+			'<div class="tri"><div class="cell"><div class="k">Avec un auteur</div><p>[quote="Nom"] : une citation signée, avec le sceau doré.</p></div>' +
+			'<div class="cell"><div class="k">Avec un mot-clé</div><p>[quote]Info : …[/quote] : un encadré coloré avec son icône.</p></div>' +
+			'<div class="cell"><div class="k">Sans rien</div><p>[quote]…[/quote] : un simple bloc de texte cité (encadré Note).</p></div></div>' +
+			'<div class="step" style="margin-top:34px"><div class="num"><span>I</span></div><div><h2>CITATIONS</h2><p class="sub">Pour reprendre les paroles d’un personnage ou d’un message.</p>' +
+			ex('Citation avec auteur', '[quote="Gellert Grindelwald"]Pour le plus grand bien.[/quote]', q('Gellert Grindelwald', 'Pour le plus grand bien.')) +
+			ex('Citation imbriquée (réponse)', '[quote="Gellert Grindelwald"][quote="La Mort"]Message d\'origine.[/quote]\nMa réponse à La Mort.[/quote]', q('Gellert Grindelwald', q('La Mort', 'Message d’origine.') + 'Ma réponse à La Mort.')) +
+			'</div></div>' +
+			'<div class="step"><div class="num"><span>II</span></div><div><h2>ENCADRÉS</h2><p class="sub">Un mot-clé suivi de deux points, au tout début du texte : Info, Astuce, Attention, Interdit, Magie ou Note.</p>';
+		for (var i = 0; i < boxes.length; i++) { h += ex(boxes[i][0], '[quote]' + boxes[i][0] + ' : ' + boxes[i][1] + '[/quote]', q('', boxes[i][0] + ' : ' + boxes[i][1])); }
+		h += ex('Encadré sans mot-clé', '[quote]Un simple bloc de texte cité, sans catégorie.[/quote]', q('', 'Un simple bloc de texte cité, sans catégorie.')) +
+			'</div></div>' +
+			'<div class="step"><div class="num"><span>III</span></div><div><h2>ASTUCES</h2><div style="margin-top:18px">' +
+			'<p class="rule"><span>Un encadré peut contenir plusieurs lignes, du <b>[b]gras[/b]</b> et de l’<b>[i]italique[/i]</b> : tout se met entre les balises [quote] et [/quote].</span></p>' +
+			'<p class="rule"><span>Le mot-clé doit être au tout début, suivi de deux points. Sans lui, l’encadré est un bloc Note.</span></p>' +
+			'<p class="rule"><span>Pour copier un modèle, clique sur <b>Copier</b>, puis colle-le dans ton message.</span></p></div></div></div></div>';
+		return h;
+	}
+	function run() {
+		var list = document.querySelectorAll('.postbody .content');
+		for (var i = 0; i < list.length; i++) {
+			var c = list[i];
+			if (c.getAttribute('data-rvg') || !/^\s*GUIDE-CITATIONS/.test(c.textContent)) continue;
+			c.setAttribute('data-rvg', '1');
+			c.innerHTML = build();
+		}
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();

@@ -3563,3 +3563,11 @@ body:has(.rvo) .statistics{display:none !important}
 .postbody .content .rvg-box .code pre{color:#f0d28f !important}
 .postbody .content .rvg-box .code pre i{color:#a8a193 !important}
 .postbody .content .rvg-box .code pre *{color:inherit !important;text-shadow:none !important}
+/* Guide « Citations et encadrés » */
+.postbody .content .rvg-box .ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start;margin:22px 0 0}
+.postbody .content .rvg-box .ex .code{margin:0}
+.postbody .content .rvg-box .ex .live .lab{margin:0 0 10px}
+.postbody .content .rvg-box .ex blockquote{margin-top:0 !important}
+.postbody .content .rvg-box .ex .code pre{font-size:13px}
+.postbody .content .rvg-box .nm{margin:26px 0 0;font:600 14px 'Cinzel',serif;letter-spacing:.08em !important;color:#f0d28f;text-transform:uppercase !important}
+@media(max-width:760px){.postbody .content .rvg-box .ex{grid-template-columns:1fr}}

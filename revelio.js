@@ -3689,7 +3689,7 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 			'<div class="cell"><div class="k">Pause longue</div><p>De deux semaines à trois mois. Indique une date de retour ; à ton retour, retire le mot de ton profil.</p></div></div>' +
 			'<p class="rule" style="margin-top:20px"><span><b>Sans nouvelles</b> pendant plus de trois mois : le staff te contacte avant de libérer ton personnage.</span></p></div></div>' +
 			'<div class="step"><div class="num"><span>II</span></div><div><h2>CE QUE PRODUIT LE GÉNÉRATEUR</h2><p class="sub">Deux textes prêts à copier, à deux endroits différents.</p>' +
-			mod('Dans ton profil, champ « Absence »', 'Absent jusqu\'au 16/11/2026') +
+			mod('Dans ton profil, champ « Absence »', 'Absent jusqu’au 16/11/2026') +
 			'<p class="rule" style="margin-top:14px"><span>Ce texte fait apparaître un badge <b>Absent</b> (ou <b>En pause</b>) à côté de ton nom, sur tes messages et sur ton profil.</span></p>' +
 			mod('Le message à poster dans Absences & pauses', 'ABSENCE COURTE\nDu : 11/11/2026\nRetour : 16/11/2026\nRaison : Vacances\nProphéties : Mes prophéties sont mises en attente jusqu\'à mon retour.\nJoignable : Discord ou Beuglantes') +
 			'<p class="rule" style="margin-top:14px"><span>Le forum met ce message en forme tout seul : une carte avec ton retour prévu, ta raison et ce que deviennent tes prophéties.</span></p></div></div>' +
@@ -3699,8 +3699,8 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 			'<p class="rule"><span><b>Ton personnage quitte la scène</b> : à tes partenaires de conclure.</span></p></div></div>' +
 			'<div class="step"><div class="num"><span>IV</span></div><div><h2>AU RETOUR</h2><div style="margin-top:18px">' +
 			'<p class="rule"><span>Retire le texte du champ <b>Absence</b> de ton profil : le badge disparaît.</span></p>' +
-			'<p class="rule"><span>Signale ton retour dans ton sujet d’absence si tu veux prévenir tes partenaires.</span></p></div></div></div>' +
-			'<div class="note"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Prévenir, c’est laisser le jeu vivre sans toi. Une absence annoncée n’est jamais un problème.</span></div></div>';
+			'</div></div></div>' +
+			'<div class="note"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Prévenir, c’est laisser le jeu vivre sans toi.</span></div></div>';
 	}
 	function run() {
 		var list = document.querySelectorAll('.postbody .content');

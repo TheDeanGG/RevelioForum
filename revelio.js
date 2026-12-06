@@ -1973,6 +1973,10 @@
 		function hatBlk(txt, big) { var R = window.RVHat; return '<div class="qz-hatw' + (big ? ' big' : '') + '"><div class="qz-hat">' + (R ? R.face('neu1') : '') + '</div><div class="qz-sub">' + txt + '</div></div>'; }
 		function speak(mood, ms) { var R = window.RVHat, e = box.querySelector('.qz-hat'); if (!R || !e) { return; } R.talk(e, R.M[mood]); if (ms) { setTimeout(function () { if (e.isConnected !== false) { R.idle(e, R.IDLE[mood]); } }, ms); } }
 		function dots() { var s = ''; for (var k = 0; k < Q.length; k++) { s += '<i class="' + (k < st.i ? 'd' : k === st.i ? 'n' : '') + '"></i>'; } return '<div class="qz-dots">' + s + '</div>'; }
+		var STEPS = ['Les sept questions', 'Parle-moi de toi', 'La délibération', 'Le verdict'];
+		function stepper(n) { return '<div class="qz2-steps">' + STEPS.map(function (t, k) { var c = k + 1 < n ? 'd' : (k + 1 === n ? 'n' : ''); return (k ? '<span class="ln"></span>' : '') + '<span class="st ' + c + '"><i>' + (k + 1 < n ? '✓' : (k + 1)) + '</i><em>' + t + '</em></span>'; }).join('') + '</div>'; }
+		var HTAG = { gryffondor: 'Ceux qui n’attendent pas la permission.', serdaigle: 'Ceux qui veulent comprendre.', serpentard: 'Ceux qui jouent la longue partie.', poufsouffle: 'Ceux qui tiennent parole.' };
+		var FACS = { 'corps enseignant': { n: 'Corps enseignant', c: '#b07a4a', i: 'Poudlard-4-maisons.png', t: 'Le personnel de l’Université.' }, 'ministere': { n: 'Ministère', c: '#8fa3b8', i: 'Ministere-de-la-Magie.png', t: 'Aurors, juristes, fonctionnaires.' }, 'sorciers': { n: 'Sorciers', c: '#d9b36a', i: 'sor.png', t: 'Le monde magique, au quotidien.' }, 'serpentcendres': { n: 'Serpentcendres', c: '#8a74b0', i: 'mag.png', t: 'Les clandestins de l’ombre.' }, 'sans pouvoirs magiques': { n: 'Sans pouvoirs magiques', c: '#ffa57d', i: 'mol.png', t: 'Moldus et Cracmols.' } };
 		function intro() {
 			st.i = -1; st.sc = { gryffondor: 0, serdaigle: 0, serpentard: 0, poufsouffle: 0 }; st.rep = []; st.ai = null; st.aiErr = '';
 			setTimeout(function () { speak('warm', 2600); }, 360); swap(hatBlk('Approche, jeune sorcier… Je t’attendais.', 1) + '<div class="qz-eye">Le Choixpeau magique</div><h2>Quelle est ta <em>maison</em> ?</h2><p class="qz-p">Sept questions, pas de bonne réponse. Réponds avec ton instinct : le Choixpeau écoute ce que tu es vraiment.</p>' +
@@ -1980,7 +1984,7 @@
 		}
 		function ask() {
 			var q = Q[st.i], opts = q.bin ? q.o : shuf(q.o);
-			var h = hatBlk(st.i === 0 ? INT[0] : REA[Math.floor(Math.random() * REA.length)]) + dots() + '<div class="qz-n">Question ' + (st.i + 1) + ' sur ' + Q.length + '</div><h3>' + esc(q.t) + '</h3>';
+			var h = (useAI ? stepper(1) : '') + hatBlk(st.i === 0 ? INT[0] : REA[Math.floor(Math.random() * REA.length)]) + dots() + '<div class="qz-n">Question ' + (st.i + 1) + ' sur ' + Q.length + '</div><h3>' + esc(q.t) + '</h3>';
 			if (q.bin) { h += '<div class="qz-bin">' + opts.map(function (o, k) { return '<button type="button" class="qz-b ' + o[3] + '" data-k="' + k + '"><b>' + o[0] + '</b><span>' + o[1] + '</span></button>'; }).join('') + '</div>'; }
 			else { h += '<div class="qz-opts">' + opts.map(function (o, k) { return '<button type="button" class="qz-o" data-k="' + k + '"><span class="qz-bul"></span>' + o[0] + '</button>'; }).join('') + '</div>'; }
 			q._cur = opts; swap(h, q.bin ? 'qz-q qz-isbin' : 'qz-q'); setTimeout(function () { speak(['sly', 'warm', 'stern', 'think', 'neutral'][Math.floor(Math.random() * 5)], 1700); }, 360);
@@ -1993,11 +1997,13 @@
 		/* Étape facultative : le membre parle de lui, puis le Choixpeau IA lit le tout. */
 		function libre() {
 			setTimeout(function () { speak('think', 2200); }, 360);
-			swap(hatBlk('Avant de trancher… parle-moi de toi, si tu le veux.', 1) + '<div class="qz-eye">Le Choixpeau t’écoute</div><h3>Qui es-tu, au fond ?</h3><p class="qz-p">Ton caractère, ce que tu veux, ce que tu crains, ce que tu caches. Quelques lignes suffisent ; tu peux aussi laisser vide.</p>' +
-				'<label class="qz-lab">Ton personnage sera<select id="qz-prof"><option value="etudiant">un étudiant de Poudlard</option><option value="autre">autre : professeur, Ministère, sorcier, sans pouvoirs…</option></select></label><textarea id="qz-libre" class="qz-bb qz-libre" rows="6" maxlength="3000" placeholder="Je suis…"></textarea><div class="qz-row"><button type="button" class="qz-go" data-a="ai">Laisser le Choixpeau lire</button></div>', 'qz-q');
+			swap(stepper(2) + hatBlk('Avant de trancher… parle-moi de toi, si tu le veux.', 1) + '<div class="qz-eye">Le Choixpeau t’écoute</div><h3>Qui es-tu, au fond ?</h3><p class="qz-p">Ton caractère, ce que tu veux, ce que tu crains, ce que tu caches. Quelques lignes suffisent ; tu peux aussi laisser vide : le Choixpeau lira alors tes réponses aux sept questions.</p>' +
+				'<div class="qz2-lab">Ton personnage sera</div><div class="qz2-seg" id="qz-seg"><button type="button" class="on" data-a="prof" data-v="etudiant">Un étudiant</button><button type="button" data-a="prof" data-v="autre">Autre : professeur, Ministère…</button></div><input type="hidden" id="qz-prof" value="etudiant">' +
+				'<div class="qz2-ta"><div class="qz2-tah"><span>Parle-moi de toi</span><em>Facultatif</em></div><textarea id="qz-libre" class="qz2-area" rows="6" maxlength="3000" placeholder="Je suis…"></textarea><div class="qz2-cnt"><span id="qz-cnt">0</span> / 3000</div></div><div class="qz-row"><button type="button" class="qz-go" data-a="ai">Laisser le Choixpeau lire</button></div>', 'qz-q qz2-libre');
+			setTimeout(function () { var t = box.querySelector('#qz-libre'), c = box.querySelector('#qz-cnt'); if (t && c) { t.oninput = function () { c.textContent = t.value.length; }; } }, 700);
 		}
 		function demander(texte, profil) {
-			swap(hatBlk('Hmm…', 1) + '<div class="qz-eye">Le Choixpeau délibère</div>', 'qz-w');
+			swap(stepper(3) + '<div class="qz2-orb">' + ['gryffondor:le courage', 'serdaigle:le savoir', 'serpentard:l’ambition', 'poufsouffle:la patience'].map(function (z, k) { var p = z.split(':'); return '<div class="o o' + k + '" style="--hc:' + HC[p[0]] + '"><img alt="" src="' + QB + 'img/ecussons/' + p[0].charAt(0).toUpperCase() + p[0].slice(1) + '.png"><span>' + p[1] + '</span></div>'; }).join('') + hatBlk('Hmm…', 1) + '</div><div class="qz-eye">Le Choixpeau délibère</div>', 'qz-w');
 			var L = ['Hmm… voyons ce que tu caches…', 'Difficile, très difficile…', 'Je crois que je tiens ma réponse.'], k = 0, MO = ['think', 'stern', 'warm'], fini = false;
 			function tick() { var sub = box.querySelector('.qz-sub'); if (!fini && sub) { speak(MO[k % 3]); sub.textContent = L[k % 3]; k++; setTimeout(tick, 1800); } }
 			setTimeout(tick, 700);
@@ -2024,11 +2030,17 @@
 		function result(h) {
 			var I = window.RVHat ? window.RVHat.houses[h] : { n: h, tag: '' }, total = Object.keys(st.sc).reduce(function (a, k) { return a + st.sc[k]; }, 0) || 1;
 			if (st.ai) {
-				var A = st.ai, alt = norm(A.maison_hesitee), altN = HC[alt] && alt !== h && window.RVHat ? window.RVHat.houses[alt].n : '';
-				swap('<div class="qz-eye" style="color:' + HC[h] + '">Le verdict du Choixpeau</div><h2 style="--hc:' + HC[h] + '">' + (A.faction && A.faction !== 'aucune' ? esc(st.name || 'Toi') + ', ta place est : <em style="color:' + HC[h] + '">' + esc(A.faction) + '</em></h2><p class="qz-p">Autrefois, le Choixpeau t’aurait envoyé à ' + I.n + '.</p>' : esc(st.name || 'Toi') + ', tu irais à <em style="color:' + HC[h] + '">' + I.n + '</em></h2>') +
-					'<div class="qz-p qz-verdict"><div class="qz-vtxt">' + esc(A.verdict).replace(/\n+/g, '<br>') + '</div><div class="qz-vsig">— le Choixpeau magique</div><img class="qz-cire" alt="" src="https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/cire.png"></div>' + (altN ? '<p class="qz-p"><small>Le Choixpeau a hésité avec ' + altN + '.</small></p>' : '') +
-					'<p class="qz-p">Ce verdict t’oriente : la Répartition officielle de ton personnage reste décidée par le staff, selon ta présentation.</p>' +
-					'<div class="qz-row"><button type="button" class="qz-go" data-a="again">Recommencer</button><button type="button" class="qz-go alt" data-a="copy">Copier mon résultat</button></div><textarea id="qz-bb" class="qz-bb" readonly rows="2">Verdict du Choixpeau : ' + (A.faction && A.faction !== 'aucune' ? esc(A.faction) + ' (maison : ' + I.n + ')' : I.n) + '</textarea>', 'qz-res');
+				var A = st.ai, alt = norm(A.maison_hesitee), hasAlt = HC[alt] && alt !== h, altN = hasAlt && window.RVHat ? window.RVHat.houses[alt].n : '', fa = (A.faction && norm(A.faction) !== 'aucune') ? FACS[norm(A.faction)] : null;
+				var col = fa ? fa.c : HC[h], crest = QB + 'img/ecussons/' + (fa ? fa.i : I.n + '.png'), nm = esc(st.name || 'Toi');
+				var hero = '<div class="qz2-hero" style="--c:' + col + '"><div class="qz2-rays"></div><div class="qz2-glow"></div><img class="qz2-crest" alt="" src="' + crest + '"><div class="qz2-lead">' + nm + ' · ' + (fa ? 'ta place est au' : 'tu irais à') + '</div><div class="qz2-big">' + esc((fa ? fa.n : I.n).toUpperCase()) + '</div><div class="qz2-tag">' + (fa ? fa.t : (HTAG[h] || '')) + '</div></div>';
+				var rs = (A.raisons || []).map(function (t) { var p = String(t).split(/\s*:\s*/); return '<div class="qz2-rs"><span class="dm"></span><div>' + (p.length > 1 ? '<b>' + esc(p[0]) + '</b><span>' + esc(p.slice(1).join(': ')) + '</span>' : '<span>' + esc(t) + '</span>') + '</div></div>'; }).join('');
+				var sc = A.scores ? Object.keys(HC).map(function (k) { return { k: k, n: window.RVHat ? window.RVHat.houses[k].n : k, v: Math.max(0, Math.min(100, +A.scores[(window.RVHat ? window.RVHat.houses[k].n : k)] || 0)) }; }).sort(function (a, b) { return b.v - a.v; }) : null;
+				var aff = sc ? '<div class="qz2-card"><div class="qz-eye">Tes affinités</div>' + sc.map(function (r, i) { return '<div class="qz2-bar' + (i === 0 ? ' win' : '') + '"><span>' + r.n + '</span><div><i style="width:' + r.v + '%;background:' + HC[r.k] + '"></i></div><em>' + r.v + '</em></div>'; }).join('') + '</div>' : '';
+				swap(stepper(4) + hero + '<div class="qz-p qz-verdict"><div class="qz2-vl">Verdict du Choixpeau</div><div class="qz-vtxt">' + esc(A.verdict).replace(/\n+/g, '<br>') + '</div><div class="qz-vsig">— le Choixpeau magique</div><img class="qz-cire" alt="" src="' + QB + 'img/cire.png"></div>' +
+					(fa ? '<div class="qz2-chip"><img alt="" src="' + QB + 'img/ecussons/' + I.n + '.png"><span><b>Maison d’origine : ' + I.n + '.</b> Autrefois, le Choixpeau t’y aurait envoyé.</span></div>' : (hasAlt ? '<div class="qz2-chip"><img alt="" src="' + QB + 'img/ecussons/' + altN + '.png"><span><b>Le Choixpeau a hésité avec ' + altN + '.</b></span></div>' : '')) +
+					(rs ? '<div class="qz2-card"><div class="qz-eye">Ce que le Choixpeau a retenu</div>' + rs + '</div>' : '') + aff +
+					'<div class="qz2-note"><b>Un verdict indicatif.</b> La Répartition officielle de ton personnage reste décidée par le staff, selon ta présentation.</div>' +
+					'<div class="qz-row"><button type="button" class="qz-go" data-a="copy">Copier mon résultat</button><button type="button" class="qz-go alt" data-a="again">Recommencer</button></div><textarea id="qz-bb" class="qz-bb" readonly rows="2" style="position:absolute;left:-9999px">Verdict du Choixpeau : ' + (fa ? esc(fa.n) + ' (maison : ' + I.n + ')' : I.n) + '</textarea>', 'qz-res qz2-res');
 				return;
 			}
 			var bars = Object.keys(st.sc).map(function (k) { var n = window.RVHat ? window.RVHat.houses[k].n : k; return '<div class="qz-bar"><span>' + n + '</span><div><i style="width:' + Math.round(st.sc[k] / total * 100) + '%;background:' + HC[k] + '"></i></div><em>' + Math.round(st.sc[k] / total * 100) + ' %</em></div>'; }).join('');
@@ -2042,6 +2054,7 @@
 					var a = this.getAttribute('data-a'), k = this.getAttribute('data-k');
 					if (a === 'start') { var n = box.querySelector('#qz-n'); st.name = n ? n.value.replace(/^\s+|\s+$/g, '') : ''; st.i = 0; ask(); }
 					else if (a === 'again') { intro(); }
+					else if (a === 'prof') { var sg = box.querySelectorAll('#qz-seg button'), q2; for (q2 = 0; q2 < sg.length; q2++) { sg[q2].className = ''; } this.className = 'on'; box.querySelector('#qz-prof').value = this.getAttribute('data-v'); }
 					else if (a === 'ai') { var t = box.querySelector('#qz-libre'); var pf = box.querySelector('#qz-prof'); demander(t ? t.value.replace(/^\s+|\s+$/g, '') : '', pf ? pf.value : 'etudiant'); }
 					else if (a === 'copy') { var b = box.querySelector('#qz-bb'); b.select(); try { document.execCommand('copy'); this.textContent = 'Copié !'; } catch (e) { } }
 					else if (k !== null) { pick(+k); }

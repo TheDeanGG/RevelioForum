@@ -29,7 +29,7 @@ Ta tâche : un joueur a répondu au questionnaire du Choixpeau et, parfois, a pa
 
 Écris en français, dans la voix du Choixpeau : vieux, malicieux, un peu théâtral. Il hésite à voix haute, cite un ou deux détails précis de ce qu'il a lu, puis tranche. Tutoie l'étudiant. Le verdict fait 80 à 130 mots et se termine par le nom de la maison en majuscules suivi d'un point d'exclamation.
 
-Champs à remplir : maison (ton choix), faction, maison_hesitee (la seconde à laquelle tu as pensé), verdict (le texte dans ta voix), raisons (2 ou 3 traits courts, hors rôle, qui justifient le choix).`;
+Champs à remplir : maison (ton choix), faction, maison_hesitee (la seconde à laquelle tu as pensé), verdict (le texte dans ta voix), raisons (2 ou 3 traits courts, hors rôle, qui justifient le choix : un titre de quelques mots, deux points, puis une phrase), scores (de 0 à 100 pour chacune des quatre maisons, la maison choisie ayant le plus haut).`;
 
 export const SYSTEM_STAFF = `Tu assistes le staff de Revelio pour la Répartition des nouveaux personnages.
 
@@ -65,8 +65,19 @@ export const SCHEMA_MEMBRE = {
     maison_hesitee: MAISON,
     verdict: { type: 'string' },
     raisons: { type: 'array', items: { type: 'string' } },
+    scores: {
+      type: 'object',
+      properties: {
+        Gryffondor: { type: 'integer' },
+        Serpentard: { type: 'integer' },
+        Serdaigle: { type: 'integer' },
+        Poufsouffle: { type: 'integer' },
+      },
+      required: ['Gryffondor', 'Serpentard', 'Serdaigle', 'Poufsouffle'],
+      additionalProperties: false,
+    },
   },
-  required: ['maison', 'faction', 'maison_hesitee', 'verdict', 'raisons'],
+  required: ['maison', 'faction', 'maison_hesitee', 'verdict', 'raisons', 'scores'],
   additionalProperties: false,
 };
 

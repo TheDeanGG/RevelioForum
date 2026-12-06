@@ -14,7 +14,6 @@
   var API = (CFG.api || 'https://revelio-fiche.w58v9gr74s.workers.dev').replace(/\/+$/, '');
   var DEMO = !!CFG.demo || /[?&]demo=1/.test(location.search);
   var CRESTS = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/ecussons/';
-  var ZOOM_MAX = 1; /* agrandissement maximal de la fiche sur grand écran */
   var TOKEN_KEY = 'rv_fiche_jeton';
 
   /* ---------- Données de référence ---------- */
@@ -407,10 +406,23 @@
       '<div style="position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:12.5px;color:#7d776a">Seuls toi, tes alliés et le staff pouvez voir ta fiche.</div>';
   }
   function echelle() {
-    var w = root.clientWidth || 1600, k = Math.min(w / 1600, ZOOM_MAX);
-    stage.style.left = Math.max(0, Math.round((w - 1600 * k) / 2)) + 'px';
-    stage.style.transform = 'scale(' + k + ')';
+    var w = root.clientWidth || 1600, k = Math.min(w / 1600, 1), large = Math.max(1600, w);
+    stage.style.width = large + 'px';
+    stage.style.left = '0px';
+    stage.style.transform = k < 1 ? 'scale(' + k + ')' : 'none';
     root.style.height = Math.round(780 * k) + 'px';
+    etaler(large - 1600);
+  }
+  /* Grand écran : les éléments gardent leur taille, la mise en page s'étale sur toute la largeur.
+     Colonne de droite (left >= 1000) : suit le bord droit ; colonne centrale : suit le milieu. */
+  function etaler(extra) {
+    [].forEach.call(stage.children, function (n) {
+      var st = n.style, l = st.left;
+      if (!/px$/.test(l || '') && n.dataset.l0 == null) return;
+      if (n.dataset.l0 == null) n.dataset.l0 = parseFloat(l);
+      var l0 = +n.dataset.l0;
+      st.left = (l0 + (l0 >= 1000 ? extra : l0 >= 300 && !st.right ? extra / 2 : 0)) + 'px';
+    });
   }
   function render() {
     var champ = document.activeElement && document.activeElement.id === 'rvf-q' ? document.activeElement : null, pos = champ ? champ.selectionStart : 0;
@@ -420,6 +432,7 @@
     S.anime[cle] = true;
     if (champ) { var n = $('#rvf-q', stage); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* champ sans sélection */ } } }
     if (S.page === 'boutique' && !minuteur) minuteur = setInterval(tic, 1000);
+    echelle();
     root.dispatchEvent(new CustomEvent('rvf:rendu'));
   }
 

@@ -157,8 +157,8 @@
     var compte = { grimoire: f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).length + ' sorts', inventaire: (f.inventaire ? f.inventaire.reduce(function (a, o) { return a + o.qte; }, 0) : 0) + ' objets' };
     return '<nav aria-label="Pages de la fiche technique" style="position:absolute;left:64px;right:64px;top:68px;display:flex;gap:6px;border-bottom:1px solid rgba(217,179,106,.18);z-index:5">' +
       PAGES.concat(estStaffUi() ? [['edit', 'Modifier la fiche'], ['staff', 'Accès staff']] : []).map(function (p) {
-        var on = S.page === p[0], c = compte[p[0]] || '';
-        return '<a href="#" data-a="page" data-v="' + p[0] + '" style="display:flex;align-items:center;padding:12px 16px;margin-bottom:-1px;border-bottom:2px solid ' + (on ? '#d9b36a' : 'transparent') + ';color:' + (on ? '#f4efe0' : '#a39d8e') + '"><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">' + p[1] + '</span>' +
+        var on = S.page === p[0], c = compte[p[0]] || '', st = p[0] === 'edit' || p[0] === 'staff';
+        return '<a href="#" data-a="page" data-v="' + p[0] + '" style="display:flex;align-items:center;padding:12px 16px;margin-bottom:-1px;' + (p[0] === 'edit' ? 'margin-left:auto;' : '') + 'border-bottom:2px solid ' + (on ? (st ? '#e8a27a' : '#d9b36a') : 'transparent') + ';color:' + (on ? '#f4efe0' : st ? '#c28b6a' : '#a39d8e') + '"><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">' + p[1] + '</span>' +
           (c ? '<span style="margin-left:8px;padding:2px 8px;border-radius:999px;font-size:10.5px;background:rgba(255,255,255,.07);color:#b4ad9c">' + c + '</span>' : '') + '</a>';
       }).join('') + '</nav>';
   }

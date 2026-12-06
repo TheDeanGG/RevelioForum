@@ -1914,6 +1914,7 @@ function rvHibouxSlide(R) {
 		'serpentcendres': { n: 'Serpentcendres', c: '#8a74b0', i: 'mag.png', e: 'Les Cendres ont parlé', w: 'Leur appel l’attend…', b: 'Écouter les Cendres', cry: 'SERPENTCENDRES', tag: 'Les clandestins de l’ombre.', res: 'rejoint les Serpentcendres', L: ['Les Cendres se souviennent de ceux qui les appellent.', 'Personne ne vous a vu venir.', 'Ce qui brûle en vous n’a pas besoin de permission.', 'Les Cendres ont parlé.'] },
 		'sans pouvoirs magiques': { n: 'Sans pouvoirs magiques', c: '#ffa57d', i: 'mol.png', e: 'Le Registre des sorciers a parlé', w: 'Sa place l’attend…', b: 'Consulter le Registre', cry: 'SANS POUVOIRS', tag: 'Moldus et Cracmols.', res: 'rejoint les Sans pouvoirs magiques', L: ['Le Registre s’ouvre, sans éclat ni étincelle.', 'Pas de baguette ? On n’en est pas moins du monde.', 'Votre place est ici, et personne ne la discutera.', 'Le Registre a parlé.'] }
 	};
+	var FALIAS = { 'personnel': 'corps enseignant', 'personnel de poudlard': 'corps enseignant', 'corps enseignants': 'corps enseignant', 'mages noirs': 'serpentcendres', 'mage noir': 'serpentcendres', 'les serpentcendres': 'serpentcendres', 'sans pouvoirs': 'sans pouvoirs magiques', 'sans pouvoir magique': 'sans pouvoirs magiques', 'moldus': 'sans pouvoirs magiques', 'cracmols': 'sans pouvoirs magiques' };
 	function playF(opts, done) {
 		var name = opts.name || 'Personnage', F = FAC[opts.fac];
 		var ov = document.createElement('div'); ov.className = 'rv-hat rv-fh'; ov.style.setProperty('--hc', F.c);
@@ -1965,7 +1966,7 @@ function rvHibouxSlide(R) {
 	function mk(c, i) {
 		var tmp = document.createElement('div'); tmp.innerHTML = c.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li)>/gi, '\n'); var tx = tmp.textContent || '';
 		if (tx.indexOf('RÉPARTITION DU CHOIXPEAU') < 0) { return; }
-		var m = /Élève\s*:\s*([^\n\r]+)/.exec(tx), mh = /Maison\s*:\s*([^\n\r]+)/.exec(tx), mf = /Faction\s*:\s*([^\n\r]+)/.exec(tx), F = mf && FAC[norm(mf[1])] ? FAC[norm(mf[1])] : null, fk = F ? norm(mf[1]) : ''; if (!m || (!mh && !F)) { return; }
+		var m = /Élève\s*:\s*([^\n\r]+)/.exec(tx), mh = /Maison\s*:\s*([^\n\r]+)/.exec(tx), mf = /Faction\s*:\s*([^\n\r]+)/.exec(tx), fk = mf ? (FALIAS[norm(mf[1])] || norm(mf[1])) : '', F = fk && FAC[fk] ? FAC[fk] : null; if (!F) { fk = ''; } if (!m || (!mh && !F)) { return; }
 		var name = m[1].replace(/\s+$/, ''), hk = mh ? norm(mh[1]) : ''; if (!F && !H[hk]) { return; }
 		var post = c.closest('.post') || c, pid = post.id || String(i), seenKey = 'rv_hat_' + pid, seen = false;
 		try { seen = !!localStorage.getItem(seenKey); } catch (e) { }

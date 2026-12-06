@@ -1906,7 +1906,38 @@ function rvHibouxSlide(R) {
 		at(t, function () { ov.classList.add('shout'); say(h.cry, 'shock'); }); t += 1700;
 		at(t, result);
 	}
-	window.RVHat = { play: play, houses: H, hat: HAT, face: faceHtml, talk: talkF, idle: idleF, M: M, IDLE: IDLE };
+	/* Factions : bandeau et cérémonie sans Choixpeau, chaque instance a sa voix */
+	var FAC = {
+		'corps enseignant': { n: 'Corps enseignant', c: '#b07a4a', i: 'Poudlard-4-maisons.png', e: 'Le Conseil de l’Université a statué', w: 'Sa nomination l’attend…', b: 'Ouvrir la lettre', cry: 'CORPS ENSEIGNANT', tag: 'Les chaires ne s’offrent pas : elles se méritent.', res: 'rejoint le Corps enseignant', L: ['Le Conseil de l’Université s’est réuni à huis clos.', 'Votre dossier a été lu, relu, et discuté tard dans la nuit.', 'On y a pesé votre savoir, mais aussi votre façon de le transmettre.', 'Les chaires ne s’offrent pas : elles se méritent.'] },
+		'ministere': { n: 'Ministère', c: '#8fa3b8', i: 'Ministere-de-la-Magie.png', e: 'Le Ministère a statué', w: 'Son affectation l’attend…', b: 'Ouvrir le pli', cry: 'MINISTÈRE', tag: 'Le Ministère de la Magie a besoin de vous.', res: 'rejoint le Ministère', L: ['Pli officiel, sceau du Ministère de la Magie.', 'Votre dossier est passé entre bien des mains.', 'L’ordre établi a besoin de gens comme vous.', 'Le Ministère a statué.'] },
+		'sorciers': { n: 'Sorciers', c: '#d9b36a', i: 'sor.png', e: 'Le Registre des sorciers a parlé', w: 'Sa place l’attend…', b: 'Consulter le Registre', cry: 'SORCIERS', tag: 'Le monde magique, au quotidien.', res: 'rejoint les Sorciers', L: ['Le Registre des sorciers s’ouvre à votre nom.', 'Une page blanche, une plume, et une vie qui commence.', 'Ni uniforme, ni serment : juste votre place parmi les autres.', 'Le Registre a parlé.'] },
+		'serpentcendres': { n: 'Serpentcendres', c: '#8a74b0', i: 'mag.png', e: 'Les Cendres ont parlé', w: 'Leur appel l’attend…', b: 'Écouter les Cendres', cry: 'SERPENTCENDRES', tag: 'Les clandestins de l’ombre.', res: 'rejoint les Serpentcendres', L: ['Les Cendres se souviennent de ceux qui les appellent.', 'Personne ne vous a vu venir.', 'Ce qui brûle en vous n’a pas besoin de permission.', 'Les Cendres ont parlé.'] },
+		'sans pouvoirs magiques': { n: 'Sans pouvoirs magiques', c: '#ffa57d', i: 'mol.png', e: 'Le Registre des sorciers a parlé', w: 'Sa place l’attend…', b: 'Consulter le Registre', cry: 'SANS POUVOIRS', tag: 'Moldus et Cracmols.', res: 'rejoint les Sans pouvoirs magiques', L: ['Le Registre s’ouvre, sans éclat ni étincelle.', 'Pas de baguette ? On n’en est pas moins du monde.', 'Votre place est ici, et personne ne la discutera.', 'Le Registre a parlé.'] }
+	};
+	function playF(opts, done) {
+		var name = opts.name || 'Personnage', F = FAC[opts.fac];
+		var ov = document.createElement('div'); ov.className = 'rv-hat rv-fh'; ov.style.setProperty('--hc', F.c);
+		ov.innerHTML = '<div class="ht-dim"></div><div class="ht-stars"></div><div class="ht-box"><div class="ht-hat fh-c"><img alt="" src="' + BASE + 'img/ecussons/' + F.i + '"></div><div class="ht-line" aria-live="polite"></div>' +
+			'<div class="ht-res"><img class="ht-crest" alt="" src="' + BASE + 'img/ecussons/' + F.i + '"><div class="ht-cry">' + F.cry + '</div><div class="ht-sub"><b>' + esc(name) + '</b> ' + F.res + '.<br><em>' + F.tag + '</em></div><button type="button" class="ht-ok">Fermer</button></div></div>' +
+			'<button type="button" class="ht-skip">Passer</button>';
+		document.body.appendChild(ov); document.body.className += ' rv-hat-on'; if (window.RVMusic) { var mb = window.RVMusic.button(); mb.className += ' ht-music'; ov.appendChild(mb); }
+		var tm = [], line = ov.querySelector('.ht-line');
+		function at(ms, f) { tm.push(setTimeout(f, ms)); }
+		function say(t) { line.className = 'ht-line'; void line.offsetWidth; line.textContent = t; line.className = 'ht-line on'; }
+		function stop() { tm.forEach(clearTimeout); tm = []; }
+		function result() { stop(); ov.classList.add('res'); line.textContent = ''; }
+		function close() { stop(); ov.classList.add('out'); document.body.className = document.body.className.replace(/\s*rv-hat-on/, ''); setTimeout(function () { if (ov.parentNode) { ov.parentNode.removeChild(ov); } }, 500); document.removeEventListener('keydown', key2); if (done) { done(opts.fac); } }
+		function key2(e) { if (e.key === 'Escape') { close(); } }
+		document.addEventListener('keydown', key2);
+		ov.querySelector('.ht-skip').onclick = function () { if (ov.classList.contains('res')) { close(); } else { result(); } };
+		ov.querySelector('.ht-ok').onclick = close;
+		if (reduce) { result(); return; }
+		requestAnimationFrame(function () { ov.classList.add('in'); });
+		var t = 1800; F.L.forEach(function (txt) { (function (x, t0) { at(t0, function () { say(x); }); })(txt, t); t += 3100; });
+		at(t, function () { ov.classList.add('shout'); say(F.cry + ' !'); }); t += 1500;
+		at(t, result);
+	}
+	window.RVHat = { playF: playF, FAC: FAC, play: play, houses: H, hat: HAT, face: faceHtml, talk: talkF, idle: idleF, M: M, IDLE: IDLE };
 
 	/* --- page : <div id="rv-hat"></div> (cérémonie libre + BBCode staff) --- */
 	function page() {
@@ -1934,14 +1965,15 @@ function rvHibouxSlide(R) {
 	function mk(c, i) {
 		var tmp = document.createElement('div'); tmp.innerHTML = c.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li)>/gi, '\n'); var tx = tmp.textContent || '';
 		if (tx.indexOf('RÉPARTITION DU CHOIXPEAU') < 0) { return; }
-		var m = /Élève\s*:\s*([^\n\r]+)/.exec(tx), mh = /Maison\s*:\s*([^\n\r]+)/.exec(tx); if (!m || !mh) { return; }
-		var name = m[1].replace(/\s+$/, ''), hk = norm(mh[1]); if (!H[hk]) { return; }
+		var m = /Élève\s*:\s*([^\n\r]+)/.exec(tx), mh = /Maison\s*:\s*([^\n\r]+)/.exec(tx), mf = /Faction\s*:\s*([^\n\r]+)/.exec(tx), F = mf && FAC[norm(mf[1])] ? FAC[norm(mf[1])] : null, fk = F ? norm(mf[1]) : ''; if (!m || (!mh && !F)) { return; }
+		var name = m[1].replace(/\s+$/, ''), hk = mh ? norm(mh[1]) : ''; if (!F && !H[hk]) { return; }
 		var post = c.closest('.post') || c, pid = post.id || String(i), seenKey = 'rv_hat_' + pid, seen = false;
 		try { seen = !!localStorage.getItem(seenKey); } catch (e) { }
 		var cards = [], fiche = null;
-		function mkCard(extra) { var d = document.createElement('div'); d.className = 'rv-hatcard' + (extra || ''); d.style.setProperty('--hc', H[hk].c); cards.push(d); return d; }
+		function mkCard(extra) { var d = document.createElement('div'); d.className = 'rv-hatcard' + (extra || ''); d.style.setProperty('--hc', F ? F.c : H[hk].c); cards.push(d); return d; }
 		function draw(done) {
 			cards.forEach(function (card) {
+				if (F) { card.innerHTML = '<div class="hc-ic hc-cr"><img alt="" src="' + BASE + 'img/ecussons/' + F.i + '"></div><div class="hc-tx"><span>' + F.e + '</span><b>' + esc(name) + '</b>' + (done ? '<em>Affectation : <i>' + F.n + '</i></em>' : '<em>' + F.w + '</em>') + '</div><button type="button" class="hc-bt">' + (done ? 'Revoir la cérémonie' : F.b) + '</button>'; card.querySelector('.hc-bt').onclick = function () { playF({ name: name, fac: fk }, function () { try { localStorage.setItem(seenKey, '1'); } catch (e) { } draw(true); }); }; return; }
 				card.innerHTML = '<div class="hc-ic">' + faceHtml('che1') + '</div><div class="hc-tx"><span>Le Choixpeau a parlé</span><b>' + esc(name) + '</b>' + (done ? '<em>Réparti à <i>' + H[hk].n + '</i></em>' : '<em>Sa Répartition l’attend…</em>') + '</div><button type="button" class="hc-bt">' + (done ? 'Revoir la cérémonie' : 'Écouter le Choixpeau') + '</button>';
 				card.querySelector('.hc-bt').onclick = function () { play({ name: name, house: hk }, function () { try { localStorage.setItem(seenKey, '1'); } catch (e) { } draw(true); }); };
 			});

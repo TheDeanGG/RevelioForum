@@ -3571,3 +3571,7 @@ body:has(.rvo) .statistics{display:none !important}
 .postbody .content .rvg-box .ex .code pre{font-size:13px}
 .postbody .content .rvg-box .nm{margin:26px 0 0;font:600 14px 'Cinzel',serif;letter-spacing:.08em !important;color:#f0d28f;text-transform:uppercase !important}
 @media(max-width:760px){.postbody .content .rvg-box .ex{grid-template-columns:1fr}}
+.postbody .content .rvg-box .ex .lab{margin:0 0 10px}
+.postbody .content .rvg-box .ex .code{padding:34px 22px 16px 26px}
+.postbody .content .rvg-box .ex .code pre{text-align:left !important;word-spacing:normal !important;text-justify:auto}
+.postbody .content .rvg-box .ex .live{padding-top:0}

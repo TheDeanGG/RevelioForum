@@ -1,0 +1,33 @@
+/* Fiche technique de Revelio : styles (tout est préfixé .rvf pour ne pas toucher au reste du forum) */
+.rvf{position:relative;width:100%;margin:0 auto;overflow:hidden;background:#0b0a08;border-radius:16px;font-family:'Poppins',sans-serif;color:#e8e4d8;-webkit-font-smoothing:antialiased}
+.rvf *,.rvf *::before,.rvf *::after{box-sizing:border-box}
+.rvf-stage{position:absolute;left:0;top:0;width:1600px;height:780px;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse 60% 50% at 50% 30%,#15110b,#0b0a08 70%)}
+.rvf a{text-decoration:none;color:inherit}
+.rvf a:focus-visible,.rvf button:focus-visible{outline:2px solid #f0d28f;outline-offset:3px}
+.rvf button{cursor:pointer;font-family:'Poppins',sans-serif;color:inherit}
+.rvf h1,.rvf h2,.rvf h3,.rvf p,.rvf dl,.rvf dd{text-transform:none;letter-spacing:normal;border:0;padding:0}
+.rvf .ci{font-family:'Cinzel',serif}.rvf .gr{font-family:'EB Garamond',serif}.rvf .mo{font-family:'Montserrat',sans-serif}
+.rvf .lb{font:700 12px 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d9b36a}
+.rvf .dm{display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:#d9b36a;margin-right:11px;vertical-align:middle}
+.rvf .rise{animation:rvf-rise .9s cubic-bezier(.2,.8,.2,1) both}
+.rvf.rvf-still .rise,.rvf.rvf-still .mk,.rvf.rvf-still .gf{animation:none}
+@keyframes rvf-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rvf .mk{animation:rvf-mk 1.5s cubic-bezier(.2,.8,.2,1) 1.2s both}@keyframes rvf-mk{from{left:50%}}
+.rvf .gf{transform-origin:left;animation:rvf-gf 1.3s cubic-bezier(.2,.8,.2,1) 1.2s both}@keyframes rvf-gf{from{transform:scaleX(0)}}
+.rvf .pulse{animation:rvf-pulse 2.2s ease-in-out infinite}@keyframes rvf-pulse{50%{box-shadow:0 0 14px rgba(240,210,143,.8)}}
+.rvf .yn:hover .yd{box-shadow:0 0 14px rgba(240,210,143,.7)}
+.rvf .sc{position:relative;overflow:hidden;transition:filter .25s}.rvf .sc:hover{filter:brightness(1.18) saturate(1.1)}
+.rvf .ch{transition:color .2s,box-shadow .25s,background .2s}.rvf .ch:hover{color:#f4efe0!important}
+.rvf .bt{display:inline-flex;align-items:center;padding:14px 28px;border:0;border-radius:2px;background:#d9b36a;color:#17120a;font:700 10.5px 'Montserrat',sans-serif;letter-spacing:.24em;text-transform:uppercase;transition:background .25s,box-shadow .25s}
+.rvf .bt::after{content:'→';font-size:14px;letter-spacing:0;max-width:0;overflow:hidden;opacity:0;transition:max-width .25s,margin-left .25s,opacity .25s}
+.rvf .bt:hover{background:#f0d28f;box-shadow:0 0 26px rgba(240,210,143,.35)}
+.rvf .bt:hover::after{max-width:20px;margin-left:12px;opacity:1}
+.rvf .bt:active{background:#c29a4e}
+.rvf .bt[disabled]{opacity:.4;cursor:not-allowed}
+.rvf .vq{animation:rvf-vq .35s ease both}@keyframes rvf-vq{from{opacity:0}to{opacity:1}}
+.rvf .pop{animation:rvf-pop .7s cubic-bezier(.2,1.3,.3,1) both}@keyframes rvf-pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.rvf .ring{position:absolute;left:50%;top:44px;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:2px solid #f0d28f;animation:rvf-ring 1.4s ease-out both}@keyframes rvf-ring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.6)}}
+.rvf .cd{animation:rvf-cd .6s cubic-bezier(.2,1.2,.3,1) both}@keyframes rvf-cd{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+.rvf input::placeholder{color:#8f897b}
+.rvf-msg{padding:60px 20px;text-align:center;color:#a39d8e;font:400 15px 'Poppins',sans-serif}
+@media (prefers-reduced-motion:reduce){.rvf .rise,.rvf .mk,.rvf .gf,.rvf .pulse,.rvf .pop,.rvf .cd,.rvf .ring{animation:none}}

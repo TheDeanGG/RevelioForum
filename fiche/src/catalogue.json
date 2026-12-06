@@ -1,89 +1,114 @@
 {
- "_note": "Années : sorts-par-annee-revelio.md (proposition v1). Prix des sorts = hypothèse (60 G en 1re → 300 G en 7e). evenement = seulement accordé par le staff ; interdit = jamais. Objets marqués exemple à remplacer.",
+ "_note": "Années : sorts-par-annee-revelio.md (proposition v1). Prix des sorts = hypothèse (60 G en 1re → 300 G en 7e). evenement = seulement accordé par le staff ; interdit = jamais. Objets marqués exemple à remplacer. Textes : court/long = page « Sorts et sortilèges » du guide ; brouillon:true = rédigé par Claude, à relire.",
  "sorts": [
   {
    "id": "sort-wingardium-leviosa",
    "nom": "Wingardium Leviosa",
    "famille": "Mouvement",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Fait voler ou léviter un objet.",
+   "long": "Fait voler ou léviter un objet."
   },
   {
    "id": "sort-accio",
    "nom": "Accio",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Attire à soi un objet éloigné.",
+   "long": "Attire à soi un objet éloigné."
   },
   {
    "id": "sort-arresto-momentum",
    "nom": "Arresto Momentum",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Ralentit un objet en mouvement.",
+   "long": "Ralentit un objet en mouvement."
   },
   {
    "id": "sort-ascendio",
    "nom": "Ascendio",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Propulse le lanceur vers le haut.",
+   "long": "Propulse le lanceur vers le haut."
   },
   {
    "id": "sort-carpe-retractum",
    "nom": "Carpe Retractum",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Crée une corde de lumière rétractable.",
+   "long": "Crée une corde de lumière rétractable."
   },
   {
    "id": "sort-depulso",
    "nom": "Depulso",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Repousse objets ou créatures loin du lanceur.",
+   "long": "Repousse objets ou créatures loin du lanceur."
   },
   {
    "id": "sort-descendo",
    "nom": "Descendo",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Fait descendre un objet vers le sol.",
+   "long": "Fait descendre un objet vers le sol.",
+   "brouillon": true
   },
   {
    "id": "sort-failamalle",
    "nom": "Failamalle",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Range des affaires dans une malle sans y toucher.",
+   "long": "Range des affaires dans une malle sans y toucher."
   },
   {
    "id": "sort-glisseo",
    "nom": "Glisseo",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Transforme un escalier en toboggan.",
+   "long": "Transforme un escalier en toboggan."
   },
   {
    "id": "sort-locomotor",
    "nom": "Locomotor",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Soulève une cible et la déplace dans toutes les directions.",
+   "long": "Soulève une cible et la déplace dans toutes les directions."
   },
   {
    "id": "sort-mobiliarbus",
    "nom": "Mobiliarbus",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Déplace un arbre ou une plante.",
+   "long": "Déplace un arbre ou une plante."
   },
   {
    "id": "sort-mobilicorpus",
    "nom": "Mobilicorpus",
    "famille": "Mouvement",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Déplace le corps d’une personne qui ne peut pas marcher.",
+   "long": "Déplace le corps d’une personne qui ne peut pas marcher."
   },
   {
    "id": "sort-piertotum-locomotor",
@@ -91,7 +116,9 @@
    "famille": "Mouvement",
    "annee_min": 7,
    "prix": 300,
-   "remarque": "Niveau ASPIC"
+   "remarque": "Niveau ASPIC",
+   "court": "Anime un objet.",
+   "long": "Anime un objet."
   },
   {
    "id": "sort-portus",
@@ -99,294 +126,388 @@
    "famille": "Mouvement",
    "annee_min": 6,
    "prix": 260,
-   "remarque": "Fabriquer un Portoloin demande un permis du Ministère"
+   "remarque": "Fabriquer un Portoloin demande un permis du Ministère",
+   "court": "Transforme un objet ordinaire en Portoloin.",
+   "long": "Transforme un objet ordinaire en Portoloin."
   },
   {
    "id": "sort-sortilege-de-placement",
    "nom": "Sortilège de Placement",
    "famille": "Mouvement",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Pose un objet à l’endroit voulu sans que personne ne le touche.",
+   "long": "Pose un objet à l’endroit voulu sans que personne ne le touche."
   },
   {
    "id": "sort-waddiwasi",
    "nom": "Waddiwasi",
    "famille": "Mouvement",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Projette un objet sur une cible.",
+   "long": "Projette un objet sur une cible."
   },
   {
    "id": "sort-aberto",
    "nom": "Aberto",
    "famille": "Ouverture et destruction",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Ouvre portes et fenêtres.",
+   "long": "Ouvre portes et fenêtres."
   },
   {
    "id": "sort-alohomora",
    "nom": "Alohomora",
    "famille": "Ouverture et destruction",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Déverrouille portes et fenêtres qui ne sont pas protégées par magie.",
+   "long": "Déverrouille portes et fenêtres qui ne sont pas protégées par magie."
   },
   {
    "id": "sort-bombarda",
    "nom": "Bombarda",
    "famille": "Ouverture et destruction",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Provoque une petite explosion.",
+   "long": "Provoque une petite explosion."
   },
   {
    "id": "sort-bombarda-maxima",
    "nom": "Bombarda Maxima",
    "famille": "Ouverture et destruction",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Provoque une explosion violente.",
+   "long": "Provoque une explosion violente."
   },
   {
    "id": "sort-cistem-aperio",
    "nom": "Cistem Aperio",
    "famille": "Ouverture et destruction",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Fait sauter malles, coffres et caisses.",
+   "long": "Fait sauter malles, coffres et caisses."
   },
   {
    "id": "sort-collaporta",
    "nom": "Collaporta",
    "famille": "Ouverture et destruction",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Verrouille ou scelle une porte.",
+   "long": "Verrouille ou scelle une porte."
   },
   {
    "id": "sort-confringo",
    "nom": "Confringo",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Fait exploser la cible dans une gerbe de flammes.",
+   "long": "Fait exploser la cible dans une gerbe de flammes.",
+   "brouillon": true
   },
   {
    "id": "sort-defodio",
    "nom": "Defodio",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Creuse la terre ou la pierre.",
+   "long": "Creuse la terre ou la pierre."
   },
   {
    "id": "sort-deprimo",
    "nom": "Deprimo",
    "famille": "Ouverture et destruction",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Perce des trous par explosion.",
+   "long": "Perce des trous par explosion."
   },
   {
    "id": "sort-diffindo",
    "nom": "Diffindo",
    "famille": "Ouverture et destruction",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Coupe avec précision.",
+   "long": "Coupe avec précision."
   },
   {
    "id": "sort-dissendium",
    "nom": "Dissendium",
    "famille": "Ouverture et destruction",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Révèle un passage caché.",
+   "long": "Révèle un passage caché."
   },
   {
    "id": "sort-expulso",
    "nom": "Expulso",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Fait exploser la cible par une force invisible.",
+   "long": "Fait exploser la cible par une force invisible.",
+   "brouillon": true
   },
   {
    "id": "sort-finestra",
    "nom": "Finestra",
    "famille": "Ouverture et destruction",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Brise une vitre.",
+   "long": "Brise une vitre."
   },
   {
    "id": "sort-partis-temporus",
    "nom": "Partis Temporus",
    "famille": "Ouverture et destruction",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Ouvre un passage temporaire dans un obstacle magique.",
+   "long": "Ouvre un passage temporaire dans un obstacle magique.",
+   "brouillon": true
   },
   {
    "id": "sort-portaberto",
    "nom": "Portaberto",
    "famille": "Ouverture et destruction",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Fait sauter une serrure.",
+   "long": "Fait sauter une serrure."
   },
   {
    "id": "sort-reducto",
    "nom": "Reducto",
    "famille": "Ouverture et destruction",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Pulvérise un objet solide.",
+   "long": "Pulvérise un objet solide.",
+   "brouillon": true
   },
   {
    "id": "sort-aguamenti",
    "nom": "Aguamenti",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Lance un jet d’eau pure.",
+   "long": "Lance un jet d’eau pure."
   },
   {
    "id": "sort-aqua-eructo",
    "nom": "Aqua Eructo",
    "famille": "Eau, feu, lumière",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Fait jaillir de l’eau, d’une fontaine fine à un jet puissant.",
+   "long": "Fait jaillir de l’eau, d’une fontaine fine à un jet puissant."
   },
   {
    "id": "sort-charme-atmospherique",
    "nom": "Charme atmosphérique",
    "famille": "Eau, feu, lumière",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Fait varier le temps qu’il fait autour du lanceur.",
+   "long": "Fait varier le temps qu’il fait autour du lanceur.",
+   "brouillon": true
   },
   {
    "id": "sort-flammes-bleues",
    "nom": "Flammes bleues",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Feu froid qui se propage sur les objets proches.",
+   "long": "Feu froid qui se propage sur les objets proches."
   },
   {
    "id": "sort-fumos",
    "nom": "Fumos",
    "famille": "Eau, feu, lumière",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Crée un nuage de fumée défensif.",
+   "long": "Crée un nuage de fumée défensif."
   },
   {
    "id": "sort-glacius",
    "nom": "Glacius",
    "famille": "Eau, feu, lumière",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Invoque de la glace pour éteindre un feu ou refroidir.",
+   "long": "Invoque de la glace pour éteindre un feu ou refroidir."
   },
   {
    "id": "sort-incendio",
    "nom": "Incendio",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Met le feu à la cible.",
+   "long": "Met le feu à la cible."
   },
   {
    "id": "sort-lacarnum-inflamari",
    "nom": "Lacarnum Inflamari",
    "famille": "Eau, feu, lumière",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Embrase une cape d’une boule de feu.",
+   "long": "Embrase une cape d’une boule de feu."
   },
   {
    "id": "sort-lumos",
    "nom": "Lumos",
    "famille": "Eau, feu, lumière",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Allume le bout de la baguette.",
+   "long": "Allume le bout de la baguette."
   },
   {
    "id": "sort-lumos-maxima",
    "nom": "Lumos Maxima",
    "famille": "Eau, feu, lumière",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Produit un éclat aveuglant.",
+   "long": "Produit un éclat aveuglant."
   },
   {
    "id": "sort-lumos-solem",
    "nom": "Lumos Solem",
    "famille": "Eau, feu, lumière",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Crée un faisceau étroit et brillant.",
+   "long": "Crée un faisceau étroit et brillant."
   },
   {
    "id": "sort-nox",
    "nom": "Nox",
    "famille": "Eau, feu, lumière",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Éteint la lumière de la baguette.",
+   "long": "Éteint la lumière de la baguette."
   },
   {
    "id": "sort-sortilege-de-gele-flammes",
    "nom": "Sortilège de Gèle-Flammes",
    "famille": "Eau, feu, lumière",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Rend les flammes tièdes, sans chaleur ni danger.",
+   "long": "Rend les flammes tièdes, sans chaleur ni danger.",
+   "brouillon": true
   },
   {
    "id": "sort-vermillious",
    "nom": "Vermillious",
    "famille": "Eau, feu, lumière",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Lance des étincelles rouges.",
+   "long": "Lance des étincelles rouges."
   },
   {
    "id": "sort-aparecium",
    "nom": "Aparecium",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Révèle une encre invisible ou un message caché.",
+   "long": "Révèle une encre invisible ou un message caché."
   },
   {
    "id": "sort-assurdiato-muffliato",
    "nom": "Assurdiato (Muffliato)",
    "famille": "Détection et sons",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Remplit les oreilles proches d’un bourdonnement.",
+   "long": "Remplit les oreilles proches d’un bourdonnement."
   },
   {
    "id": "sort-charme-du-homonculus",
    "nom": "Charme du Homonculus",
    "famille": "Détection et sons",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Révèle la présence d’êtres humains à proximité.",
+   "long": "Révèle la présence d’êtres humains à proximité.",
+   "brouillon": true
   },
   {
    "id": "sort-flagrate",
    "nom": "Flagrate",
    "famille": "Détection et sons",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Trace des lignes de feu dans les airs.",
+   "long": "Trace des lignes de feu dans les airs.",
+   "brouillon": true
   },
   {
    "id": "sort-homenum-revelio",
    "nom": "Homenum Revelio",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Révèle une présence humaine à proximité.",
+   "long": "Révèle une présence humaine à proximité."
   },
   {
    "id": "sort-illegibilus",
    "nom": "Illegibilus",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Rend un texte illisible.",
+   "long": "Rend un texte illisible."
   },
   {
    "id": "sort-pointe-au-nord",
    "nom": "Pointe au Nord",
    "famille": "Détection et sons",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Fait pointer la baguette vers le nord.",
+   "long": "Fait pointer la baguette vers le nord.",
+   "brouillon": true
   },
   {
    "id": "sort-prior-incanto",
    "nom": "Prior Incanto",
    "famille": "Détection et sons",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Révèle les derniers sorts lancés avec une baguette.",
+   "long": "Révèle les derniers sorts lancés avec une baguette.",
+   "brouillon": true
   },
   {
    "id": "sort-quietus",
    "nom": "Quietus",
    "famille": "Détection et sons",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Atténue un son.",
+   "long": "Atténue un son."
   },
   {
    "id": "sort-revelio",
@@ -394,28 +515,36 @@
    "famille": "Détection et sons",
    "annee_min": 2,
    "prix": 100,
-   "remarque": "Le sort qui donne son nom au forum"
+   "remarque": "Le sort qui donne son nom au forum",
+   "court": "Révèle un objet dissimulé.",
+   "long": "Révèle un objet dissimulé."
   },
   {
    "id": "sort-scarpin-s-revelaspell",
    "nom": "Scarpin's Revelaspell",
    "famille": "Détection et sons",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Identifie les ingrédients d’une potion.",
+   "long": "Identifie les ingrédients d’une potion."
   },
   {
    "id": "sort-silencio",
    "nom": "Silencio",
    "famille": "Détection et sons",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Réduit la cible au silence pour un temps.",
+   "long": "Réduit la cible au silence pour un temps."
   },
   {
    "id": "sort-sonorus",
    "nom": "Sonorus",
    "famille": "Détection et sons",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Amplifie une voix ou un son.",
+   "long": "Amplifie une voix ou un son."
   },
   {
    "id": "sort-sortilege-de-supersensibilite",
@@ -429,7 +558,9 @@
    "nom": "Confundo",
    "famille": "Esprit",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Embrouille une personne ou ensorcelle un objet.",
+   "long": "Embrouille une personne ou ensorcelle un objet."
   },
   {
    "id": "sort-enchantements-d-envoutement",
@@ -437,7 +568,9 @@
    "famille": "Esprit",
    "annee_min": 6,
    "prix": 260,
-   "remarque": "Tranché : ouvert en 6e. Article VI du Concordat : interdit sur un Moldu"
+   "remarque": "Tranché : ouvert en 6e. Article VI du Concordat : interdit sur un Moldu",
+   "court": "Émoussent les sens et provoquent une infatuation.",
+   "long": "Émoussent les sens et provoquent une infatuation."
   },
   {
    "id": "sort-fausse-memoire",
@@ -445,14 +578,18 @@
    "famille": "Esprit",
    "annee_min": 6,
    "prix": 260,
-   "remarque": "Tranché : ouvert en 6e. Article VI : interdit sur un Moldu sans mandat"
+   "remarque": "Tranché : ouvert en 6e. Article VI : interdit sur un Moldu sans mandat",
+   "court": "Implante un souvenir qui n’a jamais existé.",
+   "long": "Implante un souvenir qui n’a jamais existé."
   },
   {
    "id": "sort-legilimens",
    "nom": "Legilimens",
    "famille": "Esprit",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Lit les souvenirs, les émotions et les pensées de la cible.",
+   "long": "Lit les souvenirs, les émotions et les pensées de la cible."
   },
   {
    "id": "sort-oubliettes",
@@ -460,161 +597,215 @@
    "famille": "Esprit",
    "annee_min": 6,
    "prix": 260,
-   "remarque": "Tranché : ouvert en 6e. Article VI : mandat requis sur un Moldu"
+   "remarque": "Tranché : ouvert en 6e. Article VI : mandat requis sur un Moldu",
+   "court": "Efface des souvenirs.",
+   "long": "Efface des souvenirs."
   },
   {
    "id": "sort-riddikulus",
    "nom": "Riddikulus",
    "famille": "Esprit",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Change un Épouvantard en quelque chose de comique.",
+   "long": "Change un Épouvantard en quelque chose de comique."
   },
   {
    "id": "sort-sortilege-de-bonne-humeur",
    "nom": "Sortilège de Bonne Humeur",
    "famille": "Esprit",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Rend joyeux. En excès, il provoque un fou rire incontrôlable.",
+   "long": "Rend joyeux. En excès, il provoque un fou rire incontrôlable."
   },
   {
    "id": "sort-avifors",
    "nom": "Avifors",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Transforme un objet en oiseau.",
+   "long": "Transforme un objet en oiseau.",
+   "brouillon": true
   },
   {
    "id": "sort-avis",
    "nom": "Avis",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Invoque une volée d’oiseaux.",
+   "long": "Invoque une volée d’oiseaux."
   },
   {
    "id": "sort-capacious-extremis",
    "nom": "Capacious Extremis",
    "famille": "Métamorphose",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Agrandit l’intérieur d’un objet sans changer l’extérieur.",
+   "long": "Agrandit l’intérieur d’un objet sans changer l’extérieur."
   },
   {
    "id": "sort-colovaria",
    "nom": "Colovaria",
    "famille": "Métamorphose",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Change la couleur d’un objet ou d’un animal.",
+   "long": "Change la couleur d’un objet ou d’un animal."
   },
   {
    "id": "sort-diminuendo",
    "nom": "Diminuendo",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Rétrécit un objet.",
+   "long": "Rétrécit un objet."
   },
   {
    "id": "sort-duro",
    "nom": "Duro",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Change un objet en pierre.",
+   "long": "Change un objet en pierre."
   },
   {
    "id": "sort-engorgio",
    "nom": "Engorgio",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Fait gonfler la cible, jusqu’à l’explosion si on force.",
+   "long": "Fait gonfler la cible, jusqu’à l’explosion si on force."
   },
   {
    "id": "sort-evanesco",
    "nom": "Evanesco",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Fait disparaître un objet.",
+   "long": "Fait disparaître un objet.",
+   "brouillon": true
   },
   {
    "id": "sort-gemino",
    "nom": "Gemino",
    "famille": "Métamorphose",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Duplique un objet (les copies n’ont aucune valeur).",
+   "long": "Duplique un objet (les copies n’ont aucune valeur).",
+   "brouillon": true
   },
   {
    "id": "sort-lapifors",
    "nom": "Lapifors",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Transforme un objet en lapin.",
+   "long": "Transforme un objet en lapin.",
+   "brouillon": true
   },
   {
    "id": "sort-molliare",
    "nom": "Molliare",
    "famille": "Métamorphose",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Adoucit une surface, par exemple pour rendre un balai plus confortable.",
+   "long": "Adoucit une surface, par exemple pour rendre un balai plus confortable."
   },
   {
    "id": "sort-orchideous",
    "nom": "Orchideous",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Fait jaillir un bouquet de fleurs.",
+   "long": "Fait jaillir un bouquet de fleurs.",
+   "brouillon": true
   },
   {
    "id": "sort-reducio",
    "nom": "Reducio",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Réduit la taille apparente d’un objet.",
+   "long": "Réduit la taille apparente d’un objet."
   },
   {
    "id": "sort-serpensortia",
    "nom": "Serpensortia",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Fait surgir un serpent de la baguette.",
+   "long": "Fait surgir un serpent de la baguette.",
+   "brouillon": true
   },
   {
    "id": "sort-sortilege-de-croissance",
    "nom": "Sortilège de Croissance",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Augmente la taille de la cible.",
+   "long": "Augmente la taille de la cible."
   },
   {
    "id": "sort-spongify",
    "nom": "Spongify",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Rend une surface élastique.",
+   "long": "Rend une surface élastique."
   },
   {
    "id": "sort-vera-verto",
    "nom": "Vera Verto",
    "famille": "Métamorphose",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Change un animal en gobelet.",
+   "long": "Change un animal en gobelet.",
+   "brouillon": true
   },
   {
    "id": "sort-vipera-evanesca",
    "nom": "Vipera Evanesca",
    "famille": "Métamorphose",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Fait disparaître un serpent.",
+   "long": "Fait disparaître un serpent.",
+   "brouillon": true
   },
   {
    "id": "sort-chauffe-eau",
    "nom": "Chauffe-eau",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Chauffe l’eau.",
+   "long": "Chauffe l’eau."
   },
   {
    "id": "sort-epoximise",
    "nom": "Epoximise",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Lie deux objets entre eux.",
+   "long": "Lie deux objets entre eux."
   },
   {
    "id": "sort-erigo",
@@ -628,49 +819,64 @@
    "nom": "Impervius",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Rend un objet imperméable.",
+   "long": "Rend un objet imperméable.",
+   "brouillon": true
   },
   {
    "id": "sort-oculus-reparo",
    "nom": "Oculus Reparo",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Répare des lunettes.",
+   "long": "Répare des lunettes."
   },
   {
    "id": "sort-recurvite-scourgify",
    "nom": "Récurvite (Scourgify)",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Nettoie un objet.",
+   "long": "Nettoie un objet."
   },
   {
    "id": "sort-reparo",
    "nom": "Reparo",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Répare un objet brisé.",
+   "long": "Répare un objet brisé."
   },
   {
    "id": "sort-skurge",
    "nom": "Skurge",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Nettoie l’ectoplasme laissé par les fantômes.",
+   "long": "Nettoie l’ectoplasme laissé par les fantômes."
   },
   {
    "id": "sort-sortilege-d-allegement",
    "nom": "Sortilège d'Allègement",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Rend les objets lourds plus légers.",
+   "long": "Rend les objets lourds plus légers."
   },
   {
    "id": "sort-sortilege-de-collage",
    "nom": "Sortilège de Collage",
    "famille": "Entretien et réparation",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Fixe un objet en place, de manière réversible.",
+   "long": "Fixe un objet en place, de manière réversible."
   },
   {
    "id": "sort-sortilege-de-protee",
@@ -678,35 +884,46 @@
    "famille": "Entretien et réparation",
    "annee_min": 7,
    "prix": 300,
-   "remarque": "Niveau ASPIC (indiqué dans le guide)"
+   "remarque": "Niveau ASPIC (indiqué dans le guide)",
+   "court": "Lie des objets pour qu’ils partagent leurs changements.",
+   "long": "Lie des objets pour qu’ils partagent leurs changements.",
+   "brouillon": true
   },
   {
    "id": "sort-sortilege-de-remplissage",
    "nom": "Sortilège de Remplissage",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Remplit un contenant de la boisson qu’il contenait.",
+   "long": "Remplit un contenant de la boisson qu’il contenait."
   },
   {
    "id": "sort-tergeo",
    "nom": "Tergeo",
    "famille": "Entretien et réparation",
    "annee_min": 1,
-   "prix": 60
+   "prix": 60,
+   "court": "Aspire liquides, poussière et graisse.",
+   "long": "Aspire liquides, poussière et graisse."
   },
   {
    "id": "sort-vaisselle-automatique",
    "nom": "Vaisselle automatique",
    "famille": "Entretien et réparation",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "La vaisselle sale se lave toute seule.",
+   "long": "La vaisselle sale se lave toute seule."
   },
   {
    "id": "sort-croissance-des-roses",
    "nom": "Croissance des roses",
    "famille": "Nature, balais, créatures",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Fait pousser un rosier très vite.",
+   "long": "Fait pousser un rosier très vite."
   },
   {
    "id": "sort-harmonia-nectere-passus",
@@ -714,14 +931,18 @@
    "famille": "Nature, balais, créatures",
    "annee_min": 7,
    "prix": 300,
-   "remarque": "Réparer une armoire à disparaître"
+   "remarque": "Réparer une armoire à disparaître",
+   "court": "Répare une armoire à disparaître.",
+   "long": "Répare une armoire à disparaître."
   },
   {
    "id": "sort-herbivicus",
    "nom": "Herbivicus",
    "famille": "Nature, balais, créatures",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Accélère la pousse des plantes et fait éclore les fleurs.",
+   "long": "Accélère la pousse des plantes et fait éclore les fleurs."
   },
   {
    "id": "sort-horton-keitch",
@@ -729,14 +950,18 @@
    "famille": "Nature, balais, créatures",
    "annee_min": 3,
    "prix": 140,
-   "remarque": "Utile au club de Quidditch"
+   "remarque": "Utile au club de Quidditch",
+   "court": "Permet aux cavaliers de balai de freiner avec précision.",
+   "long": "Permet aux cavaliers de balai de freiner avec précision."
   },
   {
    "id": "sort-sortilege-contre-les-marche-arriere",
    "nom": "Sortilège contre les Marche-arrière",
    "famille": "Nature, balais, créatures",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Aide un balai rétif à reculer.",
+   "long": "Aide un balai rétif à reculer."
   },
   {
    "id": "sort-taille-griffes",
@@ -744,28 +969,36 @@
    "famille": "Nature, balais, créatures",
    "annee_min": 4,
    "prix": 180,
-   "remarque": "Soins aux créatures"
+   "remarque": "Soins aux créatures",
+   "court": "Coupe les griffes d’un animal, surtout pour soigner les dragons.",
+   "long": "Coupe les griffes d’un animal, surtout pour soigner les dragons."
   },
   {
    "id": "sort-tetenbulle",
    "nom": "Têtenbulle",
    "famille": "Nature, balais, créatures",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Entoure la tête d’air pour respirer sous l’eau.",
+   "long": "Entoure la tête d’air pour respirer sous l’eau."
   },
   {
    "id": "sort-anti-alohomora",
    "nom": "Anti-Alohomora",
    "famille": "Protections durables",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Rend une serrure insensible à Alohomora.",
+   "long": "Rend une serrure insensible à Alohomora."
   },
   {
    "id": "sort-anti-transplanage",
    "nom": "Anti-Transplanage",
    "famille": "Protections durables",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Empêche de transplaner dans une zone.",
+   "long": "Empêche de transplaner dans une zone."
   },
   {
    "id": "sort-anti-triche",
@@ -773,7 +1006,9 @@
    "famille": "Protections durables",
    "evenement": true,
    "prix": null,
-   "remarque": "Posé par les examinateurs"
+   "remarque": "Posé par les examinateurs",
+   "court": "Empêche de tricher aux examens.",
+   "long": "Empêche de tricher aux examens."
   },
   {
    "id": "sort-brouillard-du-ministere",
@@ -781,7 +1016,9 @@
    "famille": "Protections durables",
    "evenement": true,
    "prix": null,
-   "remarque": "Réservé au Ministère"
+   "remarque": "Réservé au Ministère",
+   "court": "Dissimule une zone aux yeux des Moldus.",
+   "long": "Dissimule une zone aux yeux des Moldus."
   },
   {
    "id": "sort-charme-du-cridurut",
@@ -796,7 +1033,9 @@
    "famille": "Protections durables",
    "evenement": true,
    "prix": null,
-   "remarque": "Trop rare et trop lourd pour un étudiant"
+   "remarque": "Trop rare et trop lourd pour un étudiant",
+   "court": "Cache une information dans l’âme du Gardien du Secret.",
+   "long": "Cache une information dans l’âme du Gardien du Secret."
   },
   {
    "id": "sort-incartable",
@@ -812,42 +1051,55 @@
    "famille": "Protections durables",
    "evenement": true,
    "prix": null,
-   "remarque": "Posée par le staff"
+   "remarque": "Posée par le staff",
+   "court": "Barrière magique qui interdit le passage aux plus jeunes.",
+   "long": "Barrière magique qui interdit le passage aux plus jeunes.",
+   "brouillon": true
   },
   {
    "id": "sort-repello-moldus",
    "nom": "Repello Moldus",
    "famille": "Protections durables",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Éloigne les Moldus d’un endroit.",
+   "long": "Éloigne les Moldus d’un endroit."
   },
   {
    "id": "sort-sortilege-d-imperturbabilite",
    "nom": "Sortilège d'Imperturbabilité",
    "famille": "Protections durables",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Pose une barrière magique sur une porte.",
+   "long": "Pose une barrière magique sur une porte."
   },
   {
    "id": "sort-sortilege-d-incassabilite",
    "nom": "Sortilège d'Incassabilité",
    "famille": "Protections durables",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Rend un objet incassable.",
+   "long": "Rend un objet incassable."
   },
   {
    "id": "sort-sortilege-d-invisibilite",
    "nom": "Sortilège d'Invisibilité",
    "famille": "Protections durables",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Rend invisible une zone.",
+   "long": "Rend invisible une zone."
   },
   {
    "id": "sort-sortilege-de-desillusion",
    "nom": "Sortilège de Désillusion",
    "famille": "Protections durables",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Fond la cible dans le décor.",
+   "long": "Fond la cible dans le décor."
   },
   {
    "id": "sort-trace",
@@ -855,42 +1107,54 @@
    "famille": "Protections durables",
    "evenement": true,
    "prix": null,
-   "remarque": "Appartient au Ministère"
+   "remarque": "Appartient au Ministère",
+   "court": "Repère les jeunes sorciers qui font de la magie.",
+   "long": "Repère les jeunes sorciers qui font de la magie."
   },
   {
    "id": "sort-arania-exumai",
    "nom": "Arania Exumai",
    "famille": "Boucliers et défense",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Repousse les araignées, y compris les Acromentules.",
+   "long": "Repousse les araignées, y compris les Acromentules."
   },
   {
    "id": "sort-cave-inimicum",
    "nom": "Cave Inimicum",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Tient les ennemis à distance.",
+   "long": "Tient les ennemis à distance."
   },
   {
    "id": "sort-fianto-duri",
    "nom": "Fianto Duri",
    "famille": "Boucliers et défense",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Renforce les sorts de bouclier.",
+   "long": "Renforce les sorts de bouclier."
   },
   {
    "id": "sort-protego",
    "nom": "Protego",
    "famille": "Boucliers et défense",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Dresse un bouclier invisible autour d’une personne ou d’une zone.",
+   "long": "Dresse un bouclier invisible autour d’une personne ou d’une zone."
   },
   {
    "id": "sort-protego-duo",
    "nom": "Protego Duo",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Protège des attaques physiques et magiques.",
+   "long": "Protège des attaques physiques et magiques."
   },
   {
    "id": "sort-protego-horribilis",
@@ -898,35 +1162,46 @@
    "famille": "Boucliers et défense",
    "annee_min": 7,
    "prix": 300,
-   "remarque": "Magie très noire"
+   "remarque": "Magie très noire",
+   "court": "Protège une vaste zone contre une magie très noire.",
+   "long": "Protège une vaste zone contre une magie très noire."
   },
   {
    "id": "sort-protego-maxima",
    "nom": "Protego Maxima",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Bouclier plus puissant.",
+   "long": "Bouclier plus puissant."
   },
   {
    "id": "sort-protego-totalum",
    "nom": "Protego Totalum",
    "famille": "Boucliers et défense",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Défend une zone sur la durée.",
+   "long": "Défend une zone sur la durée."
   },
   {
    "id": "sort-repello-inimicum",
    "nom": "Repello Inimicum",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Avec Protego Maxima, forme une barrière presque infranchissable.",
+   "long": "Avec Protego Maxima, forme une barrière presque infranchissable."
   },
   {
    "id": "sort-salvio-hexia",
    "nom": "Salvio Hexia",
    "famille": "Boucliers et défense",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Protège contre les maléfices.",
+   "long": "Protège contre les maléfices.",
+   "brouillon": true
   },
   {
    "id": "sort-spero-patronum-patronus",
@@ -934,63 +1209,88 @@
    "famille": "Boucliers et défense",
    "annee_min": 5,
    "prix": 220,
-   "remarque": "Tranché : 5e année"
+   "remarque": "Tranché : 5e année",
+   "court": "Invoque un Patronus contre les créatures des ténèbres.",
+   "long": "Invoque un Patronus contre les créatures des ténèbres.",
+   "brouillon": true
   },
   {
    "id": "sort-deletrius",
    "nom": "Deletrius",
    "famille": "Contre-sorts",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Désintègre la cible.",
+   "long": "Désintègre la cible."
   },
   {
    "id": "sort-enervatum",
    "nom": "Enervatum",
    "famille": "Contre-sorts",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Réveille une cible stupéfixée.",
+   "long": "Réveille une cible stupéfixée.",
+   "brouillon": true
   },
   {
    "id": "sort-finite-incantatem",
    "nom": "Finite Incantatem",
    "famille": "Contre-sorts",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Met fin aux effets d’un sort.",
+   "long": "Met fin aux effets d’un sort.",
+   "brouillon": true
   },
   {
    "id": "sort-liberacorpus",
    "nom": "Liberacorpus",
    "famille": "Contre-sorts",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Libère la cible d’un Levicorpus.",
+   "long": "Libère la cible d’un Levicorpus.",
+   "brouillon": true
   },
   {
    "id": "sort-meteolojinx-recanto",
    "nom": "Meteolojinx Recanto",
    "famille": "Contre-sorts",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Annule les effets d’un sortilège météo.",
+   "long": "Annule les effets d’un sortilège météo."
   },
   {
    "id": "sort-bloclang",
    "nom": "Bloclang",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Colle la langue de la cible à son palais.",
+   "long": "Colle la langue de la cible à son palais.",
+   "brouillon": true
   },
   {
    "id": "sort-conjonctivitus",
    "nom": "Conjonctivitus",
    "famille": "Maléfices",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Attaque les yeux de la cible.",
+   "long": "Attaque les yeux de la cible.",
+   "brouillon": true
   },
   {
    "id": "sort-dentesaugmento-densaugeo",
    "nom": "Dentesaugmento (Densaugeo)",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Fait grandir les dents de la cible.",
+   "long": "Fait grandir les dents de la cible.",
+   "brouillon": true
   },
   {
    "id": "sort-expelliarmus",
@@ -998,98 +1298,136 @@
    "famille": "Maléfices",
    "annee_min": 2,
    "prix": 100,
-   "remarque": "Club de duel, ouvert en 2e année"
+   "remarque": "Club de duel, ouvert en 2e année",
+   "court": "Force la victime à lâcher ce qu’elle tient.",
+   "long": "Force la victime à lâcher ce qu’elle tient."
   },
   {
    "id": "sort-flipendo",
    "nom": "Flipendo",
    "famille": "Maléfices",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Repousse la cible d’un coup de force.",
+   "long": "Repousse la cible d’un coup de force.",
+   "brouillon": true
   },
   {
    "id": "sort-furnunculus",
    "nom": "Furnunculus",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Couvre la cible de furoncles.",
+   "long": "Couvre la cible de furoncles.",
+   "brouillon": true
   },
   {
    "id": "sort-immobilus",
    "nom": "Immobilus",
    "famille": "Maléfices",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Immobilise un être ou un objet en mouvement.",
+   "long": "Immobilise un être ou un objet en mouvement.",
+   "brouillon": true
   },
   {
    "id": "sort-impedimenta",
    "nom": "Impedimenta",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Ralentit ou arrête l’adversaire.",
+   "long": "Ralentit ou arrête l’adversaire.",
+   "brouillon": true
   },
   {
    "id": "sort-incarcerem",
    "nom": "Incarcerem",
    "famille": "Maléfices",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Ligote la cible avec des cordes.",
+   "long": "Ligote la cible avec des cordes.",
+   "brouillon": true
   },
   {
    "id": "sort-jambencoton",
    "nom": "Jambencoton",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Rend les jambes de la cible molles comme du coton.",
+   "long": "Rend les jambes de la cible molles comme du coton.",
+   "brouillon": true
   },
   {
    "id": "sort-levicorpus",
    "nom": "Levicorpus",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Suspend la cible par la cheville.",
+   "long": "Suspend la cible par la cheville.",
+   "brouillon": true
   },
   {
    "id": "sort-mucus-ad-nauseam",
    "nom": "Mucus ad Nauseam",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Fait couler le nez de la cible sans arrêt.",
+   "long": "Fait couler le nez de la cible sans arrêt.",
+   "brouillon": true
   },
   {
    "id": "sort-obscuro",
    "nom": "Obscuro",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Bande les yeux de la cible.",
+   "long": "Bande les yeux de la cible.",
+   "brouillon": true
   },
   {
    "id": "sort-petrificus-totalus",
    "nom": "Pétrificus Totalus",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Paralyse la cible, le corps raide.",
+   "long": "Paralyse la cible, le corps raide.",
+   "brouillon": true
   },
   {
    "id": "sort-rictusempra",
    "nom": "Rictusempra",
    "famille": "Maléfices",
    "annee_min": 2,
-   "prix": 100
+   "prix": 100,
+   "court": "Provoque un fou rire chez la victime.",
+   "long": "Provoque un fou rire chez la victime."
   },
   {
    "id": "sort-stupefix",
    "nom": "Stupéfix",
    "famille": "Maléfices",
    "annee_min": 4,
-   "prix": 180
+   "prix": 180,
+   "court": "Assomme la cible et stoppe un objet en mouvement.",
+   "long": "Assomme la cible et stoppe un objet en mouvement."
   },
   {
    "id": "sort-tarantallegra",
    "nom": "Tarantallegra",
    "famille": "Maléfices",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Fait danser les jambes de la victime malgré elle.",
+   "long": "Fait danser les jambes de la victime malgré elle."
   },
   {
    "id": "sort-avada-kedavra",
@@ -1097,7 +1435,10 @@
    "famille": "Malédictions",
    "interdit": true,
    "prix": null,
-   "remarque": "Impardonnable : jamais débloqué par année"
+   "remarque": "Impardonnable : jamais débloqué par année",
+   "court": "Impardonnable : tue instantanément.",
+   "long": "Impardonnable : tue instantanément.",
+   "brouillon": true
   },
   {
    "id": "sort-endoloris",
@@ -1105,7 +1446,10 @@
    "famille": "Malédictions",
    "interdit": true,
    "prix": null,
-   "remarque": "Impardonnable : jamais débloqué par année"
+   "remarque": "Impardonnable : jamais débloqué par année",
+   "court": "Impardonnable : inflige une douleur atroce.",
+   "long": "Impardonnable : inflige une douleur atroce.",
+   "brouillon": true
   },
   {
    "id": "sort-impero",
@@ -1113,7 +1457,10 @@
    "famille": "Malédictions",
    "interdit": true,
    "prix": null,
-   "remarque": "Impardonnable : jamais débloqué par année"
+   "remarque": "Impardonnable : jamais débloqué par année",
+   "court": "Impardonnable : soumet la volonté de la cible.",
+   "long": "Impardonnable : soumet la volonté de la cible.",
+   "brouillon": true
   },
   {
    "id": "sort-sectumsempra",
@@ -1121,42 +1468,60 @@
    "famille": "Malédictions",
    "evenement": true,
    "prix": null,
-   "remarque": "Magie noire : seulement par événement du staff"
+   "remarque": "Magie noire : seulement par événement du staff",
+   "court": "Taille la cible comme par des coups d’épée.",
+   "long": "Taille la cible comme par des coups d’épée.",
+   "brouillon": true
   },
   {
    "id": "sort-anapneo",
    "nom": "Anapneo",
    "famille": "Soins",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Dégage les voies respiratoires de la cible.",
+   "long": "Dégage les voies respiratoires de la cible.",
+   "brouillon": true
   },
   {
    "id": "sort-brackium-emendo",
    "nom": "Brackium Emendo",
    "famille": "Soins",
    "annee_min": 5,
-   "prix": 220
+   "prix": 220,
+   "court": "Remet en place les os du bras.",
+   "long": "Remet en place les os du bras.",
+   "brouillon": true
   },
   {
    "id": "sort-episkey",
    "nom": "Épiskey",
    "famille": "Soins",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Soigne les blessures légères.",
+   "long": "Soigne les blessures légères.",
+   "brouillon": true
   },
   {
    "id": "sort-ferula",
    "nom": "Ferula",
    "famille": "Soins",
    "annee_min": 3,
-   "prix": 140
+   "prix": 140,
+   "court": "Fabrique une attelle et un bandage.",
+   "long": "Fabrique une attelle et un bandage.",
+   "brouillon": true
   },
   {
    "id": "sort-vulnera-sanentur",
    "nom": "Vulnera Sanentur",
    "famille": "Soins",
    "annee_min": 6,
-   "prix": 260
+   "prix": 260,
+   "court": "Referme les blessures profondes.",
+   "long": "Referme les blessures profondes.",
+   "brouillon": true
   }
  ],
  "objets": [

@@ -1,0 +1,403 @@
+/* Fiche technique de Revelio : pages Identité et Grimoire.
+ *
+ * Se monte dans <div id="rv-fiche"></div> sur une page du forum.
+ * Réglages (facultatifs), à poser avant le script :
+ *   window.RV_FICHE = { api: 'https://…workers.dev', demo: false, uid: 12 };
+ * Mode démo : ?demo=1 dans l'adresse (ou RV_FICHE.demo = true). Aucune requête vers le serveur.
+ * Aucune donnée n'est écrite par ce fichier : tout passe par l'API (voir fiche/README.md).
+ */
+(function () {
+  'use strict';
+  var CFG = window.RV_FICHE || {};
+  var SCRIPT = document.currentScript && document.currentScript.src ? document.currentScript.src : '';
+  var BASE = SCRIPT ? SCRIPT.replace(/[^/]*$/, '') : '';
+  var API = (CFG.api || 'https://revelio-fiche.w58v9gr74s.workers.dev').replace(/\/+$/, '');
+  var DEMO = !!CFG.demo || /[?&]demo=1/.test(location.search);
+  var CRESTS = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/ecussons/';
+  var TOKEN_KEY = 'rv_fiche_jeton';
+
+  /* ---------- Données de référence ---------- */
+  var GROUPES = {
+    'Gryffondor': { c: '#d65a6b', crest: 'Gryffondor.png', maison: true },
+    'Serpentard': { c: '#5fc4a0', crest: 'Serpentard.png', maison: true },
+    'Serdaigle': { c: '#6fb0cf', crest: 'Serdaigle.png', maison: true },
+    'Poufsouffle': { c: '#d9b650', crest: 'Poufsouffle.png', maison: true },
+    'Corps enseignant': { c: '#c98a52', crest: 'Poudlard-4-maisons.png' },
+    'Ministère': { c: '#8f94e0', crest: 'Ministere-de-la-Magie.png' },
+    'Sorciers': { c: '#8fb0d8', crest: 'sor.png' },
+    'Serpentcendres': { c: '#aeb6c2', crest: 'mag.png' },
+    'Sans pouvoirs magiques': { c: '#c9a24f', crest: 'mol.png' }
+  };
+  var FAMILLES = { 'Mouvement': '#6fb0cf', 'Ouverture et destruction': '#e8a27a', 'Eau, feu, lumière': '#d9b36a', 'Détection et sons': '#b79bdc', 'Entretien et réparation': '#5fc4a0', 'Esprit': '#b79bdc', 'Maléfices': '#d65a6b', 'Malédictions': '#d65a6b', 'Boucliers et défense': '#5fc4a0', 'Contre-sorts': '#6fb0cf', 'Protections durables': '#5fc4a0', 'Soins': '#a7d8b8', 'Métamorphose': '#e8a27a', 'Nature, balais, créatures': '#a7d8b8' };
+  var KARMA = { heroique: ['Héroïque', 0, '#f0d28f'], bon: ['Bon', 25, '#5fc4a0'], neutre: ['Neutre', 50, '#a39d8e'], mauvais: ['Mauvais', 75, '#e0905a'], chaotique: ['Chaotique', 100, '#e8788a'] };
+  var FONCTIONS = { eleve: 'Élève', prefet: 'Préfet', prefete: 'Préfète', prefet_en_chef: 'Préfet en chef', prefete_en_chef: 'Préfète en chef', directeur: 'Directeur', directrice: 'Directrice', aucun: '—' };
+  var ANNEES = ['1re', '2e', '3e', '4e', '5e', '6e', '7e'];
+  function anLab(s) { return s.annee_min ? ANNEES[s.annee_min - 1].toUpperCase() + ' ANNÉE' : 'ÉVÉNEMENT'; }
+  var PAGES = [['identite', 'Identité'], ['grimoire', 'Grimoire'], ['inventaire', 'Inventaire'], ['baguette', 'Baguette et Patronus'], ['boutique', 'Boutique']];
+  var ANNEE_SANS_CURSUS = 7; // même hypothèse que le serveur (wrangler.toml)
+
+  /* ---------- Outils ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fr(n) { return Math.round(n).toLocaleString('fr-FR'); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function upper(s) { return String(s || '').toLocaleUpperCase('fr-FR'); }
+
+  /* ---------- API (ou démo) ---------- */
+  var demoDb = null;
+  function jeton() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setJeton(j) { try { if (j) localStorage.setItem(TOKEN_KEY, j); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* stockage refusé */ } }
+
+  function appel(methode, chemin, corps) {
+    if (DEMO) return demoAppel(methode, chemin, corps);
+    var h = { 'Content-Type': 'application/json' };
+    if (jeton()) h.Authorization = 'Bearer ' + jeton();
+    return fetch(API + chemin, { method: methode, headers: h, body: corps ? JSON.stringify(corps) : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { var e = new Error(j.erreur || j.error || j.message || ('Erreur ' + r.status)); e.statut = r.status; e.data = j; throw e; }
+          return j;
+        });
+      });
+  }
+
+  /* Mini-serveur de démonstration : mêmes formes de réponse que l'API, sans réseau. */
+  function demoCharger() {
+    if (demoDb) return Promise.resolve(demoDb);
+    return fetch(BASE + 'demo/catalogue.json').then(function (r) { return r.json(); }).then(function (cat) {
+      demoDb = {
+        cat: cat, points: 640, depense: 0, annee: 3,
+        possedes: { 'sort-lumos': 1, 'sort-wingardium-leviosa': 1, 'sort-expelliarmus': 1, 'sort-protego': 1 }
+      };
+      return demoDb;
+    });
+  }
+  function etat(s, d) {
+    if (d.possedes[s.id]) return { etat: 'maitrise', manques: [] };
+    var m = [];
+    if (s.interdit) m.push('Jamais accessible');
+    else if (s.evenement) m.push('Seulement par événement du staff');
+    else if (d.annee < s.annee_min) m.push('Année ' + s.annee_min);
+    return { etat: m.length ? 'verrouille' : 'eligible', manques: m };
+  }
+  function demoFiche(d) {
+    return {
+      uid: 3, prenom: 'Hermione', nom: 'Granger', alias: 'Hermione Granger', age: 21, groupe: 'Gryffondor', sang: 'Né-moldu', fonction: 'eleve', annee: d.annee,
+      karma: 'bon', allegeance: 'Réformiste', origine: 'Londres', patronus: 'Loutre',
+      motivation: 'Changer les choses de l’intérieur.',
+      resume: 'Née de parents moldus, entrée à Poudlard à dix-huit ans après son Année de Service. Elle passe ses soirées à la bibliothèque et ne laisse aucune règle sans l’avoir lue. Son plan : entrer au Ministère et y faire bouger les lignes, un dossier à la fois.',
+      citation: 'Maintenant, je vais me coucher ! Avant que l’un de vous ait une brillante idée pour nous faire tuer…',
+      traits: ['Studieuse', 'Loyale', 'Têtue', 'Perfectionniste', 'Courageuse'], faceclaim: 'Emma Watson', avatar_url: '',
+      baguette: { bois: 'Vigne', coeur: 'Fibre de cœur de dragon', longueur: '10 3/4 pouces' },
+      grimoire: d.cat.sorts.map(function (s) { return Object.assign({}, s, etat(s, d)); }),
+      bourse: { points: d.points, depense: d.depense, solde: Math.max(0, d.points - d.depense) }, inventaire: [], acces: 'proprietaire'
+    };
+  }
+  function demoAppel(methode, chemin, corps) {
+    return demoCharger().then(function (d) {
+      if (chemin === '/moi') return { uid: 3, pseudo: 'Hermione', staff: false, temporaire: false };
+      if (chemin.indexOf('/fiche') === 0) return demoFiche(d);
+      if (chemin === '/achat') {
+        var s = d.cat.sorts.filter(function (x) { return x.id === corps.id; })[0];
+        if (!s) throw Object.assign(new Error('Sort inconnu.'), { statut: 404 });
+        var e = etat(s, d);
+        if (e.etat === 'maitrise') throw Object.assign(new Error('Sort déjà maîtrisé.'), { statut: 409 });
+        if (e.etat === 'verrouille') throw Object.assign(new Error('Sort verrouillé : ' + e.manques.join(', ') + '.'), { statut: 403 });
+        if (d.points - d.depense < s.prix) throw Object.assign(new Error('Pas assez de gallions.'), { statut: 402 });
+        d.depense += s.prix; d.possedes[s.id] = 1;
+        return { ok: true, article: { type: 'sort', id: s.id, nom: s.nom, qte: 1 }, prix: s.prix, solde: d.points - d.depense };
+      }
+      throw new Error('Route inconnue en démo : ' + chemin);
+    });
+  }
+
+  /* ---------- État ---------- */
+  var root, stage, S = {
+    page: 'identite', fiche: null, moi: null, erreur: '', charge: true, login: false,
+    yearPop: 0, anime: {},
+    g: { f: 'all', yr: 0, q: '', sort: 'famille', pg: 0, sel: {}, dt: null, use: false, copied: false, rv: null, err: '' }
+  };
+
+  /* ---------- Calculs d'affichage ---------- */
+  function annee(f) { return f.annee > 0 ? f.annee : ANNEE_SANS_CURSUS; }
+  function grp(f) { return GROUPES[f.groupe] || { c: '#d9b36a', crest: 'Poudlard-4-maisons.png' }; }
+  function nomComplet(f) { return ((f.prenom || '') + ' ' + (f.nom || '')).trim() || f.alias || 'Sans nom'; }
+  function sortsPossibles(f) { return f.grimoire.filter(function (s) { return !s.interdit && !s.evenement; }); }
+  function prochainSort(f) {
+    var el = f.grimoire.filter(function (s) { return s.etat === 'eligible' && s.prix != null; }).sort(function (a, b) { return a.prix - b.prix; })[0];
+    if (el) return el;
+    var an = annee(f) + 1;
+    return f.grimoire.filter(function (s) { return s.etat === 'verrouille' && !s.interdit && !s.evenement && s.annee_min === an && s.prix != null; }).sort(function (a, b) { return a.prix - b.prix; })[0] || null;
+  }
+  function bourse(f) { return f.bourse && f.bourse.solde != null ? f.bourse.solde : null; }
+  function bourseTxt(f) { var b = bourse(f); return b == null ? '—' : fr(b); }
+
+  /* ---------- Morceaux communs ---------- */
+  function entete(f) {
+    var g = grp(f), staff = S.moi && S.moi.staff;
+    var avatar = f.avatar_url
+      ? '<img src="' + esc(f.avatar_url) + '" alt="' + esc(nomComplet(f)) + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 18%;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px #d9b36a,0 0 18px rgba(217,179,106,.28),0 6px 16px rgba(0,0,0,.55)">'
+      : '<span style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#1a160f;font:500 20px Cinzel,serif;color:#f0d28f;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px #d9b36a">' + esc((f.prenom || '?')[0]) + '</span>';
+    return '<header style="position:absolute;left:64px;right:64px;top:10px;display:flex;align-items:center;justify-content:space-between;z-index:5">' +
+      '<div style="display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:22px;font-weight:600;letter-spacing:.22em;color:#f4efe0">REVELIO</span><span style="width:1px;height:20px;background:rgba(217,179,106,.4)"></span><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.24em;color:#d9b36a">FICHE TECHNIQUE</span></div>' +
+      '<div style="position:relative;top:6px;display:flex;align-items:center;gap:18px">' +
+      (staff ? '<span class="mo" style="padding:5px 12px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.16em;color:#e8a27a;box-shadow:inset 0 0 0 1px rgba(232,162,122,.5)">VUE MODÉRATION</span>' : '') +
+      '<div style="text-align:right"><div class="ci" style="font-size:16px;letter-spacing:.1em;color:#f0d28f">' + esc(nomComplet(f)) + '</div><div class="mo" style="margin-top:4px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:' + g.c + '">' + esc(g.maison ? f.groupe + ' · ' + ANNEES[annee(f) - 1] + ' année' : (f.groupe || '') + ' · Faction') + '</div></div>' +
+      '<div style="position:relative;width:48px;height:48px;flex:none">' + avatar +
+      '<span style="position:absolute;right:-9px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:#0b0a08;box-shadow:0 0 0 1px rgba(217,179,106,.7);display:flex;align-items:center;justify-content:center"><img src="' + CRESTS + g.crest + '" alt="" style="width:18px;height:18px;object-fit:contain"></span></div></div></header>';
+  }
+  function menu(f) {
+    var compte = { grimoire: f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).length + ' sorts', inventaire: (f.inventaire ? f.inventaire.reduce(function (a, o) { return a + o.qte; }, 0) : 0) + ' objets' };
+    return '<nav aria-label="Pages de la fiche technique" style="position:absolute;left:64px;right:64px;top:68px;display:flex;gap:6px;border-bottom:1px solid rgba(217,179,106,.18);z-index:5">' +
+      PAGES.map(function (p) {
+        var on = S.page === p[0], c = compte[p[0]] || '';
+        return '<a href="#" data-a="page" data-v="' + p[0] + '" style="display:flex;align-items:center;padding:12px 16px;margin-bottom:-1px;border-bottom:2px solid ' + (on ? '#d9b36a' : 'transparent') + ';color:' + (on ? '#f4efe0' : '#a39d8e') + '"><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">' + p[1] + '</span>' +
+          (c ? '<span style="margin-left:8px;padding:2px 8px;border-radius:999px;font-size:10.5px;background:rgba(255,255,255,.07);color:#b4ad9c">' + c + '</span>' : '') + '</a>';
+      }).join('') + '</nav>';
+  }
+  function bourseBloc(f, taille) {
+    return '<div style="display:flex;align-items:center;gap:12px"><img src="' + BASE + 'img/gallions.png" alt="" style="height:' + (taille ? 56 : 50) + 'px;width:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))"><div style="text-align:' + (taille ? 'left' : 'right') + '"><div class="lb">Bourse</div><div class="ci" style="margin-top:' + (taille ? 6 : 3) + 'px;font-size:' + (taille ? 28 : 24) + 'px;color:#f4efe0">' + bourseTxt(f) + '<span style="margin-left:5px;font-size:' + (taille ? 14 : 13) + 'px;color:#f0d28f">G</span></div></div></div>';
+  }
+
+  /* ---------- Page Identité ---------- */
+  function identite(f) {
+    var g = grp(f), k = KARMA[f.karma] || KARMA.neutre, an = annee(f), faction = !g.maison;
+    var champs = [['Sang', f.sang], ['Âge', f.age ? f.age + ' ans' : ''], ['Fonction', FONCTIONS[f.fonction] || f.fonction], ['Allégeance', f.allegeance], ['Origine', f.origine], ['Patronus', f.patronus]].filter(function (c) { return c[1]; });
+    var traits = (f.traits || []).map(function (t) { return '<span style="padding:6px 14px;border-radius:999px;font:600 12px Montserrat,sans-serif;letter-spacing:.06em;color:#f0d28f;box-shadow:inset 0 0 0 1px rgba(217,179,106,.5);background:rgba(217,179,106,.07)">' + esc(t) + '</span>'; }).join('');
+    var portrait = f.avatar_url ? '<img src="' + esc(f.avatar_url) + '" alt="Portrait de ' + esc(nomComplet(f)) + '" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block">' : '<div style="width:100%;height:100%;background:#15110b"></div>';
+    var h = '';
+    h += '<div class="rise" style="animation-delay:.2s;position:absolute;left:64px;top:140px;width:236px;height:296px;padding:14px;background:rgba(255,255,255,.045);box-shadow:0 30px 70px rgba(0,0,0,.7)">' +
+      '<span aria-hidden="true" style="position:absolute;left:-7px;top:-7px;width:26px;height:26px;border-left:2px solid #d9b36a;border-top:2px solid #d9b36a"></span>' +
+      '<span aria-hidden="true" style="position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-right:2px solid #d9b36a;border-bottom:2px solid #d9b36a"></span>' +
+      '<div style="position:relative;width:100%;height:100%;overflow:hidden">' + portrait + '</div></div>';
+    if (f.motivation) h += '<div class="rise" style="animation-delay:.45s;position:absolute;left:64px;top:462px;width:236px"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-size:24px;font-style:italic;line-height:1.25;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+    if (f.citation) h += '<p class="rise" style="animation-delay:.3s;position:absolute;left:1100px;top:140px;width:432px;margin:0;font-family:Poppins,sans-serif;font-style:italic;font-weight:300;font-size:17px;line-height:1.5;color:#f4efe0">«&nbsp;' + esc(f.citation) + '&nbsp;»</p>';
+    if (traits) h += '<div class="rise" style="animation-delay:.35s;position:absolute;left:340px;top:156px;width:690px;display:flex;flex-wrap:wrap;gap:8px" aria-label="Traits de caractère">' + traits + '</div>';
+    if (f.resume) h += '<section class="rise" style="animation-delay:.4s;position:absolute;left:340px;top:210px;width:690px"><div class="lb"><span class="dm"></span>Résumé</div><p style="margin:8px 0 0;font-family:Poppins,sans-serif;font-weight:400;font-size:14.5px;line-height:1.6;color:#e2dccd">' + esc(f.resume) + '</p></section>';
+    h += '<div class="rise" style="animation-delay:.6s;position:absolute;left:340px;top:336px;width:420px"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="lb"><span class="dm"></span>Karma</div><span class="ci" style="font-size:20px;color:' + k[2] + '">' + k[0] + '</span></div>' +
+      '<div style="position:relative;height:5px;margin-top:14px;border-radius:3px;background:linear-gradient(90deg,#f0d28f 0%,#5fc4a0 25%,#8a8577 50%,#e0905a 75%,#e8788a 100%)"><span class="mk" style="position:absolute;left:' + k[1] + '%;top:-6px;width:17px;height:17px;margin-left:-8px;transform:rotate(45deg);background:#0b0a08;border:2px solid #f4efe0"></span></div>' +
+      '<div class="mo" style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#c4bdac"><span>HÉROÏQUE</span><span>BON</span><span>NEUTRE</span><span>MAUVAIS</span><span>CHAOTIQUE</span></div></div>';
+    h += '<section style="position:absolute;left:1100px;right:68px;top:264px"><dl class="rise" style="animation-delay:.5s;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px">' +
+      champs.map(function (c) { return '<div style="padding-top:10px;border-top:1px solid rgba(217,179,106,.28)"><dt class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">' + upper(c[0]) + '</dt><dd class="ci" style="margin:5px 0 0;font-size:21px;font-weight:500;letter-spacing:.02em;color:#fff">' + esc(c[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<div class="rise" style="animation-delay:.65s;display:flex;align-items:center;gap:16px;margin-top:' + (faction ? 60 : 24) + 'px;' + (faction ? 'justify-content:flex-end;text-align:right' : '') + '">' +
+      (faction ? '' : '<img src="' + CRESTS + g.crest + '" alt="Blason de ' + esc(f.groupe) + '" style="height:44px;width:auto">') +
+      '<div><div class="mo" style="font-size:12px;font-weight:700;letter-spacing:.18em;color:' + g.c + '">' + esc(upper(g.maison ? 'Maison ' + f.groupe : f.groupe)) + '</div>' + (f.faceclaim ? '<div class="gr" style="margin-top:3px;font-size:17px;font-style:italic;color:#e2dccd">Faceclaim : ' + esc(f.faceclaim) + '</div>' : '') + '</div>' +
+      (faction ? '<img src="' + CRESTS + g.crest + '" alt="Écusson de ' + esc(f.groupe) + '" style="height:44px;width:auto">' : '') + '</div></section>';
+    /* le parcours, en bas */
+    var next = prochainSort(f), pop = '';
+    if (S.yearPop && !faction) {
+      var ys = f.grimoire.filter(function (s) { return !s.interdit && !s.evenement && s.annee_min === S.yearPop; });
+      pop = '<div class="rise" style="position:absolute;left:64px;bottom:128px;width:580px;padding:20px 24px;border-radius:16px;background:rgba(10,9,7,.95);box-shadow:inset 0 0 1px 1px rgba(217,179,106,.3),0 24px 60px rgba(0,0,0,.6);z-index:6"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ci" style="font-size:20px;color:#f4efe0">' + ANNEES[S.yearPop - 1] + ' année</span><button type="button" data-a="year" data-v="0" style="background:none;border:0;border-bottom:1px solid #d9b36a;padding:0 0 2px;font:600 10px Montserrat,sans-serif;letter-spacing:.14em;color:#f0d28f">FERMER</button></div><div class="mo" style="margin-top:6px;font-size:10px;font-weight:700;letter-spacing:.2em;color:#d9b36a">+' + ys.length + ' SORTS S’OUVRENT</div><p class="gr" style="margin:10px 0 0;font-size:17px;line-height:1.45;color:#ddd7c8">' + esc(ys.slice(0, 8).map(function (s) { return s.nom; }).join(', ')) + (ys.length > 8 ? '…' : '') + '</p></div>';
+    }
+    var frise = '';
+    if (faction) {
+      frise = '<div style="flex:1;min-width:0"><div class="lb">Statut</div><p style="margin:8px 0 0;font-size:13.5px;line-height:1.5;color:#cfc9ba">Personnage hors cursus : tous les sorts du grimoire sont accessibles.</p></div>';
+    } else {
+      var nodes = '';
+      for (var y = 1; y <= 7; y++) {
+        var past = y < an, now = y === an, nxt = y === an + 1, on = S.yearPop === y;
+        nodes += '<div style="flex:0 0 auto;width:46px;display:flex;flex-direction:column;align-items:center;gap:7px"><button type="button" class="yn" data-a="year" data-v="' + (on ? 0 : y) + '" aria-label="Voir ce que débloque la ' + ANNEES[y - 1] + ' année" style="display:flex;flex-direction:column;align-items:center;gap:7px;width:46px;padding:0;border:0;background:none"><span class="yd' + (nxt ? ' pulse' : '') + '" style="display:block;width:' + (now ? 16 : 12) + 'px;height:' + (now ? 16 : 12) + 'px;transform:rotate(45deg);border:1px solid #d9b36a;background:' + (past || now || on ? '#f0d28f' : '#0b0a08') + ';' + (now ? 'box-shadow:0 0 16px rgba(240,210,143,.8)' : '') + '"></span><span class="mo" style="font-size:11.5px;font-weight:700;letter-spacing:.08em;color:' + (now || on ? '#f4efe0' : nxt ? '#f0d28f' : '#b4ad9c') + '">' + ANNEES[y - 1] + '</span></button></div>';
+        if (y < 7) nodes += '<div style="flex:1;min-width:0;align-self:flex-start;margin-top:7px"><span style="display:block;height:2px;background:rgba(255,255,255,.14)"><span class="gf" style="display:block;height:2px;background:linear-gradient(90deg,#d9b36a,#f0d28f);width:' + (y < an ? 100 : 0) + '%"></span></span></div>';
+      }
+      frise = '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lb">Parcours universitaire</span><span style="font-size:13px;color:#cfc9ba">' + (bourse(f) == null ? '' : '<b class="ci" style="font-weight:500;color:#f4efe0">' + fr(f.bourse.points) + '</b> gallions gagnés') + '</span></div><div style="display:flex;align-items:center;margin-top:16px">' + nodes + '</div></div>';
+    }
+    h += pop + '<section class="rise" style="animation-delay:.8s;position:absolute;left:64px;right:64px;bottom:28px;height:92px;display:flex;align-items:center;gap:34px;padding:0 30px;border-radius:16px;background:rgba(10,9,7,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">' + frise +
+      '<span style="width:1px;height:50px;background:rgba(255,255,255,.12)"></span>' + bourseBloc(f, true) +
+      '<div><div class="lb">Prochain sort</div>' + (next ? '<div class="gr" style="margin-top:4px;font-size:22px;color:#f4efe0">' + esc(next.nom) + '</div><div style="font-size:13px;color:#cfc9ba">' + next.prix + ' G · ' + ANNEES[next.annee_min - 1] + ' année</div>' : '<div class="gr" style="margin-top:4px;font-size:22px;color:#f4efe0">—</div>') + '</div>' +
+      '<a href="#" class="bt" data-a="page" data-v="grimoire">Aller au grimoire</a></section>';
+    return h;
+  }
+
+  /* ---------- Page Grimoire ---------- */
+  function lignes(f) {
+    return f.grimoire.map(function (s) {
+      return Object.assign({}, s, { st: s.etat === 'maitrise' ? 'own' : s.etat === 'eligible' && s.prix != null ? 'avail' : 'lock' });
+    });
+  }
+  function bbcode(s) { return '[sort=' + s.nom + '|' + s.famille + '|' + (s.annee_min ? ANNEES[s.annee_min - 1] + ' année' : 'Événement') + ']' + (s.court || '') + '[/sort]'; }
+  function grimoire(f) {
+    var G = S.g, an = annee(f), all = lignes(f), q = G.q.trim().toLocaleLowerCase('fr-FR');
+    var nOwn = all.filter(function (s) { return s.st === 'own'; }).length;
+    var acces = sortsPossibles(f).filter(function (s) { return s.annee_min <= an; }).length;
+    var test = { all: function () { return true; }, own: function (s) { return s.st === 'own'; }, avail: function (s) { return s.st === 'avail'; }, lock: function (s) { return s.st === 'lock'; } }[G.f];
+    var list = all.filter(test).filter(function (s) { return !G.yr || s.annee_min === G.yr; }).filter(function (s) { return !q || (s.nom + ' ' + (s.court || '') + ' ' + s.famille).toLocaleLowerCase('fr-FR').indexOf(q) >= 0; });
+    list.sort(function (a, b) { return G.sort === 'famille' ? a.famille.localeCompare(b.famille, 'fr') || (a.annee_min || 9) - (b.annee_min || 9) || a.nom.localeCompare(b.nom, 'fr') : G.sort === 'nom' ? a.nom.localeCompare(b.nom, 'fr') : G.sort === 'prix' ? (a.prix || 0) - (b.prix || 0) : a.annee_min - b.annee_min || a.nom.localeCompare(b.nom, 'fr'); });
+    var nPg = Math.max(1, Math.ceil(list.length / 12)), pg = Math.min(G.pg, nPg - 1);
+    var selIds = Object.keys(G.sel).filter(function (k) { return G.sel[k]; }), total = 0;
+    selIds.forEach(function (id) { var s = all.filter(function (x) { return x.id === id; })[0]; if (s) total += s.prix; });
+    var solde = bourse(f), ok = selIds.length > 0 && solde != null && total <= solde;
+    var h = '';
+    /* compteurs + filtres */
+    h += '<section class="rise" style="animation-delay:.2s;position:absolute;left:64px;right:64px;top:140px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px"><div style="display:flex;gap:34px">' +
+      '<div><div class="ci" style="font-size:44px;line-height:1;color:#f0d28f">' + nOwn + '</div><div class="lb" style="margin-top:8px;color:#c4bdac">Sorts appris</div><div style="margin-top:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.1)"><div style="height:3px;border-radius:2px;background:linear-gradient(90deg,#b98a3a,#f0d28f);width:' + Math.min(100, Math.round(nOwn / Math.max(1, acces) * 100)) + '%;transition:width .8s"></div></div></div>' +
+      '<div><div class="ci" style="font-size:44px;line-height:1;color:#f4efe0">' + acces + '</div><div class="lb" style="margin-top:8px;color:#c4bdac">Accessibles en ' + ANNEES[an - 1] + ' année</div></div>' +
+      '<div><div class="ci" style="font-size:44px;line-height:1;color:#8f897b">' + all.length + '</div><div class="lb" style="margin-top:8px;color:#c4bdac">Au total</div></div></div>' +
+      '<div role="tablist" aria-label="Filtrer les sorts" style="position:relative;top:-22px;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(217,179,106,.25)">' +
+      [['all', 'Tous'], ['own', 'Appris'], ['avail', 'Disponibles'], ['lock', 'Verrouillés']].map(function (x) { var on = G.f === x[0]; return '<button type="button" role="tab" class="ch" data-a="gf" data-v="' + x[0] + '" style="padding:9px 17px;border:0;border-radius:999px;font:700 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;' + (on ? 'background:rgba(217,179,106,.2);color:#f0d28f;box-shadow:inset 0 0 0 1px rgba(217,179,106,.7)' : 'background:transparent;color:#a39d8e') + '">' + x[1] + '</button>'; }).join('') + '</div></section>';
+    /* barre d'outils : années, recherche, tri, pages */
+    h += '<section class="rise" style="animation-delay:.3s;position:absolute;left:64px;right:64px;top:222px;height:40px;display:flex;align-items:center;gap:0;z-index:3">';
+    for (var k = 0; k <= 7; k++) {
+      var on = G.yr === k, reach = k <= an, line = reach ? 'rgba(217,179,106,.55)' : 'rgba(255,255,255,.14)';
+      var dm = k ? '<span style="display:inline-block;flex:none;width:' + (on ? 10 : 8) + 'px;height:' + (on ? 10 : 8) + 'px;margin-right:9px;transform:rotate(45deg);background:' + (reach ? (on ? '#f0d28f' : '#d9b36a') : 'transparent') + ';box-shadow:' + (reach ? (on ? '0 0 0 3px rgba(240,210,143,.28),0 0 14px rgba(240,210,143,.7)' : k === an ? '0 0 0 3px rgba(217,179,106,.22)' : 'none') : 'inset 0 0 0 1px rgba(255,255,255,.3)') + '"></span>' : '';
+      h += '<button type="button" class="ch" data-a="gy" data-v="' + k + '" style="display:flex;align-items:center;height:' + (k ? 34 : 30) + 'px;padding:0 ' + (k ? '14px 0 30px' : '18px') + ';margin-right:' + (k ? 0 : 6) + 'px;border:0;border-radius:' + (k ? 0 : 999) + 'px;background:' + (k ? 'linear-gradient(' + line + ',' + line + ') 0 50%/22px 1px no-repeat' : on ? 'rgba(217,179,106,.18)' : 'transparent') + ';font:700 11px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:' + (on ? '#f0d28f' : reach ? '#c4bdac' : '#6f6a5f') + (k ? '' : ';box-shadow:inset 0 0 0 1px ' + (on ? 'rgba(217,179,106,.8)' : 'rgba(217,179,106,.3)')) + '">' + dm + (k ? ANNEES[k - 1] : 'Toutes') + '</button>';
+    }
+    var arrow = function (en) { return 'width:34px;height:34px;border:0;border-radius:50%;font:400 20px/1 Poppins,sans-serif;background:rgba(255,255,255,.07);color:#e2dccd;' + (en ? '' : 'opacity:.3;cursor:not-allowed'); };
+    h += '<span style="flex:1"></span><label style="position:relative;top:-18px;margin-left:8px;display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"><span style="color:#d9b36a;font-size:14px">⌕</span><input type="text" id="rvf-q" value="' + esc(G.q) + '" placeholder="Rechercher un sort" aria-label="Rechercher un sort" style="width:190px;border:0;outline:0;background:transparent;color:#f4efe0;font:400 13px Poppins,sans-serif"></label>' +
+      '<button type="button" class="ch" data-a="gs" style="position:relative;top:-18px;margin-left:8px;height:36px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:600 11.5px Montserrat,sans-serif;letter-spacing:.08em;color:#e2dccd">Tri : ' + { famille: 'famille', annee: 'année', nom: 'nom', prix: 'prix' }[G.sort] + '</button>' +
+      '<div style="position:relative;top:-18px;display:flex;align-items:center;gap:4px;margin-left:6px"><button type="button" data-a="gp" data-v="-1" aria-label="Page précédente" style="' + arrow(pg > 0) + '">‹</button><span class="mo" style="min-width:54px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#c4bdac">' + (pg + 1) + ' / ' + nPg + '</span><button type="button" data-a="gp" data-v="1" aria-label="Page suivante" style="' + arrow(pg < nPg - 1) + '">›</button></div></section>';
+    /* grille */
+    h += '<section aria-label="Sorts" style="position:absolute;left:64px;right:64px;top:278px;height:372px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:116px;gap:12px;align-content:start;overflow:hidden">';
+    list.slice(pg * 12, pg * 12 + 12).forEach(function (s, i) {
+      var col = FAMILLES[s.famille] || '#d9b36a', sel = !!G.sel[s.id];
+      var lab = { own: 'APPRIS', avail: sel ? '✓ SÉLECTIONNÉ · ' + s.prix + ' G' : s.prix + ' G', lock: '🔒 ' + (s.interdit ? 'INTERDIT' : s.evenement ? 'ÉVÉNEMENT' : anLab(s)) }[s.st];
+      var badge = 'font:700 11px Montserrat,sans-serif;letter-spacing:.1em;padding:4px 10px;border-radius:999px;' + (sel ? 'background:#f0d28f;color:#1a1409' : s.st === 'own' ? 'background:#d9b36a;color:#1a1409' : s.st === 'avail' ? 'color:#f0d28f;box-shadow:inset 0 0 0 1px #d9b36a' : 'color:#b4ad9c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)');
+      h += '<article class="rise sc" data-a="gd" data-v="' + esc(s.id) + '" style="animation-delay:' + (0.3 + i * 0.03) + 's;display:flex;flex-direction:column;padding:12px 18px;border-radius:12px;cursor:pointer;background:' + (sel ? 'rgba(217,179,106,.16)' : s.st === 'own' ? 'rgba(217,179,106,.08)' : 'rgba(255,255,255,.035)') + ';box-shadow:inset 0 0 0 ' + (sel ? '2px #f0d28f' : '1px ' + (s.st === 'own' ? 'rgba(217,179,106,.45)' : 'rgba(255,255,255,.09)')) + ';' + (s.st === 'lock' ? 'opacity:.78;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 10px)' : '') + '">' +
+        '<span aria-hidden="true" style="position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,' + col + ',transparent 75%);opacity:' + (s.st === 'lock' ? '.35' : '.9') + '"></span>' +
+        '<div style="position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="ci" style="font-size:19px;color:' + (s.st === 'lock' ? '#8f897b' : s.st === 'own' ? '#f0d28f' : '#f4efe0') + '">' + esc(s.nom) + '</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#c4bdac;white-space:nowrap">' + anLab(s) + '</span></div>' +
+        '<div style="position:relative;margin-top:4px;font-family:Poppins,sans-serif;font-weight:300;font-size:13px;font-style:italic;line-height:1.35;color:#d8d2c3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(s.court || 'Description à venir.') + '</div>' +
+        '<div style="position:relative;margin-top:auto;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center"><span style="margin-right:8px;font-size:8px;color:' + col + '">◆</span><span class="mo" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:700;letter-spacing:.1em;color:#c4bdac">' + esc(upper(s.famille)) + '</span></span><span style="' + badge + '">' + lab + '</span></div></article>';
+    });
+    if (!list.length) h += '<div style="grid-column:1/-1;padding:60px 0;text-align:center;font-size:15px;color:#a39d8e">Aucun sort ne correspond à ta recherche.</div>';
+    h += '</section>';
+    /* barre du bas */
+    var reste = !selIds.length ? 'Choisis des sorts disponibles' : solde == null ? 'Bourse indisponible pour le moment' : total <= solde ? 'Il te restera ' + fr(solde - total) + ' G' : 'Bourse insuffisante : il manque ' + fr(total - solde) + ' G';
+    h += '<section class="rise" style="animation-delay:.8s;position:absolute;left:64px;right:64px;bottom:28px;height:72px;display:flex;align-items:center;gap:30px;padding:0 30px;border-radius:16px;background:rgba(10,9,7,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">' +
+      '<div style="flex:1"><div class="lb">Sélection</div><div style="margin-top:4px;font-size:15px;color:#f4efe0"><span class="ci" style="font-size:22px">' + selIds.length + '</span> ' + (selIds.length > 1 ? 'sorts sélectionnés' : 'sort sélectionné') + ' <span style="color:#a39d8e">·</span> total <span class="ci" style="font-size:22px;color:#f0d28f">' + fr(total) + '</span><span style="margin-left:4px;font-size:13px;color:#f0d28f">G</span><span style="margin-left:14px;font-size:13px;color:' + (selIds.length && solde != null && total > solde ? '#e8788a' : '#a39d8e') + '">' + reste + '</span>' + (G.err ? '<span style="margin-left:14px;font-size:13px;color:#e8788a">' + esc(G.err) + '</span>' : '') + '</div></div>' +
+      bourseBloc(f) + '<button type="button" class="bt" data-a="gb"' + (ok ? '' : ' disabled') + '>Acheter la sélection</button></section>';
+    /* révélation d'achat */
+    if (G.rv) {
+      h += '<div data-a="grv" class="vq" style="position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(24,18,8,.96),rgba(5,4,3,.985));cursor:pointer"><div class="pop" style="position:relative;width:900px;text-align:center"><span class="ring"></span><span class="ring" style="animation-delay:.25s"></span>' +
+        '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.28em;color:#d9b36a">' + (G.rv.noms.length > 1 ? 'SORTS AJOUTÉS À TON GRIMOIRE' : 'SORT AJOUTÉ À TON GRIMOIRE') + '</div><div class="ci" style="margin-top:10px;font-size:34px;font-weight:500;letter-spacing:.05em;color:#f4efe0">' + G.rv.noms.length + (G.rv.noms.length > 1 ? ' nouveaux sorts' : ' nouveau sort') + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:30px">' + G.rv.cartes.map(function (c, i) { return '<div class="cd" style="width:260px;padding:18px 20px;border-radius:14px;text-align:left;background:rgba(217,179,106,.1);box-shadow:inset 0 0 0 1px rgba(240,210,143,.55),0 0 34px rgba(240,210,143,.18);animation-delay:' + (0.35 + i * 0.18) + 's"><div class="ci" style="font-size:20px;color:#f0d28f">' + esc(c.nom) + '</div><div style="margin-top:6px;font-weight:300;font-style:italic;font-size:13.5px;line-height:1.4;color:#d8d2c3">' + esc(c.court || '') + '</div><div class="mo" style="margin-top:12px;font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#a7d8b8">✓ AJOUTÉ AU GRIMOIRE</div></div>'; }).join('') + '</div>' +
+        '<div style="margin-top:26px;font-size:14px;color:#cfc9ba">−' + fr(G.rv.prix) + ' G <span style="color:#a39d8e">·</span> bourse : <b style="font-weight:600;color:#f0d28f">' + (solde == null ? '—' : fr(solde)) + ' G</b></div><div class="mo" style="margin-top:22px;font-size:10px;letter-spacing:.2em;color:#8f897b">CLIQUE POUR FERMER</div></div></div>';
+    }
+    /* détail d'un sort */
+    var d = G.dt ? all.filter(function (s) { return s.id === G.dt; })[0] : null;
+    if (d) {
+      var dsel = !!G.sel[d.id];
+      h += '<div class="vq" style="position:absolute;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(24,18,8,.94),rgba(5,4,3,.975))"><div class="pop" style="position:relative;width:760px;padding:34px 48px 30px;border-radius:20px;background:rgba(14,13,10,.92);box-shadow:inset 0 0 0 1px rgba(217,179,106,.4),0 40px 100px rgba(0,0,0,.7)">' +
+        '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#d9b36a">' + esc(d.famille) + ' · ' + (d.annee_min ? ANNEES[d.annee_min - 1] + ' année' : 'Événement') + '</div>' +
+        '<div class="ci" style="margin-top:12px;font-size:44px;font-weight:500;letter-spacing:.05em;color:#f4efe0">' + esc(d.nom) + '</div>' +
+        '<p style="margin:18px 0 0;font-weight:300;font-size:16.5px;line-height:1.7;color:#e2dccd">' + esc(d.long || d.court || 'Description à venir.') + '</p>' +
+        (d.remarque ? '<p style="margin:10px 0 0;font-size:13.5px;color:#a39d8e">' + esc(d.remarque) + '</p>' : '') +
+        '<div style="display:flex;gap:44px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(217,179,106,.28)">' +
+        '<div><div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">ÉTAT</div><div class="ci" style="margin-top:6px;font-size:20px;color:#f4efe0">' + (d.st === 'own' ? 'Appris' : d.st === 'avail' ? (dsel ? 'Dans ta sélection' : 'Disponible') : 'Verrouillé') + '</div></div>' +
+        '<div><div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">PRIX</div><div class="ci" style="margin-top:6px;font-size:20px;color:#f0d28f">' + (d.st === 'own' ? 'Déjà dans ton grimoire' : d.prix == null ? 'Non vendu' : d.prix + ' gallions') + '</div></div>' +
+        '<div><div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">ANNÉE REQUISE</div><div class="ci" style="margin-top:6px;font-size:20px;color:#f4efe0">' + (d.annee_min ? ANNEES[d.annee_min - 1] + ' année' : 'Événement') + '</div></div></div>' +
+        (d.st === 'lock' && d.manques && d.manques.length ? '<p style="margin:16px 0 0;font-size:13.5px;color:#e8a27a">' + esc(d.manques.join(' · ')) + '.</p>' : '') +
+        (G.use && d.st === 'own' ? '<div style="margin-top:22px"><div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">BALISE À COLLER DANS TON RP</div><pre style="margin:10px 0 0;padding:14px 16px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3);font:400 13px/1.55 Menlo,Consolas,monospace;color:#e2dccd;white-space:pre-wrap;word-break:break-word;user-select:all">' + esc(bbcode(d)) + '</pre><div class="mo" style="margin-top:16px;font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">APERÇU DANS TON RP</div>' +
+          '<div style="margin-top:10px;padding:20px 24px 18px;border-left:2px solid #d9b36a;background:linear-gradient(90deg,rgba(217,179,106,.08),rgba(217,179,106,0) 85%)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px"><div style="font:500 22px/1.1 Cinzel,serif;letter-spacing:.14em;color:#f0d28f">' + esc(upper(d.nom)) + '</div><div style="font:500 10px Montserrat,sans-serif;letter-spacing:.2em;color:#a39d8e;white-space:nowrap">' + esc(upper(d.famille)) + ' · ' + anLab(d) + '</div></div><div style="margin-top:12px;font:italic 400 14px/1.6 Poppins,sans-serif;color:#e2dccd">' + esc(d.court || '') + '</div><div style="margin-top:14px;font:500 9.5px Montserrat,sans-serif;letter-spacing:.18em;color:#7d776a">' + esc(upper(nomComplet(f))) + '</div></div></div>' : '') +
+        '<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:30px"><button type="button" class="ch" data-a="gdc" style="padding:13px 26px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);font:700 11px Montserrat,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e8e4d8">Fermer</button>' +
+        (d.st === 'own' ? '<button type="button" class="bt" data-a="gu">' + (G.copied ? '✓ Balise copiée' : G.use ? 'Copier la balise' : 'Utiliser dans un RP') + '</button>' : '') +
+        (d.st === 'avail' ? '<button type="button" class="bt" data-a="gt" data-v="' + esc(d.id) + '">' + (dsel ? 'Retirer de la sélection' : 'Ajouter à la sélection · ' + d.prix + ' G') + '</button>' : '') + '</div></div></div>';
+    }
+    return h;
+  }
+
+  function bientot(titre) {
+    return '<div class="rise" style="position:absolute;left:64px;right:64px;top:240px;text-align:center"><div class="ci" style="font-size:44px;color:#f4efe0">' + titre + '</div><p style="margin:16px 0 0;font-size:16px;color:#a39d8e">Cette page arrive bientôt.</p></div>';
+  }
+
+  /* ---------- Rendu ---------- */
+  function ecran() {
+    var f = S.fiche;
+    if (S.charge) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">Chargement de la fiche…</div>';
+    if (S.login) return connexion();
+    if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    return entete(f) + menu(f) + contenu;
+  }
+  function connexion() {
+    return '<div style="position:absolute;left:50%;top:230px;width:420px;margin-left:-210px;text-align:center"><div class="ci" style="font-size:30px;letter-spacing:.2em;color:#f4efe0">REVELIO</div><div class="mo" style="margin-top:8px;font-size:10.5px;font-weight:700;letter-spacing:.24em;color:#d9b36a">FICHE TECHNIQUE</div>' +
+      '<form id="rvf-login" style="margin-top:36px;display:flex;flex-direction:column;gap:14px;text-align:left"><input name="pseudo" placeholder="Pseudo ou numéro de membre" autocomplete="username" style="padding:14px 18px;border:0;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3);color:#f4efe0;font:400 14px Poppins,sans-serif;outline:0"><input name="mdp" type="password" placeholder="Mot de passe de la fiche" autocomplete="current-password" style="padding:14px 18px;border:0;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3);color:#f4efe0;font:400 14px Poppins,sans-serif;outline:0">' +
+      (S.erreur ? '<div style="font-size:13px;color:#e8788a">' + esc(S.erreur) + '</div>' : '') + '<button type="submit" class="bt" style="justify-content:center">Ouvrir ma fiche</button></form></div>';
+  }
+  function echelle() {
+    var w = root.clientWidth || 1600, k = w / 1600;
+    stage.style.transform = 'scale(' + k + ')';
+    root.style.height = Math.round(780 * k) + 'px';
+  }
+  function render() {
+    var champ = document.activeElement && document.activeElement.id === 'rvf-q' ? document.activeElement : null, pos = champ ? champ.selectionStart : 0;
+    var cle = S.page + (S.login ? ':login' : '');
+    root.classList.toggle('rvf-still', !!S.anime[cle]);
+    stage.innerHTML = ecran();
+    S.anime[cle] = true;
+    if (champ) { var n = $('#rvf-q', stage); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* champ sans sélection */ } } }
+    root.dispatchEvent(new CustomEvent('rvf:rendu'));
+  }
+
+  /* ---------- Actions ---------- */
+  function charger() {
+    S.charge = true; render();
+    var uid = CFG.uid || (/[?&]uid=(\d+)/.exec(location.search) || [])[1];
+    var etape = DEMO || jeton() ? appel('GET', '/moi').then(function (m) { S.moi = m; return uid || m.uid; }) : Promise.resolve(uid || null);
+    return etape.then(function (id) {
+      if (!id) { S.charge = false; S.login = true; S.erreur = ''; return null; }
+      return appel('GET', '/fiche?uid=' + encodeURIComponent(id)).then(function (f) { S.fiche = f; S.login = false; S.charge = false; });
+    }).catch(function (e) {
+      S.charge = false;
+      if (e.statut === 401 || e.statut === 403) { setJeton(''); S.moi = null; S.login = true; S.erreur = e.statut === 401 ? '' : e.message; } else { S.erreur = e.message; }
+    }).then(render);
+  }
+  function acheter() {
+    var G = S.g, f = S.fiche, ids = Object.keys(G.sel).filter(function (k) { return G.sel[k]; }), faits = [], prix = 0;
+    G.err = '';
+    var suite = Promise.resolve();
+    ids.forEach(function (id) { suite = suite.then(function () { return appel('POST', '/achat', { type: 'sort', id: id, qte: 1 }).then(function (r) { faits.push(id); prix += r.prix; }); }); });
+    suite.catch(function (e) { G.err = e.message; }).then(function () {
+      var cartes = f.grimoire.filter(function (s) { return faits.indexOf(s.id) >= 0; });
+      return appel('GET', '/fiche?uid=' + f.uid).then(function (nf) { S.fiche = nf; }).catch(function () { /* on garde l'ancienne fiche */ }).then(function () {
+        faits.forEach(function (id) { delete G.sel[id]; });
+        if (faits.length) { G.rv = { noms: cartes.map(function (c) { return c.nom; }), cartes: cartes, prix: prix }; clearTimeout(G.t); G.t = setTimeout(function () { G.rv = null; render(); }, 4800); }
+        render();
+      });
+    });
+  }
+  function copier(texte) {
+    try { if (navigator.clipboard) return navigator.clipboard.writeText(texte); } catch (e) { /* repli ci-dessous */ }
+    var t = document.createElement('textarea'); t.value = texte; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) { /* refusé */ } document.body.removeChild(t);
+  }
+  function clic(e) {
+    var el = e.target.closest && e.target.closest('[data-a]'); if (!el || !stage.contains(el)) return;
+    var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), G = S.g;
+    if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; }
+    else if (a === 'year') S.yearPop = +v;
+    else if (a === 'gf') { G.f = v; G.pg = 0; }
+    else if (a === 'gy') { G.yr = +v; G.pg = 0; }
+    else if (a === 'gs') { G.sort = { famille: 'annee', annee: 'nom', nom: 'prix', prix: 'famille' }[G.sort]; G.pg = 0; }
+    else if (a === 'gp') { G.pg = Math.max(0, G.pg + (+v)); }
+    else if (a === 'gd') { G.dt = v; G.use = false; G.copied = false; }
+    else if (a === 'gdc') { G.dt = null; G.use = false; G.copied = false; }
+    else if (a === 'gt') { G.sel[v] = !G.sel[v]; G.dt = null; }
+    else if (a === 'gu') {
+      var d = S.fiche.grimoire.filter(function (s) { return s.id === G.dt; })[0];
+      if (!G.use) G.use = true; else { if (d) copier(bbcode(d)); G.copied = true; }
+    }
+    else if (a === 'grv') { G.rv = null; clearTimeout(G.t); }
+    else if (a === 'gb') { if (!el.disabled) { acheter(); return; } }
+    render();
+  }
+  function saisie(e) { if (e.target.id === 'rvf-q') { S.g.q = e.target.value; S.g.pg = 0; render(); } }
+  function envoi(e) {
+    if (e.target.id !== 'rvf-login') return;
+    e.preventDefault();
+    var pseudo = e.target.pseudo.value.trim(), mdp = e.target.mdp.value;
+    var corps = /^\d+$/.test(pseudo) ? { uid: +pseudo, mot_de_passe: mdp } : { pseudo: pseudo, mot_de_passe: mdp };
+    appel('POST', '/connexion', corps).then(function (r) { setJeton(r.jeton); S.erreur = ''; return charger(); }).catch(function (er) { S.erreur = er.message; render(); });
+  }
+
+  function monter() {
+    root = document.getElementById('rv-fiche');
+    if (!root) return;
+    root.className += ' rvf';
+    root.innerHTML = '<div class="rvf-stage"></div>';
+    stage = root.firstChild;
+    root.addEventListener('click', clic);
+    root.addEventListener('input', saisie);
+    root.addEventListener('submit', envoi);
+    window.addEventListener('resize', echelle);
+    echelle(); charger().then(echelle);
+  }
+  window.RV_FICHE_ETAT = S; // pour les essais dans la console
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monter); else monter();
+})();

@@ -1867,6 +1867,7 @@
 		];
 		function fac(n) { var k; for (k = 0; k < FA.length; k++) { if (norm(FA[k].n) === norm(n)) { return FA[k]; } } return null; }
 		function hImg(k) { return QB + 'img/ecussons/' + H[k].n + '.png'; }
+		if (!document.getElementById('rv-imfell')) { var lkf = document.createElement('link'); lkf.id = 'rv-imfell'; lkf.rel = 'stylesheet'; lkf.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Lora:ital,wght@0,400;0,500;1,400&display=swap'; document.head.appendChild(lkf); }
 		var box = document.createElement('div'); box.className = 'rv-chx';
 		var code = ''; try { code = localStorage.getItem('rv_chx_staff') || ''; } catch (e) { }
 		var HD = '<div class="chx-hd"><img src="' + QB + 'img/cire.png" alt=""><div class="chx-ttl">Choixpeau · proposition staff</div><span class="chx-pill">Visible du staff seulement</span></div>';

@@ -62,9 +62,9 @@ Champs d'une fiche : `prenom, nom, alias, age, groupe, sang, fonction, annee (0 
 - Sorts de lignée et sorts offerts à la création : prévus dans l'état des sorts (`lignee`, `par_defaut`), aucun sort ne les porte encore.
 - Demandes de mot de passe oublié traitées par le staff : remplacées par la liaison par code.
 
-## Mise en route (pas encore faite)
+## Mise en route
 
-1. Cloudflare > Workers & Pages > Create > Import a repository : `RevelioForum`, **Root directory `fiche`**, commande `npx wrangler deploy`. La base D1 est créée automatiquement, les tables au premier appel.
+1. FAIT (2026-12-06) : Worker `revelio-fiche` créé dans Cloudflare (Workers Builds, dépôt `RevelioForum`, **branche de production `fiche-serveur`**, **Root directory `/fiche`**, commande `npx wrangler deploy`). Un push sur la branche redéploie. La base D1 est créée automatiquement, les tables au premier appel.
 2. Remplir `STAFF_UIDS`. Vérifier que la ligne des points est visible des invités sur `/uN`.
 3. Conseillé : couper les **dons de points** entre membres dans l'ACP.
 

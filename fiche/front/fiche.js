@@ -339,13 +339,38 @@
     return '<section class="rise" style="position:absolute;left:64px;top:150px;width:520px"><div class="gr" style="font-size:26px;color:#f4efe0">Mots de passe des membres</div><div style="margin-top:8px;font-size:14px;line-height:1.6;color:#a39d8e">Génère un mot de passe provisoire pour un membre, ou choisis-le toi-même. Le membre le change à sa première connexion.</div>' +
       '<form id="rvf-staff" style="margin-top:24px;display:flex;flex-direction:column;gap:12px"><input name="uid" inputmode="numeric" placeholder="Numéro du membre (le N de /uN)" value="' + esc(R.uid || '') + '" style="' + CH + '"><input name="mdp" placeholder="Mot de passe de ton choix (laisse vide pour en générer un)" autocomplete="off" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Créer le mot de passe</button></form>' + res + '</section>';
   }
+  /* ---------- Boutique : compte à rebours avant l'ouverture du 25 décembre ---------- */
+  var OUVERTURE = Date.parse('2026-12-25T00:00:00+01:00');
+  var ECHOPPES = [['Vitrine de Noël', 'LE 25 SEULEMENT'], ['Fleury & Bott', 'SORTILÈGES'], ['Weasley, Farces', 'FARCES'], ['La Ménagerie', 'COMPAGNONS'], ['L’Apothicaire', 'POTIONS'], ['Le Registre', 'PERSONNAGE EN PLUS'], ['Le Comptoir', 'SERVICES']];
+  function reste() {
+    var ms = Math.max(0, OUVERTURE - Date.now()), d = Math.floor(ms / 864e5); ms -= d * 864e5;
+    var h = Math.floor(ms / 36e5); ms -= h * 36e5; var m = Math.floor(ms / 6e4), s = Math.floor((ms - m * 6e4) / 1000);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return [[p(d), 'JOURS'], [p(h), 'HEURES'], [p(m), 'MINUTES'], [p(s), 'SECONDES']];
+  }
+  function boutiqueOuverture(f) {
+    var tuiles = reste().map(function (c, i) { return '<div style="width:112px;padding:16px 0 14px;border-radius:14px;background:rgba(10,9,7,.7);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3)"><div class="ci" data-cd="' + i + '" style="font-size:44px;line-height:1;color:#f4efe0">' + c[0] + '</div><div class="mo" style="margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.22em;color:#d9b36a">' + c[1] + '</div></div>'; }).join('');
+    var shops = ECHOPPES.map(function (e, i) { return '<div style="padding:16px 12px 14px;border-radius:14px;text-align:center;background:rgba(12,11,8,.72);box-shadow:inset 0 0 0 1px ' + (i === 0 ? 'rgba(240,210,143,.45)' : 'rgba(255,255,255,.08)') + '"><div class="gr" style="font-size:15px;line-height:1.2;color:#e8e4d8">' + esc(e[0]) + '</div><div class="mo" style="margin-top:6px;font-size:9.5px;font-weight:700;letter-spacing:.16em;color:' + (i === 0 ? '#f0d28f' : '#a39d8e') + '">' + e[1] + '</div></div>'; }).join('');
+    return '<section class="rise" style="position:absolute;left:0;right:0;top:130px;text-align:center"><div class="mo" style="display:inline-flex;align-items:center;gap:12px;font-size:10.5px;font-weight:700;letter-spacing:.3em;color:#d9b36a"><span style="width:50px;height:1px;background:rgba(217,179,106,.5)"></span>LES VOLETS SONT ENCORE BAISSÉS<span style="width:50px;height:1px;background:rgba(217,179,106,.5)"></span></div>' +
+      '<h1 class="ci" style="margin:18px 0 0;font-size:60px;font-weight:500;line-height:1.02;letter-spacing:.06em;color:#f4efe0">OUVERTURE<br><span style="color:#f0d28f">LE 25 DÉCEMBRE</span></h1>' +
+      '<p class="gr" style="margin:18px auto 0;max-width:560px;font-style:italic;font-size:19px;line-height:1.5;color:#d8d2c2">La boutique de ta fiche technique ouvre le jour de Noël. D’ici là, chaque hibou que tu écris remplit ta bourse.</p>' +
+      '<div style="display:flex;justify-content:center;gap:18px;margin-top:30px">' + tuiles + '</div></section>' +
+      '<section style="position:absolute;left:64px;right:64px;top:512px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px">' + shops + '</section>' +
+      '<footer style="position:absolute;left:64px;right:64px;bottom:34px;display:flex;align-items:center;gap:16px;padding:16px 24px;border-radius:14px;background:rgba(10,9,7,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">' + bourseBloc(f, 1) + '<div style="margin-left:8px"><div class="gr" style="font-size:18px;color:#f4efe0">Ta bourse d’aujourd’hui. Elle grossit à chaque hibou que tu écris.</div></div></footer>';
+  }
+  var minuteur = null;
+  function tic() {
+    var cases = root ? root.querySelectorAll('[data-cd]') : [];
+    if (!cases.length) { clearInterval(minuteur); minuteur = null; return; }
+    var r = reste(); for (var i = 0; i < cases.length; i++) cases[i].textContent = r[+cases[i].getAttribute('data-cd')][0];
+  }
   function ecran() {
     var f = S.fiche;
     if (S.charge) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">Chargement de la fiche…</div>';
     if (S.login) return connexion();
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     return entete(f) + menu(f) + contenu;
   }
   /* ---------- Page de connexion ---------- */
@@ -390,6 +415,7 @@
     stage.innerHTML = ecran();
     S.anime[cle] = true;
     if (champ) { var n = $('#rvf-q', stage); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* champ sans sélection */ } } }
+    if (S.page === 'boutique' && !minuteur) minuteur = setInterval(tic, 1000);
     root.dispatchEvent(new CustomEvent('rvf:rendu'));
   }
 

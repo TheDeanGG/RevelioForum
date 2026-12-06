@@ -1869,7 +1869,7 @@
 		function hImg(k) { return QB + 'img/ecussons/' + H[k].n + '.png'; }
 		var box = document.createElement('div'); box.className = 'rv-chx';
 		var code = ''; try { code = localStorage.getItem('rv_chx_staff') || ''; } catch (e) { }
-		var HD = '<div class="chx-hd"><img src="' + QB + 'img/cire.png" alt=""><h3>Choixpeau · proposition staff</h3><span class="chx-pill">Visible du staff seulement</span></div>';
+		var HD = '<div class="chx-hd"><img src="' + QB + 'img/cire.png" alt=""><div class="chx-ttl">Choixpeau · proposition staff</div><span class="chx-pill">Visible du staff seulement</span></div>';
 		function intro() {
 			box.innerHTML = HD + '<div class="chx-bd chx-intro"><p>Le Choixpeau lit cette fiche et propose une <b>maison</b> ou une <b>faction</b>. C’est un avis : tu tranches.</p>' +
 				(code ? '' : '<label>Code staff du Choixpeau<input type="password" class="chx-code" autocomplete="off"></label>') +
@@ -1894,7 +1894,7 @@
 			var tx = first.innerText || ''; if (tx.length < 200) { tx = first.textContent || ''; } x.send(JSON.stringify({ texte: tx }));
 		}
 		function li(a) { return a && a.length ? '<ul>' + a.map(function (t) { return '<li><i></i>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<p class="chx-none">Rien à signaler.</p>'; }
-		function sev(t) { if (/non contradictoire|cohérente?\b|simple précision/i.test(t)) { return 'bas'; } return /incompatib|impossib|incohéren|contradictoire|contredit|exploitable/i.test(t) ? 'haut' : (/canon|chronolog|uchronie|règlement|reglement|à clarifier|à préciser|à vérifier/i.test(t) ? 'moyen' : 'bas'); }
+		function sev(o) { if (o && typeof o === 'object') { return o.gravite === 'haute' ? 'haut' : (o.gravite === 'moyenne' ? 'moyen' : 'bas'); } var t = String(o); if (/non contradictoire|cohérente?\b|simple précision/i.test(t)) { return 'bas'; } return /incompatib|impossib|incohéren|contradictoire|contradiction|contredit|exploitable/i.test(t) ? 'haut' : (/canon|chronolog|uchronie|règlement|reglement|à clarifier|à préciser|à vérifier/i.test(t) ? 'moyen' : 'bas'); }
 		function rank(rows, key) {
 			rows.sort(function (a, b) { return b.v - a.v; });
 			return rows.map(function (r, i) { return '<div class="chx-rk' + (i === 0 ? ' win' : '') + '" style="--c:' + r.c + '"><span class="n">' + (i + 1) + '</span><img src="' + r.i + '" alt=""><span class="nm">' + esc(r.n) + '</span><div class="tr"><i style="width:' + r.v + '%;background:linear-gradient(90deg,' + r.c + '88,' + r.c + ')"></i></div><b>' + r.v + '</b></div>'; }).join('');
@@ -1914,8 +1914,12 @@
 			var rk = '<div class="chx-rank"><div class="chx-eye">Affinités avec les maisons</div>' + rank(hs) + '<div class="chx-gap">' + (gap < 15 ? esc(top[0].n) + ' devance ' + esc(top[1].n) + ' de <b>' + gap + ' points</b> seulement : le choix reste ouvert.' : esc(top[0].n) + ' l’emporte nettement.') + '</div>' +
 				'<div class="chx-eye" style="margin-top:22px">Affinités avec les factions</div><div' + (d.etudiant ? ' style="opacity:.4"' : '') + '>' + rank(fs) + '</div><div class="chx-gap">' + (d.etudiant ? 'Un étudiant n’a pas de faction : elle viendra après le cursus.' : (fgap < 15 ? esc(ftop[0].n) + ' devance ' + esc(ftop[1].n) + ' de <b>' + fgap + ' points</b> seulement.' : esc(ftop[0].n) + ' l’emporte nettement.')) + '</div></div>';
 			var cols = '<div class="chx-cols"><div class="chx-col"><div class="chx-eye">Indices relevés</div>' + li(d.indices) + '</div><div class="chx-col"><div class="chx-eye">Points d’attention</div>' +
-				((d.points_attention && d.points_attention.length) ? d.points_attention.map(function (t) { var s = sev(t); return '<div class="chx-at ' + s + '"><span class="ic">' + (s === 'bas' ? 'i' : '!') + '</span><div>' + esc(t) + '</div></div>'; }).join('') : '<p class="chx-none">Rien à signaler.</p>') + '</div></div>';
-			var wish = d.souhait_joueur ? '<div class="chx-wish"><div class="chx-eye">Souhait du joueur et avis du Choixpeau</div><div class="chx-parch"><div class="lb">Avis du Choixpeau</div><p>' + esc(d.souhait_joueur) + '</p><img src="' + QB + 'img/cire.png" alt=""></div></div>' : '';
+				((d.points_attention && d.points_attention.length) ? d.points_attention.map(function (o) { var s = sev(o), t = (o && typeof o === 'object') ? o.texte : o; return '<div class="chx-at ' + s + '"><span class="ic">' + (s === 'bas' ? 'i' : '!') + '</span><div>' + esc(t) + '</div></div>'; }).join('') : '<p class="chx-none">Rien à signaler.</p>') + '</div></div>';
+			var wm = norm(d.souhait_maison || ''), wf = fac(d.souhait_faction || ''), avis = d.avis || d.souhait_joueur || '';
+			function bx(lbl, img, name) { return '<div class="chx-box"><small>' + lbl + '</small>' + (img ? '<img src="' + img + '" alt="">' : '') + '<div>' + esc(name) + '</div></div>'; }
+			var cmpH = (H[wm] ? '<div class="chx-cmp">' + bx('Maison demandée', hImg(wm), H[wm].n) + '<span class="ar">→</span>' + bx('Maison proposée', H[hk] ? hImg(hk) : '', H[hk] ? H[hk].n : d.maison_proposee) + '</div>' : '') +
+				(!d.etudiant && d.souhait_faction && norm(d.souhait_faction) !== 'aucune' ? '<div class="chx-cmp">' + bx('Faction demandée', wf ? QB + 'img/ecussons/' + wf.i : '', d.souhait_faction) + '<span class="ar">→</span>' + bx('Faction proposée', fa ? QB + 'img/ecussons/' + fa.i : '', fa ? fa.n : d.faction) + '</div>' : '');
+			var wish = (cmpH || avis) ? '<div class="chx-wish"><div class="chx-wl"><div class="chx-eye">Souhait du joueur</div>' + (cmpH || '<p class="chx-none">Aucun souhait exprimé.</p>') + '</div>' + (avis ? '<div class="chx-parch"><div class="lb">Avis du Choixpeau</div><p>' + esc(avis) + '</p><img src="' + QB + 'img/cire.png" alt=""></div>' : '') + '</div>' : '';
 			var opts = KEYS.map(function (k) { return '<option value="' + k + '"' + (k === hk ? ' selected' : '') + '>' + H[k].n + '</option>'; }).join('');
 			var fopts = '<option value="">aucune</option>' + FA.map(function (f) { return '<option value="' + esc(f.n) + '"' + (fa && fa.n === f.n ? ' selected' : '') + '>' + esc(f.n) + '</option>'; }).join('');
 			var act = '<div class="chx-act"><div class="chx-val"><label>Élève<input type="text" class="chx-n" value="' + esc(nm) + '"></label><label>Maison<select class="chx-h">' + opts + '</select></label><label>Faction<select class="chx-f">' + fopts + '</select></label></div>' +

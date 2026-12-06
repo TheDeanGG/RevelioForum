@@ -3458,3 +3458,47 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
+
+/* Guide « Balises de répartition du Choixpeau » : un post qui commence par GUIDE-CHOIXPEAU est remplacé par la mise en page du guide */
+(function () {
+	function build() {
+		var cp = function (t) { return '<div class="code"><button class="cp" type="button">Copier</button><pre>' + t + '</pre></div>'; };
+		var h = '<div class="rvg-box"><div class="eb">Guide du staff · Choixpeau</div>' +
+		'<h1>BALISES DE <span>RÉPARTITION</span></h1>' +
+		'<p class="in">À Poudlard, tout commence par le Choixpeau. Sur Revelio, c’est la même chose : une fiche de présentation validée reçoit sa <b>maison</b>, ou sa <b>faction</b> pour qui n’étudie pas à l’école. Il suffit d’un petit bloc de texte, collé dans le message de la fiche, pour que le forum le transforme en bandeau et en cérémonie de répartition.</p>' +
+		'<div class="tri"><div class="cell"><div class="k">1 · Quoi</div><p>Quelques lignes de texte qui indiquent l’élève et sa maison ou sa faction.</p></div>' +
+		'<div class="cell"><div class="k">2 · Où</div><p>À la fin du message de la fiche de présentation, une fois le verdict rendu.</p></div>' +
+		'<div class="cell"><div class="k">3 · Résultat</div><p>Le texte disparaît : le forum affiche à sa place le bandeau aux couleurs de la maison ou de la faction.</p></div></div>' +
+		'<p class="tip">Le plus simple : le panneau staff du Choixpeau écrit ce bloc tout seul. Les modèles ci-dessous servent si l’on veut le rédiger à la main.</p>' +
+		'<div class="step" style="margin-top:34px"><div class="num"><span>I</span></div><div><h2>PERSONNAGE DE MAISON</h2><p class="sub">Un étudiant de Poudlard.</p>' +
+		cp('[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : <i>Prénom Nom</i>\nMaison : <i>Gryffondor</i>') +
+		'<div class="lab">Maisons possibles</div><span class="tag h">Gryffondor</span><span class="tag h">Serdaigle</span><span class="tag h">Serpentard</span><span class="tag h">Poufsouffle</span></div></div>' +
+		'<div class="step"><div class="num"><span>II</span></div><div><h2>PERSONNAGE DE FACTION</h2><p class="sub">Un non-étudiant : on ajoute simplement la ligne Faction.</p>' +
+		cp('[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : <i>Prénom Nom</i>\nMaison : <i>Serpentard</i>\nFaction : <i>Ministère</i>') +
+		'<div class="lab">Factions possibles (et leurs alias)</div><span class="tag">Ministère</span><span class="tag">Corps enseignant <small>ou Personnel</small></span><span class="tag">Sorciers</span><span class="tag">Serpentcendres <small>ou Mages noirs</small></span><span class="tag">Sans pouvoirs magiques <small>ou Sans pouvoirs, Moldus, Cracmols</small></span></div></div>' +
+		'<div class="step"><div class="num"><span>III</span></div><div><h2>RÈGLES</h2><div style="margin-top:18px">' +
+		'<p class="rule"><span>Seuls le titre et les lignes <b>Élève</b>, <b>Maison</b> et <b>Faction</b> comptent. Accents et majuscules n’ont pas d’importance.</span></p>' +
+		'<p class="rule"><span>La ligne Faction l’emporte sur Maison. Maison est facultative avec une faction.</span></p>' +
+		'<p class="rule"><span>Le bandeau n’apparaît que dans un sujet de présentation, et seulement si la maison ou la faction fait partie des noms ci-dessus. Sinon, le texte reste affiché tel quel.</span></p></div></div></div>' +
+		'<div class="note"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Ces balises sont produites par le panneau staff du Choixpeau : bouton <b>« Copier le BBCode »</b>.</span></div></div>';
+		return h;
+	}
+	function run() {
+		var list = document.querySelectorAll('.postbody .content');
+		for (var i = 0; i < list.length; i++) {
+			var c = list[i];
+			if (c.getAttribute('data-rvg') || !/^\s*GUIDE-CHOIXPEAU/.test(c.textContent)) continue;
+			c.setAttribute('data-rvg', '1');
+			c.innerHTML = build();
+		}
+	}
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest && e.target.closest('.rvg-box .cp');
+		if (!b) return;
+		var t = b.parentNode.querySelector('pre').textContent;
+		var done = function () { var o = b.textContent; b.textContent = 'Copié'; setTimeout(function () { b.textContent = o; }, 1500); };
+		if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done, done); }
+		else { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove(); done(); }
+	});
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();

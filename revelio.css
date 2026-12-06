@@ -3505,3 +3505,15 @@ body:has(.rvo) .statistics{display:none !important}
 /* Factions : bandeau (écusson à la place du Choixpeau) et cérémonie */
 .rv-hatcard .hc-cr { width: 66px; display: flex; justify-content: center; } .rv-hatcard .hc-cr img { height: 64px; width: auto; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,.55)); }
 .rv-hat.rv-fh .fh-c { width: min(230px, 56vw); } .rv-hat.rv-fh .fh-c img { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 30px var(--hc)) drop-shadow(0 18px 24px rgba(0,0,0,.6)); }
+
+/* ===== Prévisualisation (Poster une réponse) + Revue du sujet ===== */
+#preview.post { background: linear-gradient(180deg, rgba(24,20,14,.88), rgba(13,11,8,.92)); border: 1px solid rgba(217,179,106,.3); border-radius: 14px; overflow: hidden; margin: 0 0 22px; }
+#preview.post .inner { padding: 22px 26px 18px; }
+#preview.post .postbody .h3, #main-content > .h3:has(+ .post) { font: 500 11px/1.2 'Poppins', sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #d9b36a; border: 0; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, #d9b36a, transparent) 1; padding: 0 0 12px; margin: 0 0 16px; }
+#preview.post .postbody .content { color: #e8e2d2; font: 400 15px/1.75 'Lora', serif; }
+#main-content > .h3:has(+ .post) { margin: 30px 0 14px; }
+#main-content > .h3:has(+ .post) ~ .post { background: rgba(255,255,255,.025); border: 1px solid rgba(217,179,106,.18); border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
+#main-content > .h3:has(+ .post) ~ .post .postbody { color: #cfc9ba; }
+#main-content > .h3:has(+ .post) ~ .post .postbody .author,
+#main-content > .h3:has(+ .post) ~ .post .postbody .author * { color: #a8a193; }
+#main-content > .h3:has(+ .post) ~ .post .postbody a { color: #d9b36a; }

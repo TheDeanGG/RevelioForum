@@ -96,6 +96,7 @@
     return demoCharger().then(function (d) {
       if (chemin === '/connexion') { if (corps.mot_de_passe === 'provisoire123') return { jeton: 'demo', temporaire: true }; if (!corps.mot_de_passe) throw Object.assign(new Error('Identifiant ou mot de passe incorrect.'), { statut: 401 }); return { jeton: 'demo', temporaire: false }; }
       if (methode === 'PUT' && /^\/admin\/fiches\/\d+$/.test(chemin)) return { ok: true };
+      if (chemin === '/admin/fiches') return { fiches: [{ uid: 3, prenom: 'Hermione', nom: 'Granger', pseudo: 'Hermione Granger' }, { uid: 4, prenom: 'Neville', nom: 'Londubat', pseudo: 'Neville' }, { uid: 5, prenom: 'Luna', nom: 'Lovegood', pseudo: 'Luna' }] };
       if (/^\/admin\/fiches\/\d+\/mot-de-passe$/.test(chemin)) return { mot_de_passe_temporaire: (corps && corps.mot_de_passe) || 'Vif-Hibou-4821-Plume', pseudo: 'Neville', fiche_creee: false };
       if (chemin === '/liaison/code') return { code: 'RVL-7K4P-2QX9', champ: null, expire_dans_minutes: 30 };
       if (chemin === '/liaison/valider') return { jeton: 'demo' };
@@ -312,14 +313,18 @@
 
   /* ---------- Rendu ---------- */
   var SANGS = ['Sang-pur', 'Sang-mêlé', 'Né-moldu', 'Cracmol'], KARMAS = { heroique: 'Héroïque', bon: 'Bon', neutre: 'Neutre', mauvais: 'Mauvais', chaotique: 'Chaotique' };
-  function editPage(f) {
-    var E = S.ed || {}, v = function (k) { var x = /^baguette_/.test(k) ? (f.baguette || {})[k.slice(9)] : f[k]; return x == null ? '' : x; };
+  function editPage(f0) {
+    var f = S.edF || f0, E = S.ed || {}, v = function (k) { var x = /^baguette_/.test(k) ? (f.baguette || {})[k.slice(9)] : f[k]; return x == null ? '' : x; };
+    var liste0 = S.edList || [], nomL = function (x) { return ((x.prenom || '') + ' ' + (x.nom || '')).trim() || x.pseudo || 'Sans nom'; };
+    var selecteur = '<label style="display:flex;align-items:center;gap:12px"><span class="lb" style="color:#c4bdac">Fiche à modifier</span><select id="rvf-pick" style="' + CH + ';width:340px;padding:8px 14px">' +
+      (liste0.some(function (x) { return x.uid === f.uid; }) ? '' : '<option value="' + esc(f.uid) + '" selected>' + esc(nomL(f)) + ' · n° ' + esc(f.uid) + '</option>') +
+      liste0.map(function (x) { return '<option value="' + esc(x.uid) + '"' + (x.uid === f.uid ? ' selected' : '') + '>' + esc(nomL(x)) + (x.pseudo && x.pseudo !== nomL(x) ? ' (' + esc(x.pseudo) + ')' : '') + ' · n° ' + esc(x.uid) + '</option>'; }).join('') + '</select></label>';
     var champ = function (k, lib, w, ph) { return '<label style="grid-column:span ' + (w || 1) + '"><span class="lb" style="display:block;margin-bottom:6px;color:#c4bdac">' + lib + '</span><input name="' + k + '" value="' + esc(v(k)) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' style="' + CH + ';padding:10px 14px"></label>'; };
     var liste = function (k, lib, opts, vide) { return '<label><span class="lb" style="display:block;margin-bottom:6px;color:#c4bdac">' + lib + '</span><select name="' + k + '" style="' + CH + ';padding:10px 14px">' + (vide ? '<option value="">—</option>' : '') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(v(k)) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
     var zone = function (k, lib, h) { return '<label style="grid-column:span 2"><span class="lb" style="display:block;margin-bottom:6px;color:#c4bdac">' + lib + '</span><textarea name="' + k + '" style="' + CH + ';padding:10px 14px;height:' + h + 'px;resize:none">' + esc(v(k)) + '</textarea></label>'; };
     var an = [[0, 'Hors cursus']].concat(ANNEES.map(function (a, i) { return [i + 1, a + ' année']; }));
     var fn = Object.keys(FONCTIONS).map(function (k) { return [k, k === 'aucun' ? 'Aucune' : FONCTIONS[k]]; });
-    return '<section class="rise" style="position:absolute;left:64px;right:64px;top:128px"><div style="display:flex;align-items:baseline;justify-content:space-between"><div class="gr" style="font-size:24px;color:#f4efe0">Modifier la fiche de ' + esc(nomComplet(f)) + '</div><div class="mo" style="font-size:11px;letter-spacing:.16em;color:#a39d8e">MEMBRE N° ' + esc(f.uid) + '</div></div>' +
+    return '<section class="rise" style="position:absolute;left:64px;right:64px;top:124px"><div style="display:flex;align-items:center;justify-content:space-between"><div class="gr" style="font-size:24px;color:#f4efe0">Modifier la fiche de ' + esc(nomComplet(f)) + '</div>' + selecteur + '</div>' +
       '<form id="rvf-edit" style="margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px">' +
       champ('prenom', 'Prénom') + champ('nom', 'Nom') + champ('alias', 'Pseudo / nom d’usage') + champ('age', 'Âge') +
       liste('groupe', 'Maison / faction', Object.keys(GROUPES).map(function (k) { return [k, k]; }), true) + liste('sang', 'Sang', SANGS.map(function (k) { return [k, k]; }), true) + liste('fonction', 'Fonction', fn) + liste('annee', 'Année', an) +
@@ -422,7 +427,7 @@
   function clic(e) {
     var el = e.target.closest && e.target.closest('[data-a]'); if (!el || !stage.contains(el)) return;
     var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), G = S.g;
-    if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; }
+    if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; if (v === 'edit') ouvrirEdit(); }
     else if (a === 'stc') { copier(S.st.mdp); S.st.copie = true; }
     else if (a === 'lm') { S.mode = v; S.erreur = ''; }
     else if (a === 'year') S.yearPop = +v;
@@ -441,6 +446,16 @@
     else if (a === 'gb') { if (!el.disabled) { acheter(); return; } }
     render();
   }
+  function ouvrirEdit() {
+    S.ed = {}; if (!S.edF) S.edF = S.fiche;
+    if (S.edList) return;
+    appel('GET', '/admin/fiches').then(function (r) { S.edList = (r.fiches || []).sort(function (a, b) { return String((a.prenom || '') + (a.nom || '') + (a.pseudo || '')).localeCompare(String((b.prenom || '') + (b.nom || '') + (b.pseudo || '')), 'fr'); }); render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
+  }
+  function choisir(e) {
+    if (e.target.id !== 'rvf-pick') return;
+    var u = e.target.value; S.ed = {};
+    appel('GET', '/fiche?uid=' + encodeURIComponent(u)).then(function (nf) { S.edF = nf; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
+  }
   function saisie(e) { if (e.target.id === 'rvf-q') { S.g.q = e.target.value; S.g.pg = 0; render(); } }
   function echec(er) { S.erreur = er.message; render(); }
   function envoi(e) {
@@ -451,7 +466,7 @@
     if (id === 'rvf-edit') {
       var cor = {}; ['prenom','nom','alias','age','groupe','sang','fonction','annee','karma','allegeance','origine','patronus','baguette_bois','baguette_coeur','baguette_longueur','avatar_url','motivation','resume','citation'].forEach(function (k) { cor[k] = f.elements[k].value.trim(); });
       cor.annee = +cor.annee;
-      appel('PUT', '/admin/fiches/' + S.fiche.uid, cor).then(function () { return appel('GET', '/fiche?uid=' + S.fiche.uid); }).then(function (nf) { S.fiche = nf; S.ed = { ok: true }; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
+      var cible = (S.edF || S.fiche).uid; appel('PUT', '/admin/fiches/' + cible, cor).then(function () { return appel('GET', '/fiche?uid=' + cible); }).then(function (nf) { S.edF = nf; if (nf.uid === S.fiche.uid) S.fiche = nf; if (S.edList) S.edList.forEach(function (x) { if (x.uid === nf.uid) { x.prenom = nf.prenom; x.nom = nf.nom; } }); S.ed = { ok: true }; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
     } else if (id === 'rvf-staff') {
       var u = f.uid.value.trim(), mp = f.mdp.value.trim(); S.st = { uid: u };
       if (!/^\d+$/.test(u)) { S.st.err = 'Entre le numéro du membre (des chiffres).'; render(); return; }
@@ -488,6 +503,7 @@
     stage = root.firstChild;
     root.addEventListener('click', clic);
     root.addEventListener('input', saisie);
+    root.addEventListener('change', choisir);
     root.addEventListener('submit', envoi);
     window.addEventListener('resize', echelle);
     echelle(); charger().then(echelle);

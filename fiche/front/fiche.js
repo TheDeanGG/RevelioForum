@@ -14,7 +14,7 @@
   var API = (CFG.api || 'https://revelio-fiche.w58v9gr74s.workers.dev').replace(/\/+$/, '');
   var DEMO = !!CFG.demo || /[?&]demo=1/.test(location.search);
   var CRESTS = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/img/ecussons/';
-  var ZOOM_MAX = 1.3; /* agrandissement maximal de la fiche sur grand écran */
+  var ZOOM_MAX = 1; /* agrandissement maximal de la fiche sur grand écran */
   var TOKEN_KEY = 'rv_fiche_jeton';
 
   /* ---------- Données de référence ---------- */

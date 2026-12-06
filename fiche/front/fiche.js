@@ -410,7 +410,10 @@
     stage.style.width = large + 'px';
     stage.style.left = '0px';
     stage.style.transform = k < 1 ? 'scale(' + k + ')' : 'none';
-    root.style.height = Math.round(780 * k) + 'px';
+    /* grand écran : la scène prend toute la hauteur visible, la barre du bas reste en bas de page */
+    var haut = k < 1 ? 780 : Math.max(780, Math.round(window.innerHeight - Math.max(0, root.getBoundingClientRect().top)));
+    stage.style.height = haut + 'px';
+    root.style.height = Math.round(haut * k) + 'px';
     etaler(large - 1600);
   }
   /* Grand écran : les éléments gardent leur taille, la mise en page s'étale sur toute la largeur.

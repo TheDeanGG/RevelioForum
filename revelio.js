@@ -1990,7 +1990,7 @@
 			if (q.bin) { h += '<div class="qz-bin">' + opts.map(function (o, k) { return '<button type="button" class="qz-b ' + o[3] + '" data-k="' + k + '"><b>' + o[0] + '</b><span>' + o[1] + '</span></button>'; }).join('') + '</div>'; }
 			else { h += '<div class="qz-opts">' + opts.map(function (o, k) { return '<button type="button" class="qz-o" data-k="' + k + '"><span class="qz-num">' + 'ABCDEFG'.charAt(k) + '</span><span class="qz-ot">' + o[0] + '</span></button>'; }).join('') + '</div>'; }
 			h += '</div></div>';
-			q._cur = opts; swap(h, (q.bin ? 'qz-q qz-isbin' : 'qz-q') + ' qz2-wide'); setTimeout(function () { speak(['sly', 'warm', 'stern', 'think', 'neutral'][Math.floor(Math.random() * 5)], 1700); }, 360);
+			q._cur = opts; swap(h, (q.bin ? 'qz-q qz-isbin' : 'qz-q') + ' qz2-wide'); setTimeout(function () { speak(['warm', 'sly', 'warm', 'think'][Math.floor(Math.random() * 4)], 1700); }, 360);
 		}
 		function pick(k) {
 			var q = Q[st.i], o = q._cur[k], hs = q.bin ? o[2] : o[1], w = q.bin ? 1 : 2; hs.forEach(function (x) { st.sc[x] += w; });

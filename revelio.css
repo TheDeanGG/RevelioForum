@@ -3381,3 +3381,6 @@ body:has(.rvo) .statistics{display:none !important}
 .rv-quiz .qz2-panel .qz-bin { gap: 14px; } .rv-quiz .qz2-panel .qz-b { min-height: 190px; }
 .rv-quiz .qz2-panel .qz-b b { font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(20px, 2.2vw, 26px); }
 @media (max-width: 900px) { .rv-quiz .qz2-askg .qz2-hatst { height: 230px; } .rv-quiz .qz2-askg .qz2-hatst .qz-hat { width: 150px; } .rv-quiz .qz2-askg .qz2-hatst .r1 { width: 210px; height: 210px; margin: -105px 0 0 -105px; } .rv-quiz .qz2-askg .qz2-hatst .r2 { width: 180px; height: 180px; margin: -90px 0 0 -90px; } .rv-quiz .qz2-panel .qz-b { min-height: 120px; } }
+.rv-quiz .qz2-askg { align-items: center; }
+.rv-quiz .qz2-panel .qz-o, .rv-quiz .qz2-panel .qz-ot { text-transform: none; letter-spacing: 0; font: 400 15px/1.5 'Lora', serif; text-align: left; }
+.rv-quiz .qz2-panel .qz-b span { text-transform: none; letter-spacing: .02em; }

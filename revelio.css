@@ -3406,3 +3406,5 @@ body:has(.rvo) .statistics{display:none !important}
   .rv-quiz .qz2-panel .qz2-act { margin-top: auto; padding-top: 26px; }
   .rv-quiz .qz2-panel .qz-b { min-height: 350px; }
 }
+.rv-qzstage .rv-quiz.qz-intro .qz-hatw.big .qz-hat { width: 150px; margin-top: 4px; }
+.rv-qzstage .rv-quiz.qz-intro .qz-hatw.big .qz-sub { min-height: 0; font-size: 19px; }

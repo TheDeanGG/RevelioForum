@@ -3669,3 +3669,47 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
+
+/* Guide « Absences et pauses » : un post qui commence par GUIDE-ABSENCES est remplacé par la mise en page du guide */
+(function () {
+	function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+	function mod(label, bb) {
+		return '<div class="ex"><div><div class="lab">' + label + '</div><div class="code"><button class="cp" type="button">Copier</button><pre>' + esc(bb) + '</pre></div></div></div>';
+	}
+	function build() {
+		return '<div class="rvg-box"><div class="eb">Guide · Hors RP</div>' +
+			'<h1>ABSENCES <span>&amp; PAUSES</span></h1>' +
+			'<p class="in">Un joueur qui disparaît sans prévenir laisse ses partenaires en suspens. Sur Revelio, tu peux annoncer ton absence en quelques clics : un <b>générateur</b> écrit pour toi le texte du profil et le message à poster. Ton absence apparaît alors à côté de ton nom, partout sur le forum, pour que tout le monde sache que tes réponses peuvent tarder.</p>' +
+			'<div style="margin-top:22px"><a class="gbtn" href="/h8-absences-pauses">Ouvrir le générateur</a><a class="gbtn o" href="/f51-absences-pauses">Voir les absences en cours</a></div>' +
+			'<div class="tri"><div class="cell"><div class="k">1 · Générer</div><p>Tu choisis ton type d’absence, tes dates et le sort de tes prophéties.</p></div>' +
+			'<div class="cell"><div class="k">2 · Copier</div><p>Le générateur te donne un court texte pour ton profil et un message à poster.</p></div>' +
+			'<div class="cell"><div class="k">3 · Poster</div><p>Tu colles le texte dans ton profil et tu postes le message dans Absences &amp; pauses.</p></div></div>' +
+			'<div class="step" style="margin-top:34px"><div class="num"><span>I</span></div><div><h2>CHOISIR SON TYPE</h2><p class="sub">Deux cas, selon la durée.</p>' +
+			'<div class="tri" style="margin-top:18px;grid-template-columns:repeat(2,1fr)"><div class="cell"><div class="k">Absence courte</div><p>Jusqu’à deux semaines. Un message suffit : tes prophéties peuvent continuer sans toi ou attendre ton retour.</p></div>' +
+			'<div class="cell"><div class="k">Pause longue</div><p>De deux semaines à trois mois. Indique une date de retour ; à ton retour, retire le mot de ton profil.</p></div></div>' +
+			'<p class="rule" style="margin-top:20px"><span><b>Sans nouvelles</b> pendant plus de trois mois : le staff te contacte avant de libérer ton personnage.</span></p></div></div>' +
+			'<div class="step"><div class="num"><span>II</span></div><div><h2>CE QUE PRODUIT LE GÉNÉRATEUR</h2><p class="sub">Deux textes prêts à copier, à deux endroits différents.</p>' +
+			mod('Dans ton profil, champ « Absence »', 'Absent jusqu\'au 16/11/2026') +
+			'<p class="rule" style="margin-top:14px"><span>Ce texte fait apparaître un badge <b>Absent</b> (ou <b>En pause</b>) à côté de ton nom, sur tes messages et sur ton profil.</span></p>' +
+			mod('Le message à poster dans Absences & pauses', 'ABSENCE COURTE\nDu : 11/11/2026\nRetour : 16/11/2026\nRaison : Vacances\nProphéties : Mes prophéties sont mises en attente jusqu\'à mon retour.\nJoignable : Discord ou Beuglantes') +
+			'<p class="rule" style="margin-top:14px"><span>Le forum met ce message en forme tout seul : une carte avec ton retour prévu, ta raison et ce que deviennent tes prophéties.</span></p></div></div>' +
+			'<div class="step"><div class="num"><span>III</span></div><div><h2>LE SORT DE TES PROPHÉTIES</h2><p class="sub">Le générateur te propose trois formules.</p>' +
+			'<p class="rule" style="margin-top:18px"><span><b>Elles continuent sans toi</b> : ton personnage devient un PNJ.</span></p>' +
+			'<p class="rule"><span><b>Elles sont mises en attente</b> jusqu’à ton retour.</span></p>' +
+			'<p class="rule"><span><b>Ton personnage quitte la scène</b> : à tes partenaires de conclure.</span></p></div></div>' +
+			'<div class="step"><div class="num"><span>IV</span></div><div><h2>AU RETOUR</h2><div style="margin-top:18px">' +
+			'<p class="rule"><span>Retire le texte du champ <b>Absence</b> de ton profil : le badge disparaît.</span></p>' +
+			'<p class="rule"><span>Signale ton retour dans ton sujet d’absence si tu veux prévenir tes partenaires.</span></p></div></div></div>' +
+			'<div class="note"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Prévenir, c’est laisser le jeu vivre sans toi. Une absence annoncée n’est jamais un problème.</span></div></div>';
+	}
+	function run() {
+		var list = document.querySelectorAll('.postbody .content');
+		for (var i = 0; i < list.length; i++) {
+			var c = list[i];
+			if (c.getAttribute('data-rvg') || !/^\s*GUIDE-ABSENCES/.test(c.textContent)) continue;
+			c.setAttribute('data-rvg', '1');
+			c.innerHTML = build();
+		}
+	}
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
+})();

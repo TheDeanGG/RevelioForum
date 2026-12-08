@@ -772,6 +772,7 @@ body:has(.rv-sf) form[name=jumpbox] select{padding:8px 12px;background:#0f0e0b;b
 #rv-pres .pf-hint{margin:8px 0 0;font:300 11.5px/1.5 'Poppins',sans-serif;color:#8f8878}
 #rv-pres .pf-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 #rv-pres .pf-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+#rv-pres .pf-adj{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 #rv-pres .pf-gap{margin-top:18px}
 #rv-pres .pf-pills{display:flex;flex-wrap:wrap;gap:10px}
 #rv-pres .pf-pill{padding:10px 18px;cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.16);border-radius:99px;color:#a8a193;font:500 12.5px 'Poppins',sans-serif;transition:all .2s}
@@ -817,7 +818,7 @@ body:has(.rv-sf) form[name=jumpbox] select{padding:8px 12px;background:#0f0e0b;b
 #rv-pres .pf-rules{margin:0;font:300 12px/1.7 'Poppins',sans-serif;color:#a8a193}
 #rv-pres .pf-rules b{color:#e8e4d8;font-weight:500}
 @container pf (max-width: 1099px){#rv-pres .pf-main{grid-template-columns:1fr}#rv-pres .pf-side{position:static}}
-@container pf (max-width: 799px){#rv-pres .pf-wrap{padding:28px 18px 56px}#rv-pres .pf-row,#rv-pres .pf-row3,#rv-pres .pf-houses,#rv-pres .pf-fc{grid-template-columns:1fr 1fr}#rv-pres .pf-fc{grid-template-columns:1fr}#rv-pres .pf-sec{padding:22px 18px}#rv-pres .pf-head h1{font-size:26px}#rv-pres .pf-acts{flex-direction:column;align-items:stretch}#rv-pres .pf-sub{margin-left:0}}
+@container pf (max-width: 799px){#rv-pres .pf-wrap{padding:28px 18px 56px}#rv-pres .pf-row,#rv-pres .pf-row3,#rv-pres .pf-houses,#rv-pres .pf-fc{grid-template-columns:1fr 1fr}#rv-pres .pf-fc{grid-template-columns:1fr}#rv-pres .pf-sec{padding:22px 18px}#rv-pres .pf-adj{grid-template-columns:1fr 1fr}#rv-pres .pf-head h1{font-size:26px}#rv-pres .pf-acts{flex-direction:column;align-items:stretch}#rv-pres .pf-sub{margin-left:0}}
 #rv-pres{color:#e8e4d8;font-family:'Poppins',sans-serif}
 #rv-pres .pf-root{container-type:inline-size;container-name:pf;position:relative;padding:8px 0 40px}
 #rv-pres .pf-main{grid-template-columns:minmax(0,1fr) 320px}
@@ -878,6 +879,7 @@ body:has(.rv-sf) form[name=jumpbox] select{padding:8px 12px;background:#0f0e0b;b
 #main-content .rv-fiche .pp-tx{font:400 16px/1.85 'Lora',serif;color:#e4dfd0}
 #main-content .rv-fiche .pp-tx p{margin:0 0 14px}.pp-tx p:last-child{margin:0}
 #main-content .rv-fiche .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+#main-content .rv-fiche .pp-adj{margin-top:26px}#main-content .rv-fiche .pp-adj small{display:block;margin-bottom:10px;font:700 9px 'Montserrat',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8f8878}
 #main-content .rv-fiche .pp-spo{border:1px solid rgba(217,179,106,.4);background:linear-gradient(160deg,rgba(217,179,106,.08),rgba(255,255,255,.02))}
 #main-content .rv-fiche .pp-spt{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px 18px;cursor:pointer;background:transparent;border:0;color:#cfc9ba;text-align:left;font:inherit}
 #main-content .rv-fiche .pp-spt .d{width:8px;height:8px;transform:rotate(45deg);background:#d9b36a;flex:none}

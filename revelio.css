@@ -3594,9 +3594,9 @@ body:has(.rvo) .statistics{display:none !important}
 #rv-pres .pf-tr small{display:block;margin:0 0 6px;font:700 9px 'Montserrat',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--a)}
 #rv-pres .pf-tr small em{font-style:normal;color:#d9b36a}
 #rv-pres .pf-tr label{display:block;margin:0 0 6px;font:600 21px/1.2 'Cinzel','Lora',serif;color:#f4efe0;letter-spacing:.5px}
-#rv-pres .pf-tr p:not(.pf-hint){margin:0 0 14px;padding-right:46px;font:italic 400 13.5px/1.6 'Lora',serif;color:#b9b3a3}
+#rv-pres .pf-tr p:not(.pf-hint){margin:0 0 14px;min-height:65px;padding-right:46px;font:italic 400 13.5px/1.6 'Lora',serif;color:#b9b3a3}
 #rv-pres .pf-tr .pf-ta{min-height:130px}
-@container pf (max-width: 799px){#rv-pres .pf-trial{grid-template-columns:1fr}}
+@container pf (max-width: 799px){#rv-pres .pf-trial{grid-template-columns:1fr}#rv-pres .pf-tr p:not(.pf-hint){min-height:0}}
 #main-content .rv-fiche .pp-eps{position:relative;padding:22px 24px;border:1px solid rgba(255,255,255,.08);border-top:2px solid var(--a,#d9b36a);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0))}
 #main-content .rv-fiche .pp-eps.e{--a:#c98a8a}#main-content .rv-fiche .pp-eps.r{--a:#8fb0d8}
 #main-content .rv-fiche .pp-eps .ic{position:absolute;top:18px;right:20px;width:34px;height:34px;color:var(--a);opacity:.7}

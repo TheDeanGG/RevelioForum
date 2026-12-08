@@ -1234,7 +1234,7 @@ function rvHibouxSlide(R) {
   function ago(d) { if (!d) { return ''; } var s = (Date.now() - d.getTime()) / 1000; if (s < 90) { return 'à l’instant'; } if (s < 3600) { return 'il y a ' + Math.round(s / 60) + ' min'; } if (s < 86400) { return 'il y a ' + Math.round(s / 3600) + ' h'; } if (s < 86400 * 14) { return 'il y a ' + Math.round(s / 86400) + ' j'; } return 'il y a ' + Math.round(s / (86400 * 7)) + ' sem.'; }
   function longWhen(d) { if (!d) { return ''; } var n = new Date(), dd = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000), hm = d.getHours() + ' h ' + ('0' + d.getMinutes()).slice(-2); if (dd === 0) { return 'Aujourd’hui, ' + hm; } if (dd === 1) { return 'Hier, ' + hm; } return d.getDate() + ' ' + MOIS[d.getMonth()]; }
   function vis() { return ROWS.filter(function (r) { return filt === 'all' || r.cat === filt; }).slice(0, 5); }
-  function houseOf(r) { var h = HOUSE[r.by]; return h ? MAISON[h] : ['Ministere-de-la-Magie', '#d9b36a']; }
+  function houseOf(r) { var h = HOUSE[r.by]; return h ? MAISON[h] : ['', '#d9b36a']; }
   function avatar(r, size, ring, crest) {
     var im = r.av ? '<img src="' + esc(r.av) + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;object-position:50% 25%;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' : '<span class="rvh-ini" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' + esc((r.by || '?').charAt(0)) + '</span>';
     return im + (crest ? '<img src="' + CDN + '/img/ecussons/' + crest + '.png" alt="" style="position:absolute;right:-6px;bottom:-4px;width:17px;height:auto;filter:drop-shadow(0 2px 3px #000)">' : '');

@@ -1246,7 +1246,7 @@ function rvHibouxSlide(R) {
     card.innerHTML = '<img class="rvh-cbg" src="' + esc(portrait ? r.av : lieuImg(r.f)) + '" alt="" style="object-position:50% ' + (portrait ? '20' : '40') + '%;opacity:' + (portrait ? '.45' : '.7') + ';filter:' + (portrait ? 'grayscale(.3) blur(1px)' : 'none') + '"><div class="rvh-csh"></div>' +
       '<div class="rvh-top"><span class="rvh-kind">' + esc(KIND[r.cat]) + '</span><span class="rvh-lieu">' + esc(r.f) + '</span></div>' +
       '<div class="rvh-bot"><div class="rvh-when">' + esc(longWhen(r.d)) + '</div><h3>' + esc(r.p.title) + '</h3>' + pl + '<p class="rvh-ex">' + esc(r.ex ? '« ' + r.ex + ' »' : '') + '</p>' +
-      '<div class="rvh-by"><span class="rvh-av">' + avatar(r, 34, hs[1], '') + '</span><div class="rvh-bn">Dernier hibou de <b style="color:' + hs[1] + '">' + esc(r.by) + '</b></div><span class="rvh-n">' + esc(r.cnt || '') + '<span>HIBOUX</span></span><a class="rvh-lire" href="' + esc(r.h) + '">LIRE</a></div></div>';
+      '<div class="rvh-by"><span class="rvh-av">' + avatar(r, 34, hs[1], '') + '</span><div class="rvh-bn">Dernier hibou de <b style="color:' + hs[1] + '">' + esc(r.by) + '</b></div><span class="rvh-n">' + esc(r.cnt || '') + '<span>HIBOUX</span></span><a class="rvh-lire" href="' + esc(r.hl || r.h) + '">LIRE</a></div></div>';
   }
   function render() {
     var V = vis(); if (sel >= V.length) { sel = 0; }
@@ -1332,7 +1332,7 @@ function rvHibouxSlide(R) {
           var fa = L[k].querySelector('.topic-author a[href^="/f"]'), lp = L[k].querySelector('dd.lastpost'), np = L[k].querySelector('dd.posts'), who = null, LA = lp ? lp.querySelectorAll('a[href^="/u"]') : [];
           for (var j = 0; j < LA.length; j++) { if (LA[j].textContent.trim()) { who = LA[j]; break; } }
           var wm = lp ? (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \w+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i) : null, fn = fa ? fa.textContent.trim() : '', dp = L[k].querySelector('.topic-author a[href^="/u"]');
-          ROWS.push({ h: a.getAttribute('href').replace(/[#?].*$/, ''), p: pills(a.textContent), by: who ? who.textContent.trim() : (dp ? dp.textContent.trim() : ''), f: fn, cat: cat(fn), ex: '', av: '', d: wm ? parseWhen(wm[0]) : null, cnt: (parseInt(np ? np.textContent : '0', 10) || 0) + 1, unread: false });
+          var lk = lp ? lp.querySelector('a[href*="#"]') : null; ROWS.push({ h: a.getAttribute('href').replace(/[#?].*$/, ''), hl: lk ? lk.getAttribute('href').replace(/^https?:\/\/[^\/]+/, '') : '', p: pills(a.textContent), by: who ? who.textContent.trim() : (dp ? dp.textContent.trim() : ''), f: fn, cat: cat(fn), ex: '', av: '', d: wm ? parseWhen(wm[0]) : null, cnt: (parseInt(np ? np.textContent : '0', 10) || 0) + 1, unread: false });
         }
         if (!ROWS.length) { loadRss(); return; }
         render();

@@ -3602,6 +3602,7 @@ body:has(.rvo) .statistics{display:none !important}
 #main-content .rv-fiche .pp-eps .ic{position:absolute;top:18px;right:20px;width:34px;height:34px;color:var(--a);opacity:.7}
 #main-content .rv-fiche .pp-eps .ic svg{width:100%;height:100%;display:block}
 #main-content .rv-fiche .pp-eps small{display:block;margin:0 0 6px;font:700 9px 'Montserrat',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--a)}
-#main-content .rv-fiche .pp-eps .pp-h{margin-bottom:12px !important}
-#main-content .rv-fiche .pp-eps .pp-tx{font-style:italic}
+#main-content .rv-fiche .pp-eps .pp-eh{margin:0 0 8px;padding:0;font:600 21px/1.2 'Cinzel','Lora',serif;letter-spacing:.5px;text-transform:none;color:#f4efe0}
+#main-content .rv-fiche .pp-eps .pp-ei{margin:0 0 16px;padding:0 44px 14px 0;border-bottom:1px solid rgba(255,255,255,.08);font:italic 400 13px/1.6 'Lora',serif;color:#9d9788}
+#main-content .rv-fiche .pp-eps .pp-tx{font-style:normal}
 @container rvf (max-width: 799px){#main-content .rv-fiche .pp-trial{grid-template-columns:1fr}}

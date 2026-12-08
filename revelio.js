@@ -1000,12 +1000,13 @@
 				'<div class="pf-row pf-gap" id="pf-fnwrap"><div><label class="pf-lab" for="pf-fn" id="pf-fnlab">Fonction</label><input id="pf-fn" class="pf-in" type="text" placeholder=""></div>' + field('lv', 'Lieu de vie', 'Ex : Pré-au-Lard, Londres, un manoir en Écosse') + '</div>') +
 			sec('IV', 'Faceclaim', 'Le visage de ton personnage. Tu es responsable des images que tu importes.',
 				'<div class="pf-row">' + field('f', 'Faceclaim', 'Nom de l’acteur ou de l’actrice', 1) + field('u', 'Lien de l’image', 'https://…') + '</div><p class="pf-hint">Un faceclaim par personnage. Il apparaît dans le Registre des sorciers.</p>') +
-			sec('V', 'Physique et caractère', 'Quelques lignes suffisent. Ce qu’on voit, puis ce qu’on devine.',
-				area('ph', 'Physique', 'Taille, silhouette, signes distinctifs…') + area('c', 'Caractère', 'Qualités, défauts, peurs, manies…', 1, 'gap') +
-				'<div class="pf-gap"><span class="pf-lab">En cinq adjectifs <em>*</em></span><div class="pf-adj">' + ['Loyal', 'Rusé', 'Curieux', 'Secret', 'Fier'].map(function (a, i) { return '<input id="pf-adj' + i + '" class="pf-in" type="text" maxlength="30" aria-label="Adjectif ' + (i + 1) + '" placeholder="' + a + '">'; }).join('') + '</div><p class="pf-hint">Les cinq mots qui le résument le mieux. Ils s’affichent sous son caractère.</p></div>' +
-				'<div class="pf-gap">' + field('m', 'Motivation', 'Ce qui le pousse à franchir les portes de Poudlard') + '</div>') +
-			sec('VI', 'Ce qu’il redoute, ce qu’il désire', 'Deux épreuves que tout sorcier croise un jour. Dis-nous ce qu’elles lui montreraient.',
+			sec('V', 'Ce qu’il redoute, ce qu’il désire', 'Deux épreuves que tout sorcier croise un jour. Dis-nous ce qu’elles lui montreraient.',
 				area('ep', 'Épouvantard', 'La forme qu’il prend devant lui, et ce qu’elle cache…', 1) + area('ri', 'Miroir du Riséd', 'Ce qu’il verrait dans le miroir, son désir le plus profond…', 1, 'gap')) +
+			sec('VI', 'Physique et caractère', 'Quelques lignes suffisent. Ce qu’on voit, puis ce qu’on devine.',
+				area('ph', 'Physique', 'Taille, silhouette, signes distinctifs…') +
+				'<div class="pf-gap"><span class="pf-lab">En cinq adjectifs <em>*</em></span><div class="pf-adj">' + ['Loyal', 'Rusé', 'Curieux', 'Secret', 'Fier'].map(function (a, i) { return '<input id="pf-adj' + i + '" class="pf-in" type="text" maxlength="30" aria-label="Adjectif ' + (i + 1) + '" placeholder="' + a + '">'; }).join('') + '</div><p class="pf-hint">Les cinq mots qui le résument le mieux. Ils ouvrent la partie caractère de sa fiche.</p></div>' +
+				area('c', 'Caractère', 'Qualités, défauts, peurs, manies…', 1, 'gap') +
+				'<div class="pf-gap">' + field('m', 'Motivation', 'Ce qui le pousse à franchir les portes de Poudlard') + '</div>') +
 			sec('VII', 'Histoire', 'Son passé, sa famille, son rapport au monde de Grindelwald. Minimum 400 mots.',
 				'<div id="pf-i2wrap" style="display:none;margin-bottom:18px">' + field('i2', 'Image d’illustration', 'https://… (un lieu, un objet, une scène)') + '<p class="pf-hint">Facultatif. Cette image est affichée au-dessus de ton histoire, pour personnaliser ta fiche.</p></div>' +
 				area('h', 'Histoire', 'Il était une fois…', 1, 'tall') + '<p class="pf-wc" id="pf-wc">0 / 400 mots</p>',
@@ -1082,11 +1083,11 @@
 			t += line('Prénom', v('n')) + line('Nom', v('p')) + line('Alias', v('a')) + line('Âge', v('ag')) + line('Naissance', v('b')) + line('Origine', v('o')) + line('Statut du sang', sg);
 			t += '\n[b][color=' + c + ']ALLÉGEANCE ET RANG[/color][/b]\n';
 			t += line('Faction', f[0]) + (h ? line('Maison', h[0]) : '') + (S.fac === 0 ? line('Année', v('y')) : line('Rôle', ROLES[S.fac][S.role]) + line('Précision', v('fn')) + line('Lieu de vie', v('lv'))) + line('Karma', v('k')) + line('Faceclaim', v('f'));
-			if (v('ph')) { t += '\n[b][color=' + c + ']PHYSIQUE[/color][/b]\n' + v('ph') + '\n'; }
-			t += '\n[b][color=' + c + ']CARACTÈRE[/color][/b]\n' + v('c') + '\n';
-			if (adjs().length) { t += '\n[b][color=' + c + ']EN CINQ ADJECTIFS[/color][/b]\n' + adjs().join(' · ') + '\n'; }
 			if (v('ep')) { t += '\n[b][color=' + c + ']ÉPOUVANTARD[/color][/b]\n' + v('ep') + '\n'; }
 			if (v('ri')) { t += '\n[b][color=' + c + ']MIROIR DU RISÉD[/color][/b]\n' + v('ri') + '\n'; }
+			if (v('ph')) { t += '\n[b][color=' + c + ']PHYSIQUE[/color][/b]\n' + v('ph') + '\n'; }
+			if (adjs().length) { t += '\n[b][color=' + c + ']EN CINQ ADJECTIFS[/color][/b]\n' + adjs().join(' · ') + '\n'; }
+			t += '\n[b][color=' + c + ']CARACTÈRE[/color][/b]\n' + v('c') + '\n';
 			if (v('m')) { t += '\n[b][color=' + c + ']MOTIVATION[/color][/b]\n' + v('m') + '\n'; }
 			if (v('i2')) { t += '\n[b][color=' + c + ']ILLUSTRATION[/color][/b]\n[center][img]' + v('i2') + '[/img][/center]\n'; }
 			t += '\n[spoiler="Histoire de ' + fullName() + '"]' + v('h') + '[/spoiler]\n';
@@ -1193,8 +1194,8 @@
 			(mot ? '<div class="pp-quote"><small>Motivation</small>' + esc(mot) + '</div>' : '') + '</div></header>' +
 			(cit ? '<div class="pp-cit"><p>' + esc(cit) + '</p><footer>' + esc((first + ' ' + last).replace(/^\s+|\s+$/g, '')) + '</footer></div>' : '') +
 			(facts.length ? '<div class="pp-facts">' + facts.map(function (f) { return '<div><span>' + f[0] + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' : '') +
-			((phy || car) ? '<div class="pp-sec"><div class="pp-two">' + (phy ? '<div><h3 class="pp-h">Physique</h3><div class="pp-tx">' + paras(phy) + '</div></div>' : '') + (car ? '<div><h3 class="pp-h">Caractère</h3><div class="pp-tx">' + paras(car) + '</div></div>' : '') + '</div>' + (adj.length ? '<div class="pp-adj"><small>En cinq adjectifs</small><div class="pp-tags">' + adj.map(function (a) { return '<span class="pp-tag c">' + esc(a) + '</span>'; }).join('') + '</div></div>' : '') + '</div>' : '') +
 			((epo || ris) ? '<div class="pp-sec"><div class="pp-two">' + (epo ? '<div><h3 class="pp-h">Épouvantard</h3><div class="pp-tx">' + paras(epo) + '</div></div>' : '') + (ris ? '<div><h3 class="pp-h">Miroir du Riséd</h3><div class="pp-tx">' + paras(ris) + '</div></div>' : '') + '</div></div>' : '') +
+			((phy || car || adj.length) ? '<div class="pp-sec"><div class="pp-two">' + (phy ? '<div><h3 class="pp-h">Physique</h3><div class="pp-tx">' + paras(phy) + '</div></div>' : '') + ((car || adj.length) ? '<div><h3 class="pp-h">Caractère</h3>' + (adj.length ? '<div class="pp-adj"><small>En cinq adjectifs</small><div class="pp-tags">' + adj.map(function (a) { return '<span class="pp-tag c">' + esc(a) + '</span>'; }).join('') + '</div></div>' : '') + (car ? '<div class="pp-tx">' + paras(car) + '</div>' : '') + '</div>' : '') + '</div></div>' : '') +
 			(hist ? '<div class="pp-sec"><h3 class="pp-h">Histoire</h3>' + '<div class="pp-hist' + (img2 ? ' has' : '') + '">' + (img2 ? '<figure class="pp-ill"><img src="' + esc(img2) + '" alt=""></figure>' : '') + '<div class="pp-spo"><button type="button" class="pp-spt" aria-expanded="false"><i class="d"></i><b>Spoiler</b><em>Histoire de ' + esc((first + ' ' + last).replace(/^\s+|\s+$/g, '')) + '</em><span>' + words(hist) + ' mots · cliquer pour lire</span></button><div class="pp-spb" style="display:none"><div class="pp-tx">' + paras(hist) + '</div><button type="button" class="pp-btn pp-close" style="margin-top:20px">Fermer le spoiler</button></div></div></div></div>' : '') +
 			(Object.keys(me).length ? '<div class="pp-sec"><h3 class="pp-h">Derrière le personnage</h3><div class="pp-me">' + Object.keys(me).map(function (k) { return '<div><span>' + esc(k) + '</span><b>' + esc(me[k]) + '</b></div>'; }).join('') + '</div></div>' : '') +
 			'<footer class="pp-act"><span class="sp"></span>' + (quote ? '<a class="pp-btn" href="' + esc(quote.getAttribute('href')) + '">Citer</a>' : '') + (edit ? '<a class="pp-btn g" href="' + esc(edit.getAttribute('href')) + '">Modifier</a>' : '') + '</footer></article>';

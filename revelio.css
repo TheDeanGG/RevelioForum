@@ -879,7 +879,7 @@ body:has(.rv-sf) form[name=jumpbox] select{padding:8px 12px;background:#0f0e0b;b
 #main-content .rv-fiche .pp-tx{font:400 16px/1.85 'Lora',serif;color:#e4dfd0}
 #main-content .rv-fiche .pp-tx p{margin:0 0 14px}.pp-tx p:last-child{margin:0}
 #main-content .rv-fiche .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
-#main-content .rv-fiche .pp-adj{margin-top:26px}#main-content .rv-fiche .pp-adj small{display:block;margin-bottom:10px;font:700 9px 'Montserrat',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8f8878}
+#main-content .rv-fiche .pp-adj{margin:0 0 18px}#main-content .rv-fiche .pp-adj small{display:block;margin-bottom:10px;font:700 9px 'Montserrat',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8f8878}
 #main-content .rv-fiche .pp-spo{border:1px solid rgba(217,179,106,.4);background:linear-gradient(160deg,rgba(217,179,106,.08),rgba(255,255,255,.02))}
 #main-content .rv-fiche .pp-spt{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px 18px;cursor:pointer;background:transparent;border:0;color:#cfc9ba;text-align:left;font:inherit}
 #main-content .rv-fiche .pp-spt .d{width:8px;height:8px;transform:rotate(45deg);background:#d9b36a;flex:none}

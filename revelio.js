@@ -1280,7 +1280,7 @@ function rvHibouxSlide(R) {
   }
   function houses(cb) {
     var ids = [9, 4, 5, 6, 7], left = ids.length, res = {};
-    ids.forEach(function (g) { var x = new XMLHttpRequest(); x.open('GET', '/g' + g + '-x'); x.onload = function () { try { var d = new DOMParser().parseFromString(x.responseText, 'text/html'); res[g] = [].map.call(d.querySelectorAll('a[href^="/u"]'), function (a) { return a.textContent.trim(); }).filter(Boolean); } catch (e) {} if (!--left) { fin(); } }; x.onerror = function () { if (!--left) { fin(); } }; x.send(); });
+    ids.forEach(function (g) { var x = new XMLHttpRequest(); x.open('GET', '/g' + g + '-x'); x.onload = function () { try { var d = new DOMParser().parseFromString(x.responseText, 'text/html'); var rows = d.querySelectorAll('tr'), sec = '', names = [], hasSec = false; for (var q = 0; q < rows.length; q++) { if (/row3/.test(rows[q].className)) { sec = rows[q].textContent; hasSec = true; continue; } if (/attente/i.test(sec)) { continue; } [].forEach.call(rows[q].querySelectorAll('a[href^="/u"]'), function (a) { var t = a.textContent.trim(); if (t) { names.push(t); } }); } res[g] = hasSec ? names : [].map.call(d.querySelectorAll('a[href^="/u"]'), function (a) { return a.textContent.trim(); }).filter(Boolean); } catch (e) {} if (!--left) { fin(); } }; x.onerror = function () { if (!--left) { fin(); } }; x.send(); });
     function fin() { [9, 4, 5, 6, 7].forEach(function (g) { (res[g] || []).forEach(function (n) { if (!HOUSE[n]) { HOUSE[n] = g; } }); }); cb(); }
   }
   function loadRss() {

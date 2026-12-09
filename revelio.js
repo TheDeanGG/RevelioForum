@@ -3727,3 +3727,37 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();
+
+/* Image de lieu agrandie au clic (posts guides : <img class="rvz">) */
+(function () {
+	if (window.__rvzInit) return; window.__rvzInit = 1;
+	var ov = null;
+	function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+	function close() { if (ov) { ov.classList.remove('on'); document.documentElement.classList.remove('rvz-lock'); } }
+	function open(img) {
+		var box = img.closest('.rvg-box') || document;
+		var h1 = box.querySelector('h1'), par = box.querySelector('.rvg-par'), acc = box.querySelector('.rvg-acc');
+		var title = (h1 && h1.textContent.trim()) || img.getAttribute('alt') || '';
+		var eb = ((par && par.textContent.trim()) || '') + ' · Lieu';
+		if (!ov) {
+			ov = document.createElement('div');
+			ov.className = 'rvz-ov';
+			ov.setAttribute('role', 'dialog');
+			ov.setAttribute('aria-modal', 'true');
+			document.body.appendChild(ov);
+			ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('.rvz-x')) close(); });
+		}
+		ov.innerHTML = '<div class="rvz-pan"><div class="rvz-eb">' + esc(eb) + '</div><div class="rvz-ti">' + esc(title) + '</div>' +
+			'<div class="rvz-dv"><i></i><b></b><i></i></div><img class="rvz-big" src="' + esc(img.currentSrc || img.src) + '" alt="' + esc(title) + '">' +
+			(acc ? '<div class="rvz-cap">' + esc(acc.textContent.trim()) + '</div>' : '') +
+			'<button type="button" class="rvz-x">Fermer</button></div>';
+		ov.classList.add('on');
+		document.documentElement.classList.add('rvz-lock');
+		var b = ov.querySelector('.rvz-x'); if (b) b.focus();
+	}
+	document.addEventListener('click', function (e) {
+		var t = e.target;
+		if (t && t.tagName === 'IMG' && t.classList.contains('rvz')) { e.preventDefault(); open(t); }
+	});
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();

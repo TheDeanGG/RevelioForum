@@ -3606,3 +3606,22 @@ body:has(.rvo) .statistics{display:none !important}
 #main-content .rv-fiche .pp-eps .pp-ei{margin:0 0 16px;padding:0 40px 0 0;font:italic 400 13px/1.6 'Lora',serif;color:#8f8878}
 #main-content .rv-fiche .pp-eps .pp-tx{font-style:normal}
 @container rvf (max-width: 799px){#main-content .rv-fiche .pp-trial{grid-template-columns:1fr}#main-content .rv-fiche .pp-trial .pp-eps.r{padding-top:26px}}
+
+/* Image de lieu agrandie au clic */
+img.rvz{cursor:zoom-in;transition:filter .2s}
+img.rvz:hover{filter:brightness(1.15)}
+html.rvz-lock{overflow:hidden}
+.rvz-ov{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(6,5,4,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rvz-ov.on{display:flex;animation:rvzf .25s}
+@keyframes rvzf{from{opacity:0}to{opacity:1}}
+.rvz-pan{position:relative;box-sizing:border-box;width:100%;max-width:1000px;max-height:92vh;overflow:auto;padding:34px 40px;text-align:center;background:#0b0907;border:1px solid rgba(217,179,106,.45);border-radius:18px}
+.rvz-eb{font:600 11px 'Montserrat',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#7fc3a0}
+.rvz-ti{margin-top:10px;font:600 34px 'Cinzel',serif;letter-spacing:.08em;color:#f3ead8;text-transform:uppercase}
+.rvz-dv{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 20px;color:#7fc3a0}
+.rvz-dv i{width:70px;height:1px;background:currentColor;opacity:.6}
+.rvz-dv b{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+.rvz-big{display:block;max-width:100%;max-height:56vh;margin:0 auto;border-radius:8px;border:1px solid rgba(217,179,106,.35)}
+.rvz-cap{margin:16px 0 0;font:italic 400 16px 'Lora',serif;color:#b8ad98}
+.rvz-x{margin-top:22px;padding:11px 28px;font:700 12px 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3ead8;background:none;border:1px solid rgba(217,179,106,.6);border-radius:20px;cursor:pointer}
+.rvz-x:hover{background:rgba(217,179,106,.12)}
+@media (max-width:640px){.rvz-pan{padding:24px 18px}.rvz-ti{font-size:24px}}

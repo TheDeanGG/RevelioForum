@@ -2782,13 +2782,15 @@ function rvHibouxSlide(R) {
 	}
 	function listHtml(arr) { return arr.map(function (x, i) { return x + (i < arr.length - 1 ? ',' : ''); }).join(' '); }
 	function build(box, nat, rows) {
-		var now = Date.now(), ids = {}, onl = nat.online;
-		onl.forEach(function (m) { ids[m.href] = 1; });
+		var now = Date.now(), ids = {}, onl = [];
+		/* un compte = une seule entree : cle = identifiant /uN (sinon href, sinon nom), pour ne jamais doubler un membre */
+		var keyOf = function (m) { var u = /\/u(\d+)/.exec(m.href || ''); return u ? 'u' + u[1] : (m.href ? 'h' + m.href : 'n' + (m.name || '').toLowerCase()); };
+		nat.online.forEach(function (m) { var k = keyOf(m); if (ids[k] || ids['n' + (m.name || '').toLowerCase()]) { return; } ids[k] = 1; ids['n' + (m.name || '').toLowerCase()] = 1; onl.push(m); });
 		var day = onl.map(function (m) { return nameHtml(m, ''); }), nDay = onl.length, newest = null, stats = null, bal = null;
 		if (rows && rows.length) {
 			var ts = rows.map(function (r) { r.ts = window.__rvTs ? window.__rvTs(r.seen) : 0; return r; });
 			ts.sort(function (a, b) { return b.ts - a.ts; });
-			ts.forEach(function (r) { if (!ids[r.href] && r.ts && now - r.ts < 864e5) { day.push(nameHtml(r, 'off')); nDay++; } });
+			ts.forEach(function (r) { if (!ids[keyOf(r)] && !ids['n' + (r.name || '').toLowerCase()] && r.ts && now - r.ts < 864e5) { day.push(nameHtml(r, 'off')); nDay++; } });
 			var nw = rows.slice().sort(function (a, b) { return (joinedTs(b.joined) - joinedTs(a.joined)) || (b.uid - a.uid); })[0];
 			newest = nw;
 			var posts = 0; rows.forEach(function (r) { posts += r.posts; });
@@ -2991,7 +2993,7 @@ function rvHibouxSlide(R) {
 		if (mem) {
 			mem.forEach(function (r) { r.ts = window.__rvTs ? window.__rvTs(r.seen) : 0; });
 			mem.sort(function (a, b) { return b.ts - a.ts; });
-			mem.forEach(function (r) { if (!ids[r.href] && r.ts && now - r.ts < 864e5) { day.push({ name: r.name, href: r.href, g: r.g, ts: r.ts }); } });
+			mem.forEach(function (r) { if (!ids[keyOf(r)] && !ids['n' + (r.name || '').toLowerCase()] && r.ts && now - r.ts < 864e5) { day.push({ name: r.name, href: r.href, g: r.g, ts: r.ts }); } });
 		}
 		var places = {}, order = [];
 		d.rows.forEach(function (m) { var k = m.place || '—'; if (!places[k]) { places[k] = 0; order.push(k); } places[k]++; });

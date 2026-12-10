@@ -431,7 +431,7 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 			'la bibliotheque': 'img/lieux/bibliotheque.jpg', 'la foret interdite': 'img/lieux/foret-interdite.jpg', 'le lac noir': 'img/lieux/lac-noir.jpg', 'exterieur de poudlard': 'img/lieux/foret-interdite.jpg',
 			'le terrain de quidditch': 'img/lieux/terrain-quidditch.jpg', 'couloir et passage secrets': 'img/lieux/couloirs.jpg',
 			"l'infirmerie": 'img/lieux/infirmerie.jpg', 'le bureau du directeur': 'img/lieux/bureau-directeur.jpg',
-			'le chaudron baveur': 'img/lieux/chaudron-baveur.jpg',
+			'le chaudron baveur': 'img/lieux/chaudron-baveur.jpg', "king's cross, voie 9¾": 'img/lieux/kings-cross.jpg',
 			'salle commune de gryffondor': 'img/lieux/salle-commune-gryffondor.jpg', 'dortoirs de gryffondor': 'img/lieux/dortoirs-gryffondor.jpg',
 			'salle commune de serpentard': 'img/lieux/salle-commune-serpentard.jpg', 'dortoirs de serpentard': 'img/lieux/dortoirs-serpentard.jpg'
 		};

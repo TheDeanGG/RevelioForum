@@ -2722,8 +2722,10 @@ function rvHibouxSlide(R) {
 				});
 			}
 		}
-		if (!d.online.length) {
+		/* la liste brute est toujours lue : un membre sans carte de maison/faction (ex. sans groupe) y figure quand meme */
+		{
 			[].forEach.call(box.querySelectorAll('.rv-online-raw a[href]'), function (a) {
+				var hr = a.getAttribute('href'), dup = false; d.online.forEach(function (o) { if (o.href === hr) { dup = true; } }); if (dup) { return; }
 				var sp = a.querySelector('[class*="group-"]'), gm = sp ? /group-(\d+)/.exec(sp.className) : null, g = gm ? +gm[1] : 0;
 				var nm = (a.textContent || '').replace(/^\s+|\s+$/g, ''); if (!nm) { return; }
 				if (!GROUPS[g]) { g = 0; }

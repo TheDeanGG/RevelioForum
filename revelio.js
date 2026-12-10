@@ -2725,7 +2725,8 @@ function rvHibouxSlide(R) {
 		if (!d.online.length) {
 			[].forEach.call(box.querySelectorAll('.rv-online-raw a[href]'), function (a) {
 				var sp = a.querySelector('[class*="group-"]'), gm = sp ? /group-(\d+)/.exec(sp.className) : null, g = gm ? +gm[1] : 0;
-				var nm = (a.textContent || '').replace(/^\s+|\s+$/g, ''); if (!nm || !GROUPS[g]) { return; }
+				var nm = (a.textContent || '').replace(/^\s+|\s+$/g, ''); if (!nm) { return; }
+				if (!GROUPS[g]) { g = 0; }
 				d.online.push({ name: nm, href: a.getAttribute('href'), g: g });
 			});
 		}
@@ -2786,6 +2787,8 @@ function rvHibouxSlide(R) {
 		/* un compte = une seule entree : cle = identifiant /uN (sinon href, sinon nom), pour ne jamais doubler un membre */
 		var keyOf = function (m) { var u = /\/u(\d+)/.exec(m.href || ''); return u ? 'u' + u[1] : (m.href ? 'h' + m.href : 'n' + (m.name || '').toLowerCase()); };
 		nat.online.forEach(function (m) { var k = keyOf(m); if (ids[k] || ids['n' + (m.name || '').toLowerCase()]) { return; } ids[k] = 1; ids['n' + (m.name || '').toLowerCase()] = 1; onl.push(m); });
+		/* membre en ligne sans classe de groupe dans le bloc natif : on retrouve son groupe via la liste des membres */
+		if (rows && rows.length) { onl.forEach(function (m) { if (!GROUPS[m.g]) { var u = /\/u(\d+)/.exec(m.href || ''); rows.forEach(function (r) { if (u && r.uid === +u[1] && GROUPS[r.g]) { m.g = r.g; } }); } }); }
 		var day = onl.map(function (m) { return nameHtml(m, ''); }), nDay = onl.length, newest = null, stats = null, bal = null;
 		if (rows && rows.length) {
 			var ts = rows.map(function (r) { r.ts = window.__rvTs ? window.__rvTs(r.seen) : 0; return r; });

@@ -3625,3 +3625,6 @@ html.rvz-lock{overflow:hidden}
 .rvz-x{margin-top:22px;padding:11px 28px;font:700 12px 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3ead8;background:none;border:1px solid rgba(217,179,106,.6);border-radius:20px;cursor:pointer}
 .rvz-x:hover{background:rgba(217,179,106,.12)}
 @media (max-width:640px){.rvz-pan{padding:24px 18px}.rvz-ti{font-size:24px}}
+
+/* Pages catégorie (/cN) : le carrousel de l'accueil n'a rien à faire là */
+.rv-cat .rvc{display:none !important}

@@ -1,3 +1,6 @@
+/* ===== REVELIO : pages catégorie (/cN) : marque <html> pour masquer le carrousel d'accueil ===== */
+if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += ' rv-cat'; }
+
 /* REVELIO — date « Dim 25 Oct 2026 - 19:55 » → horodatage (utilisé pour trouver le dernier hibou) */
 (function () {
 	var MO = { jan: 0, fev: 1, mar: 2, avr: 3, mai: 4, jun: 5, jui: 5, juil: 6, aou: 7, sep: 8, oct: 9, nov: 10, dec: 11 };

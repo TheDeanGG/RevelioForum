@@ -1231,7 +1231,7 @@ function rvHibouxSlide(R) {
   tabs.style.gridTemplateColumns = 'repeat(' + all.length + ',minmax(0,1fr))';
   var hd = sl.querySelector('.rvh-hd'), card = sl.querySelector('.rvh-card'), cnt = sl.querySelector('.rvh-cnt'), list = sl.querySelector('.rvh-list'), cur = sl.querySelector('.rvh-cur'), ft = sl.querySelector('.rvh-ft');
   var LIEUX = [[/grand hall/i, 'grand-hall'], [/biblioth/i, 'bibliotheque'], [/infirmerie/i, 'infirmerie'], [/for[êe]t/i, 'foret-interdite'], [/lac/i, 'lac-noir'], [/quidditch/i, 'terrain-quidditch'], [/cours/i, 'salles-de-cours'], [/couloir/i, 'couloirs'], [/bureau/i, 'bureau-directeur'], [/gryffondor/i, 'salle-commune-gryffondor'], [/serpentard/i, 'salle-commune-serpentard'], [/express|quai/i, 'poudlard-nuit']];
-  var MAISON = { 4: ['Gryffondor', '#e8806a'], 5: ['Serpentard', '#6fbf8a'], 6: ['Serdaigle', '#6fb0cf'], 7: ['Poufsouffle', '#e0c15a'], 8: ['Poudlard-4-maisons', '#c98a52'], 9: ['Ministere-de-la-Magie', '#d9b36a'] };
+  var MAISON = { 4: ['Gryffondor', '#e8806a'], 5: ['Serpentard', '#6fbf8a'], 6: ['Serdaigle', '#6fb0cf'], 7: ['Poufsouffle', '#e0c15a'], 8: ['Poudlard-4-maisons', '#c98a52'], 9: ['Ministere-de-la-Magie', '#d9b36a'], 10: ['sor', '#8fb0d8'], 11: ['mol', '#c9a24f'], 12: ['mag', '#aeb6c2'] };
   var HRP = /gazette|tableau|guide|magenmagot|r[èe]glement|annonce/i, FICHE = /pr[ée]sentation|fiche|portrait|h[ée]ritier|lien/i;
   function cat(f) { return FICHE.test(f) ? 'fiche' : (HRP.test(f) ? 'hrp' : 'rp'); }
   var KIND = { rp: 'En jeu', fiche: 'Fiche', hrp: 'Hors-jeu' };
@@ -1293,9 +1293,9 @@ function rvHibouxSlide(R) {
     x.onerror = done; x.send();
   }
   function houses(cb) {
-    var ids = [9, 8, 4, 5, 6, 7], left = ids.length, res = {};
+    var ids = [9, 8, 12, 4, 5, 6, 7, 10, 11], left = ids.length, res = {};
     ids.forEach(function (g) { var x = new XMLHttpRequest(); x.open('GET', '/g' + g + '-x'); x.onload = function () { try { var d = new DOMParser().parseFromString(x.responseText, 'text/html'); var rows = d.querySelectorAll('tr'), sec = '', names = [], hasSec = false; for (var q = 0; q < rows.length; q++) { if (/row3/.test(rows[q].className)) { sec = rows[q].textContent; hasSec = true; continue; } if (/attente/i.test(sec)) { continue; } [].forEach.call(rows[q].querySelectorAll('a[href^="/u"]'), function (a) { var t = a.textContent.trim(); if (t) { names.push(t); } }); } res[g] = hasSec ? names : [].map.call(d.querySelectorAll('a[href^="/u"]'), function (a) { return a.textContent.trim(); }).filter(Boolean); } catch (e) {} if (!--left) { fin(); } }; x.onerror = function () { if (!--left) { fin(); } }; x.send(); });
-    function fin() { [9, 8, 4, 5, 6, 7].forEach(function (g) { (res[g] || []).forEach(function (n) { if (!HOUSE[n]) { HOUSE[n] = g; } }); }); cb(); }
+    function fin() { [9, 8, 12, 4, 5, 6, 7, 10, 11].forEach(function (g) { (res[g] || []).forEach(function (n) { if (!HOUSE[n]) { HOUSE[n] = g; } }); }); cb(); }
   }
   function loadRss() {
     var y = new XMLHttpRequest(); y.open('GET', '/rss'); y.onload = function () {

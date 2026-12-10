@@ -2992,7 +2992,9 @@ function rvHibouxSlide(R) {
 	}
 	function render(d, mem, rec) {
 		var now = Date.now(), ids = {}, i;
-		d.rows.forEach(function (m) { if (m.href) { ids[m.href] = 1; } });
+		/* un compte = une seule entree : cle /uN (sinon href, sinon nom) */
+		var keyOf = function (m) { var u = /\/u(\d+)/.exec(m.href || ''); return u ? 'u' + u[1] : (m.href ? 'h' + m.href : 'n' + (m.name || '').toLowerCase()); };
+		d.rows.forEach(function (m) { if (m.href) { ids[keyOf(m)] = 1; } ids['n' + (m.name || '').toLowerCase()] = 1; });
 		var nm = d.rows.filter(function (m) { return !m.guest; }).length, ng = d.rows.length - nm;
 		var day = d.rows.filter(function (m) { return !m.guest; }).map(function (m) { return { name: m.name, href: m.href, g: m.g, ts: m.ts }; });
 		if (mem) {

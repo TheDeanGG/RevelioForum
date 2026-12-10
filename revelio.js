@@ -404,7 +404,7 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
   try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true }); fix(); } catch (e) { }
 })();
 
-/* ===== REVELIO : page de la catégorie Poudlard (lieux + maisons) ===== */
+/* ===== REVELIO : pages catégorie Poudlard, Pré-au-Lard, Londres, Ministère (lieux + maisons pour Poudlard) ===== */
 (function () {
 	function run() {
 		if (!/^\/c\d+/.test(location.pathname)) { return; }
@@ -414,7 +414,15 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 		if (!card || !rvx) { return; }
 		var title = card.querySelector('.table-title');
 		function norm(s) { s = (s || '').toLowerCase(); if (s.normalize) { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } return s.replace(/[’']/g, "'").replace(/\s+/g, ' ').trim(); }
-		if (!title || norm(title.textContent).indexOf('poudlard') < 0) { return; }
+		var CATS = [
+			{ m: 'poudlard', roman: 'IV', name: 'Poudlard', hero: 'img/lieux/poudlard-nuit.jpg', tag: 'L’université de sorcellerie, étage par étage.', desc: 'Le cœur de la vie universitaire, organisé par zones du château. Les lieux précis sont des sujets RP dans l’espace concerné.', lab: 'Les lieux du château' },
+			{ m: 'pre-au-lard', roman: 'V', name: 'Pré-au-Lard', hero: 'img/categories/preaulard.jpg', tag: 'Le village sorcier et ses environs.', desc: 'Auberges, boutiques et ruelles : l’escapade préférée des étudiants, et un lieu de rencontre pour les adultes.', lab: 'Les lieux du village' },
+			{ m: 'londres', roman: 'VI', name: 'Londres', hero: 'img/categories/londres.jpg', tag: 'Le Londres sorcier, du Chaudron Baveur à la voie 9¾.', desc: 'Le Chemin de Traverse, l’Allée des Embrumes, Sainte-Mangouste et la ville moldue : là où les deux mondes se croisent chaque jour.', lab: 'Les lieux de Londres' },
+			{ m: 'ministere de la magie', roman: 'VII', name: 'Le Ministère de la Magie', hero: 'img/categories/ministere.jpg', tag: 'Le pouvoir sorcier, sous Whitehall.', desc: 'Lois, justice, permis et Aurors : là où se signe ce qui gouverne la vie des sorciers.', lab: 'Les lieux du Ministère' }
+		];
+		var CAT = null;
+		if (title) { var tn = norm(title.textContent); CATS.forEach(function (c) { if (!CAT && tn.indexOf(c.m) > -1) { CAT = c; } }); }
+		if (!CAT) { return; }
 		var base = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/';
 		var sc = document.querySelector('script[src*="revelio.js"]');
 		if (sc) { base = sc.getAttribute('src').replace(/revelio\.js.*$/, ''); }
@@ -436,7 +444,28 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 			'le terrain de quidditch': 'Entraînements, matchs et rivalités entre maisons.',
 			'couloir et passage secrets': 'Tours, passages dérobés et salles que l’on ne trouve qu’en cherchant.',
 			"l'infirmerie": 'Soins, convalescences et visites tardives.',
-			'le bureau du directeur': 'Audiences, convocations et secrets de l’université.'
+			'le bureau du directeur': 'Audiences, convocations et secrets de l’université.',
+			'la grand-rue': 'Boutiques, vitrines et ruelles du village.',
+			'farces pour sorciers facetieux': 'La boutique des jumeaux Weasley : farces, attrapes et gadgets.',
+			'les trois balais': 'L’auberge du village : bièraubeurre, rendez-vous et conversations.',
+			'la tete de sanglier': 'Le bar d’Abelforth : rencontres discrètes et marchés douteux.',
+			'le salon de the de madame pieddodu': 'Le salon de thé du village : rendez-vous et confidences.',
+			'la poste et la consigne': 'Courrier, hiboux et consigne des téléphones.',
+			'la cabane hurlante': 'Légendes, défis et nuits sans lune.',
+			'la gare de pre-au-lard': 'Arrivées du Poudlard Express et départs vers Londres.',
+			'le chaudron baveur': 'Le poste-frontière du Londres sorcier : contrôles, rencontres et rumeurs autour du comptoir.',
+			'le chemin de traverse': 'Boutiques, banque et baguettiers : le cœur marchand du Londres sorcier.',
+			"l'allee des embrumes": 'Magie noire, objets douteux et marchands qu’on ne présente pas.',
+			'sainte-mangouste': 'Soins, urgences et chambres de convalescence.',
+			"king's cross, voie 9¾": 'Départs et retours du Poudlard Express.',
+			'le londres moldu': 'La ville des personnes sans pouvoirs magiques, au-delà des enclaves.',
+			"l'atrium": 'Le hall du Ministère : fontaine, cheminées et files d’attente.',
+			'le bureau de la ministre': 'Audiences, décisions et pouvoir.',
+			'le departement de la justice magique': 'Aurors, tribunaux et salle d’audience du Magenmagot.',
+			"le departement de l'instruction magique": 'Collèges, Registre et permis de baguette.',
+			'les relations avec les personnes sans pouvoirs magiques': 'Sauf-conduits, Chambres mixtes et liaison avec les États moldus.',
+			'le departement des mysteres': 'Salles closes et secrets du Ministère.',
+			'le poste des veilleurs': 'Le corps armé de la Confédération : missions, rapports et dossiers de Nurmengard.'
 		};
 		var HOUSES = [
 			{ k: 'gryffondor', c: '#d65a6b', crest: 'img/ecussons/Gryffondor.png', tag: 'Courage, audace et loyauté.' },
@@ -494,12 +523,12 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 		var root = h('div', 'cpx');
 		/* bandeau */
 		var hero = h('section', 'cp-hero');
-		hero.style.setProperty('--cp-img', 'url(' + base + 'img/lieux/poudlard-nuit.jpg)');
+		hero.style.setProperty('--cp-img', 'url(' + base + CAT.hero + ')');
 		var hi = h('div', 'cp-hi');
-		var num1 = h('div', 'cp-num', 'IV'); num1.appendChild(h('i')); hi.appendChild(num1);
-		hi.appendChild(h('h1', '', 'Poudlard'));
-		hi.appendChild(h('p', 'cp-tag', 'L’université de sorcellerie, étage par étage.'));
-		hi.appendChild(h('p', 'cp-desc', 'Le cœur de la vie universitaire, organisé par zones du château. Les lieux précis sont des sujets RP dans l’espace concerné.'));
+		var num1 = h('div', 'cp-num', CAT.roman); num1.appendChild(h('i')); hi.appendChild(num1);
+		hi.appendChild(h('h1', '', CAT.name));
+		hi.appendChild(h('p', 'cp-tag', CAT.tag));
+		hi.appendChild(h('p', 'cp-desc', CAT.desc));
 		hero.appendChild(hi);
 		var st = h('div', 'cp-st');
 		var s1 = h('div'); s1.appendChild(h('b', '', String(topics))); s1.appendChild(document.createTextNode('prophéties'));
@@ -520,7 +549,7 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 
 		/* lieux */
 		if (places.length) {
-			var lab = h('div', 'cp-lab', 'Les lieux du château'); lab.appendChild(h('em', '', 'Choisis où se déroule ta scène')); root.appendChild(lab);
+			var lab = h('div', 'cp-lab', CAT.lab); lab.appendChild(h('em', '', 'Choisis où se déroule ta scène')); root.appendChild(lab);
 			var grid = h('div', 'cp-grid');
 			places.forEach(function (r) {
 				var art = h('article', 'cp-card');

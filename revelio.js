@@ -985,6 +985,8 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 (function () {
 	var PRES_FORUM = 8;               /* id du forum « Les Présentations » */
 	var KEY = 'rv_pres_draft';
+	/* brouillon du formulaire : une clé par compte, stocké dans ce navigateur seulement */
+	function DKEY() { var u = window._userdata || {}; return 'rv_pres_form:' + (u.user_id > 0 ? u.user_id : 'anon'); }
 	var BLOODS = ['Sang-pur', 'Sang-mêlé', 'Né-moldu', 'Cracmol'];
 	var FACS = [['Élève de Poudlard', '#d9b36a'], ['Personnel de Poudlard', '#c98a52'], ['Ministère', '#8f94e0'], ['Sorcier', '#8fb0d8'], ['Mage noir', '#aeb6c2'], ['Sans pouvoirs magiques', '#FFA57D']];
 	var FCREST = ['Poudlard-4-maisons.png', 'Poudlard-4-maisons.png', 'Ministere-de-la-Magie.png', 'sor.png', 'mag.png', 'mol.png'];
@@ -1004,6 +1006,8 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 		if (!ta || !d || (Date.now() - d.t) > 3600000) { return; }
 		ta.value = d.body; if (sj && !sj.value) { sj.value = d.subject; }
 		try { ta.dispatchEvent(new Event('input', { bubbles: true })); localStorage.removeItem(KEY); } catch (e) { }
+		/* l'envoi du message depuis l'éditeur = brouillon du formulaire à nettoyer au prochain passage */
+		try { if (ta.form) { ta.form.addEventListener('submit', function () { try { localStorage.setItem(DKEY() + ':sent', String(Date.now())); } catch (e) { } }); } } catch (e) { }
 	}
 	if (/mode=newtopic/.test(location.search) || /\/post/.test(location.pathname)) {
 		if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', fillEditor); } else { fillEditor(); }
@@ -1162,6 +1166,62 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 			out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 		}
 		applyFac(); update();
+
+		/* --- brouillon local : sauvegarde automatique + restauration --- */
+		var DK = DKEY(), tmr = 0;
+		function fields() { return Array.prototype.filter.call(box.querySelectorAll('input[id^="pf-"], textarea[id^="pf-"]'), function (e) { return !e.readOnly && e.id !== 'pf-code' && e.type !== 'file' && e.type !== 'password'; }); }
+		function syncUI() {
+			Array.prototype.forEach.call(box.querySelectorAll('[data-g]'), function (c) {
+				var g = c.getAttribute('data-g');
+				Array.prototype.forEach.call(c.children, function (x, i) { x.className = x.className.replace(/\bon\b/g, '').replace(/\s+$/, '') + (S[g] === i ? ' on' : ''); });
+			});
+			var rg = $('reg'); if (rg) { rg.className = 'pf-pill' + (S.reg ? ' on' : ''); }
+		}
+		function save() {
+			try {
+				var f = {}, any = false;
+				fields().forEach(function (e) { if (e.value) { f[e.id] = e.value; any = true; } });
+				if (!any) { localStorage.removeItem(DK); return; }
+				var w = $('i2wrap');
+				localStorage.setItem(DK, JSON.stringify({ t: Date.now(), S: S, f: f, i2: !!(w && w.style.display !== 'none') }));
+			} catch (e) { }
+		}
+		function later() { clearTimeout(tmr); tmr = setTimeout(save, 600); }
+		function banner(msg, withBtn) {
+			var old = box.querySelector('.pf-draft'); if (old) { old.parentNode.removeChild(old); }
+			var d = document.createElement('div'); d.className = 'pf-draft';
+			d.innerHTML = '<span>' + msg + '</span>' + (withBtn ? '<button type="button" class="pf-draft-x">Effacer et recommencer</button>' : '');
+			var root = box.querySelector('.pf-root'); (root || box).insertBefore(d, (root || box).firstChild);
+			var bt = d.querySelector('button');
+			if (bt) { bt.onclick = function () {
+				if (!window.confirm('Effacer ce brouillon et vider le formulaire ?')) { return; }
+				try { localStorage.removeItem(DK); } catch (e) { }
+				fields().forEach(function (e) { e.value = ''; });
+				S.blood = 0; S.fac = 0; S.house = -1; S.reg = false; S.role = 0;
+				var w = $('i2wrap'); if (w) { w.style.display = 'none'; } var ib = $('i2btn'); if (ib) { ib.className = 'pf-ico'; }
+				applyFac(); syncUI(); update(); banner('Brouillon effacé.', false);
+			}; }
+		}
+		try {
+			var sent = localStorage.getItem(DK + ':sent');
+			if (sent) { localStorage.removeItem(DK + ':sent'); localStorage.removeItem(DK); }
+			else {
+				var raw = localStorage.getItem(DK), d = raw ? JSON.parse(raw) : null;
+				if (d && d.f && (Date.now() - d.t) < 2592000000) {
+					var ns = d.S || {}; ['blood', 'fac', 'house', 'role'].forEach(function (k) { if (typeof ns[k] === 'number') { S[k] = ns[k]; } }); S.reg = !!ns.reg;
+					if (S.fac < 0 || S.fac >= FACS.length) { S.fac = 0; }
+					applyFac();
+					fields().forEach(function (e) { if (typeof d.f[e.id] === 'string') { e.value = d.f[e.id]; } });
+					if (d.i2) { var w2 = $('i2wrap'), b2 = $('i2btn'); if (w2) { w2.style.display = ''; } if (b2) { b2.className = 'pf-ico on'; } }
+					syncUI(); update();
+					banner('Brouillon restauré : ton travail précédent a été retrouvé sur cet appareil.', true);
+				}
+			}
+		} catch (e) { }
+		box.addEventListener('input', later);
+		box.addEventListener('change', later);
+		box.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button') && !e.target.closest('.pf-draft')) { later(); } });
+		window.addEventListener('pagehide', function () { clearTimeout(tmr); if (box.isConnected) { save(); } });
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
 })();

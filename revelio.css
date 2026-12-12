@@ -877,6 +877,7 @@ body:has(.rv-sf) form[name=jumpbox] select{padding:8px 12px;background:#0f0e0b;b
 #main-content .rv-fiche .pp-h:before{content:'';width:8px;height:8px;transform:rotate(45deg);background:#d9b36a}
 #main-content .rv-fiche .pp-h:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(217,179,106,.35),transparent)}
 #main-content .rv-fiche .pp-tx{font:400 16px/1.85 'Lora',serif;color:#e4dfd0}
+#main-content .rv-fiche .pp-tx p{text-align:justify}
 #main-content .rv-fiche .pp-tx p{margin:0 0 14px}.pp-tx p:last-child{margin:0}
 #main-content .rv-fiche .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
 #main-content .rv-fiche .pp-adj{margin:0 0 18px}#main-content .rv-fiche .pp-adj small{display:block;margin-bottom:10px;font:700 9px 'Montserrat',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8f8878}

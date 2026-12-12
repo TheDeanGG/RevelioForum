@@ -1194,7 +1194,7 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 			var root = box.querySelector('.pf-root'); (root || box).insertBefore(d, (root || box).firstChild);
 			var bt = d.querySelector('button');
 			if (bt) { bt.onclick = function () {
-				if (!window.confirm('Effacer ce brouillon et vider le formulaire ?')) { return; }
+				if (!bt.getAttribute('data-c')) { bt.setAttribute('data-c', '1'); bt.textContent = 'Confirmer : tout effacer'; return; }
 				try { localStorage.removeItem(DK); } catch (e) { }
 				fields().forEach(function (e) { e.value = ''; });
 				S.blood = 0; S.fac = 0; S.house = -1; S.reg = false; S.role = 0;

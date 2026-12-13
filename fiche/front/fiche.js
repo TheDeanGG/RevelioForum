@@ -182,16 +182,22 @@
       '<div style="position:relative;width:100%;height:100%;overflow:hidden">' + portrait + '</div></div>';
     if (f.motivation) h += '<div class="rise" style="animation-delay:.45s;position:absolute;left:64px;top:462px;width:236px"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-size:24px;font-style:italic;line-height:1.25;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
     if (f.citation) h += '<p class="rise" style="animation-delay:.3s;position:absolute;left:1100px;top:140px;width:432px;margin:0;font-family:Poppins,sans-serif;font-style:italic;font-weight:300;font-size:17px;line-height:1.5;color:#f4efe0">«&nbsp;' + esc(f.citation) + '&nbsp;»</p>';
-    if (traits) h += '<div class="rise" style="animation-delay:.35s;position:absolute;left:340px;top:156px;width:690px;display:flex;flex-wrap:wrap;gap:8px" aria-label="Traits de caractère">' + traits + '</div>';
-    if (f.resume) h += '<section class="rise" style="animation-delay:.4s;position:absolute;left:340px;top:210px;width:690px"><div class="lb"><span class="dm"></span>Résumé</div><p style="margin:8px 0 0;font-family:Poppins,sans-serif;font-weight:400;font-size:14.5px;line-height:1.6;color:#e2dccd">' + esc(f.resume) + '</p></section>';
+    var colG = '';
+    if (traits) colG += '<div class="rise" style="animation-delay:.35s;display:flex;flex-wrap:wrap;gap:8px" aria-label="Traits de caractère">' + traits + '</div>';
+    if (f.resume) {
+      var long = f.resume.length > 520, ouvert = long && S.resOpen;
+      colG += '<section class="rise" style="animation-delay:.4s"><div class="lb"><span class="dm"></span>Résumé</div><p style="margin:8px 0 0;font-family:Poppins,sans-serif;font-weight:400;font-size:14.5px;line-height:1.6;color:#e2dccd;' + (ouvert ? 'max-height:250px;overflow-y:auto;padding-right:10px' : long ? 'display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden' : '') + '">' + esc(f.resume) + '</p>' +
+        (long ? '<a href="#" data-a="res" style="display:inline-block;margin-top:6px;font:700 11px Montserrat,sans-serif;letter-spacing:.16em;color:#d9b36a">' + (ouvert ? 'RÉDUIRE ↑' : 'LIRE LA SUITE ↓') + '</a>' : '') + '</section>';
+    }
     if (estStaffUi()) {
-      if (!f.resume) h += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;position:absolute;left:340px;top:220px;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Résumé à renseigner →</a>';
+      if (!f.resume) colG += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Résumé à renseigner →</a>';
       if (!f.citation) h += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;position:absolute;left:1100px;top:150px;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Citation à renseigner →</a>';
       if (!f.motivation) h += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;position:absolute;left:64px;top:462px;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Motivation à renseigner →</a>';
     }
-    h += '<div class="rise" style="animation-delay:.6s;position:absolute;left:340px;top:336px;width:420px"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="lb"><span class="dm"></span>Karma</div><span class="ci" style="font-size:20px;color:' + k[2] + '">' + k[0] + '</span></div>' +
+    colG += '<div class="rise" style="animation-delay:.6s;width:420px"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="lb"><span class="dm"></span>Karma</div><span class="ci" style="font-size:20px;color:' + k[2] + '">' + k[0] + '</span></div>' +
       '<div style="position:relative;height:5px;margin-top:14px;border-radius:3px;background:linear-gradient(90deg,#f0d28f 0%,#5fc4a0 25%,#8a8577 50%,#e0905a 75%,#e8788a 100%)"><span class="mk" style="position:absolute;left:' + k[1] + '%;top:-6px;width:17px;height:17px;margin-left:-8px;transform:rotate(45deg);background:#0b0a08;border:2px solid #f4efe0"></span></div>' +
       '<div class="mo" style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#c4bdac"><span>HÉROÏQUE</span><span>BON</span><span>NEUTRE</span><span>MAUVAIS</span><span>CHAOTIQUE</span></div></div>';
+    h += '<div style="position:absolute;left:340px;top:156px;width:690px;display:flex;flex-direction:column;gap:22px">' + colG + '</div>';
     h += '<section style="position:absolute;left:1100px;right:68px;top:264px"><dl class="rise" style="animation-delay:.5s;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px">' +
       champs.map(function (c) { return '<div style="padding-top:10px;border-top:1px solid rgba(217,179,106,.28)"><dt class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">' + upper(c[0]) + '</dt><dd class="ci" style="margin:5px 0 0;font-size:' + (String(c[1]).length > 16 ? 15 : 21) + 'px;line-height:1.35;font-weight:500;letter-spacing:.02em;color:#fff">' + esc(c[1]) + '</dd></div>'; }).join('') + '</dl>' +
       '<div class="rise" style="animation-delay:.65s;display:flex;align-items:center;gap:16px;margin-top:' + (faction ? 60 : 24) + 'px;' + (faction ? 'justify-content:flex-end;text-align:right' : '') + '">' +
@@ -559,6 +565,7 @@
     else if (a === 'stc') { copier(S.st.mdp); S.st.copie = true; }
     else if (a === 'lm') { S.mode = v; S.erreur = ''; }
     else if (a === 'year') S.yearPop = +v;
+    else if (a === 'res') { e.preventDefault(); S.resOpen = !S.resOpen; }
     else if (a === 'hf') { S.h.f = v; S.h.pg = 0; }
     else if (a === 'hp') { S.h.pg = Math.max(0, S.h.pg + (+v)); }
     else if (a === 'gf') { G.f = v; G.pg = 0; }

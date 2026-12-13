@@ -180,7 +180,10 @@
       '<span aria-hidden="true" style="position:absolute;left:-7px;top:-7px;width:26px;height:26px;border-left:2px solid #d9b36a;border-top:2px solid #d9b36a"></span>' +
       '<span aria-hidden="true" style="position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-right:2px solid #d9b36a;border-bottom:2px solid #d9b36a"></span>' +
       '<div style="position:relative;width:100%;height:100%;overflow:hidden">' + portrait + '</div></div>';
-    if (f.motivation) h += '<div class="rise" style="animation-delay:.45s;position:absolute;left:64px;top:462px;width:236px"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-size:24px;font-style:italic;line-height:1.25;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+    if (f.motivation) {
+      var lm = f.motivation.length, tm = lm <= 50 ? 23 : lm <= 110 ? 19 : lm <= 180 ? 16 : 14.5;
+      h += '<div class="rise" style="animation-delay:.45s;position:absolute;left:64px;top:462px;width:236px;max-height:196px;overflow-y:auto;box-sizing:border-box;padding:14px 16px 16px 18px;border-radius:0 12px 12px 0;background:linear-gradient(90deg,rgba(217,179,106,.10),rgba(217,179,106,.02));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-size:' + tm + 'px;font-style:italic;line-height:1.3;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+    }
     if (f.citation) h += '<p class="rise" style="animation-delay:.3s;position:absolute;left:1100px;top:140px;width:432px;margin:0;font-family:Poppins,sans-serif;font-style:italic;font-weight:300;font-size:17px;line-height:1.5;color:#f4efe0">«&nbsp;' + esc(f.citation) + '&nbsp;»</p>';
     var colG = '';
     if (traits) colG += '<div class="rise" style="animation-delay:.35s;display:flex;flex-wrap:wrap;gap:8px" aria-label="Traits de caractère">' + traits + '</div>';

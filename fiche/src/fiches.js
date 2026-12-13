@@ -69,6 +69,12 @@ const CHAMPS = {
   resume: (i) => V.str(i, 'resume', 1, 6000, false), citation: (i) => V.str(i, 'citation', 1, 800, false),
   patronus: (i) => V.str(i, 'patronus', 1, 60, false), baguette_bois: (i) => V.str(i, 'baguette_bois', 1, 60, false),
   baguette_coeur: (i) => V.str(i, 'baguette_coeur', 1, 60, false), avatar_url: (i) => V.url(i, 'avatar_url'),
+  presentation: (i) => {
+    const v = i.presentation; if (v == null || String(v).trim() === '') return null;
+    const m = /^\s*(?:https?:\/\/[^\s/]+)?\/?(?:t)?(\d{1,9})(?:-[^\s]*)?\s*$/.exec(String(v));
+    if (!m) throw new Refus('Champ « presentation » : lien du sujet de présentation (ex. /t83-…) ou son numéro.', 422);
+    return parseInt(m[1], 10);
+  },
   baguette_longueur: (i) => {
     const v = i.baguette_longueur; if (v == null || v === '') return null;
     const n = Number(v); if (isNaN(n) || n < 1 || n > 30) throw new Refus('Champ « baguette_longueur » : entre 1 et 30 pouces.', 422);
@@ -139,7 +145,7 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
   const out = {
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
     fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
-    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, avatar_url: f.avatar_url,
+    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, avatar_url: f.avatar_url, presentation: f.presentation,
     baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur },
     grimoire, allies: allies.results, acces: niveau,
   };

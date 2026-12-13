@@ -329,7 +329,7 @@
       champ('prenom', 'Prénom') + champ('nom', 'Nom') + champ('alias', 'Pseudo / nom d’usage') + champ('age', 'Âge') +
       liste('groupe', 'Maison / faction', Object.keys(GROUPES).map(function (k) { return [k, k]; }), true) + liste('sang', 'Sang', SANGS.map(function (k) { return [k, k]; }), true) + liste('fonction', 'Fonction', fn) + liste('annee', 'Année', an) +
       liste('karma', 'Karma', Object.keys(KARMAS).map(function (k) { return [k, KARMAS[k]]; }), true) + champ('allegeance', 'Allégeance') + champ('origine', 'Origine') + champ('patronus', 'Patronus') +
-      champ('baguette_bois', 'Baguette : bois') + champ('baguette_coeur', 'Baguette : cœur') + champ('baguette_longueur', 'Baguette : pouces') + champ('avatar_url', 'Avatar (lien)') +
+      champ('baguette_bois', 'Baguette : bois') + champ('baguette_coeur', 'Baguette : cœur') + champ('baguette_longueur', 'Baguette : pouces') + champ('avatar_url', 'Avatar (lien)') + champ('presentation', 'Présentation (lien du sujet)') +
       champ('motivation', 'Motivation', 4) + zone('resume', 'Résumé', 78) + zone('citation', 'Citation', 78) +
       '<div style="grid-column:span 4;display:flex;gap:16px;align-items:center">' + (E.err ? '<span role="alert" style="font-size:13px;color:#e8788a">' + esc(E.err) + '</span>' : E.ok ? '<span style="font-size:13px;color:#5fc4a0">Fiche enregistrée.</span>' : '') + '<span style="flex:1"></span><button type="submit" class="bt">Enregistrer</button></div></form></section>';
   }
@@ -337,7 +337,7 @@
     var R = S.st || {}, erreur = R.err ? '<div role="alert" style="font-size:13px;color:#e8788a">' + esc(R.err) + '</div>' : '';
     var res = R.mdp ? '<div style="margin-top:26px;padding:18px 20px;border-radius:12px;background:rgba(217,179,106,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3)"><div class="lb" style="color:#c4bdac">Mot de passe provisoire' + (R.pseudo ? ' · ' + esc(R.pseudo) : '') + '</div><div class="ci" style="margin-top:8px;font-size:26px;letter-spacing:.08em;color:#f0d28f;word-break:break-all">' + esc(R.mdp) + '</div><div style="margin-top:10px;font-size:13px;line-height:1.6;color:#cfc9ba">Donne-le au membre. À sa première connexion, il devra le remplacer par le sien. Ses sessions ouvertes ont été fermées.' + (R.cree ? ' Une fiche vide a été créée : pense à vérifier son année.' : '') + '</div><button type="button" class="bt" data-a="stc" style="margin-top:14px">' + (R.copie ? 'Copié ✓' : 'Copier') + '</button></div>' : '';
     return '<section class="rise" style="position:absolute;left:64px;top:150px;width:520px"><div class="gr" style="font-size:26px;color:#f4efe0">Mots de passe des membres</div><div style="margin-top:8px;font-size:14px;line-height:1.6;color:#a39d8e">Génère un mot de passe provisoire pour un membre, ou choisis-le toi-même. Le membre le change à sa première connexion.</div>' +
-      '<form id="rvf-staff" style="margin-top:24px;display:flex;flex-direction:column;gap:12px"><input name="uid" inputmode="numeric" placeholder="Numéro du membre (le N de /uN)" value="' + esc(R.uid || '') + '" style="' + CH + '"><input name="mdp" placeholder="Mot de passe de ton choix (laisse vide pour en générer un)" autocomplete="off" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Créer le mot de passe</button></form>' + res + '</section>';
+      '<form id="rvf-staff" style="margin-top:24px;display:flex;flex-direction:column;gap:12px"><input name="uid" inputmode="numeric" placeholder="Numéro du membre (le N de /uN)" value="' + esc(R.uid || '') + '" style="' + CH + '"><input name="mdp" placeholder="Mot de passe de ton choix (laisse vide pour en générer un)" autocomplete="off" style="' + CH + '"><input name="presentation" placeholder="Lien de la fiche de présentation (ex. /t83-nom-du-personnage)" autocomplete="off" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Créer le mot de passe</button></form>' + res + '</section>';
   }
   /* ---------- Boutique : compte à rebours avant l'ouverture du 25 décembre ---------- */
   var OUVERTURE = Date.parse('2026-12-25T00:00:00+01:00');
@@ -456,11 +456,14 @@
       return a.length ? a : null;
     });
   }
-  function lireAdjectifs(uid) {
-    var cle = 'rvf_adj:' + uid, c = null;
+  function lireAdjectifs(uid, sujet) {
+    var cle = 'rvf_adj:' + uid + ':' + (sujet || ''), c = null;
     try { c = JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { /* cache illisible */ }
     if (c && Date.now() - c.t < 600000) return Promise.resolve(c.a);
     var liens = [], suite = Promise.resolve();
+    if (sujet) { /* lien enregistré à la création de la fiche : pas besoin de chercher */
+      return adjDuSujet('/t' + sujet + '-', uid).then(function (a) { try { localStorage.setItem(cle, JSON.stringify({ t: Date.now(), a: a })); } catch (e) { /* stockage plein */ } return a; }).catch(function () { return null; });
+    }
     PRES_FORUMS.forEach(function (n) {
       suite = suite.then(function () { return doc('/f' + n + '-'); }).then(function (d) {
         if (!d) return;
@@ -481,7 +484,7 @@
   }
   function avecAdjectifs(f) {
     if (DEMO || !f || !f.uid) return Promise.resolve(f);
-    return lireAdjectifs(f.uid).then(function (a) { if (a && a.length) f.traits = a; return f; });
+    return lireAdjectifs(f.uid, f.presentation).then(function (a) { if (a && a.length) f.traits = a; return f; });
   }
   function charger() {
     S.charge = true; render();
@@ -553,14 +556,17 @@
     e.preventDefault();
     var f = e.target;
     if (id === 'rvf-edit') {
-      var cor = {}; ['prenom','nom','alias','age','groupe','sang','fonction','annee','karma','allegeance','origine','patronus','baguette_bois','baguette_coeur','baguette_longueur','avatar_url','motivation','resume','citation'].forEach(function (k) { cor[k] = f.elements[k].value.trim(); });
+      var cor = {}; ['prenom','nom','alias','age','groupe','sang','fonction','annee','karma','allegeance','origine','patronus','baguette_bois','baguette_coeur','baguette_longueur','avatar_url','presentation','motivation','resume','citation'].forEach(function (k) { cor[k] = f.elements[k].value.trim(); });
       cor.annee = +cor.annee;
       var cible = (S.edF || S.fiche).uid; appel('PUT', '/admin/fiches/' + cible, cor).then(function () { return appel('GET', '/fiche?uid=' + cible); }).then(function (nf) { S.edF = nf; if (nf.uid === S.fiche.uid) S.fiche = nf; if (S.edList) S.edList.forEach(function (x) { if (x.uid === nf.uid) { x.prenom = nf.prenom; x.nom = nf.nom; } }); S.ed = { ok: true }; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
     } else if (id === 'rvf-staff') {
       var u = f.uid.value.trim(), mp = f.mdp.value.trim(); S.st = { uid: u };
       if (!/^\d+$/.test(u)) { S.st.err = 'Entre le numéro du membre (des chiffres).'; render(); return; }
       if (mp && [].concat(mp).join('').length < 10) { S.st.err = 'Le mot de passe doit faire au moins 10 caractères.'; render(); return; }
-      appel('POST', '/admin/fiches/' + u + '/mot-de-passe', mp ? { mot_de_passe: mp } : {}).then(function (r) { S.st = { uid: u, mdp: r.mot_de_passe_temporaire, pseudo: r.pseudo, cree: r.fiche_creee }; render(); }).catch(function (er) { S.st.err = er.message; render(); });
+      var pres = f.presentation.value.trim();
+      appel('POST', '/admin/fiches/' + u + '/mot-de-passe', mp ? { mot_de_passe: mp } : {}).then(function (r) {
+        return (pres ? appel('PUT', '/admin/fiches/' + u, { presentation: pres }) : Promise.resolve()).then(function () { S.st = { uid: u, mdp: r.mot_de_passe_temporaire, pseudo: r.pseudo, cree: r.fiche_creee, pres: !!pres }; render(); });
+      }).catch(function (er) { S.st.err = er.message; render(); });
     } else if (id === 'rvf-login') {
       var pseudo = f.pseudo.value.trim(), mdp = f.mdp.value; S.pseudo = pseudo;
       var corps = /^\d+$/.test(pseudo) ? { uid: +pseudo, mot_de_passe: mdp } : { pseudo: pseudo, mot_de_passe: mdp };

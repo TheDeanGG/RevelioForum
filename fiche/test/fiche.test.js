@@ -249,3 +249,14 @@ test('staff : mot de passe choisi, refusé s\'il est trop court, membre inconnu 
   const r2 = await appel('POST', '/admin/fiches/3/mot-de-passe', null, adm);
   assert.equal(r2.fiche_creee, false); assert.ok(r2.mot_de_passe_temporaire.length >= 10);
 });
+
+test('staff : lien de la présentation enregistré (lien ou numéro), refusé si invalide', async () => {
+  const adm = await lier(1);
+  assert.equal((await appel('PUT', '/admin/fiches/1', { presentation: '/t83-moxxie-greengrave-cara' }, adm)).statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=1', null, adm)).presentation, 83);
+  assert.equal((await appel('PUT', '/admin/fiches/1', { presentation: 'https://exemple.test/t57-gene' }, adm)).statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=1', null, adm)).presentation, 57);
+  assert.equal((await appel('PUT', '/admin/fiches/1', { presentation: 'n importe quoi' }, adm)).statut, 422);
+  assert.equal((await appel('PUT', '/admin/fiches/1', { presentation: '' }, adm)).statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=1', null, adm)).presentation, null);
+});

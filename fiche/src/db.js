@@ -9,7 +9,7 @@ export const SCHEMA = [
      prenom TEXT, nom TEXT, alias TEXT, age INTEGER,
      groupe TEXT, sang TEXT, fonction TEXT NOT NULL DEFAULT 'eleve', annee INTEGER NOT NULL DEFAULT 1,
      karma TEXT, allegeance TEXT, origine TEXT, motivation TEXT, resume TEXT, citation TEXT,
-     patronus TEXT, baguette_bois TEXT, baguette_coeur TEXT, baguette_longueur REAL, avatar_url TEXT,
+     patronus TEXT, presentation INTEGER, baguette_bois TEXT, baguette_coeur TEXT, baguette_longueur REAL, avatar_url TEXT,
      archivee INTEGER NOT NULL DEFAULT 0,
      supprimee_le TEXT, supprimee_par INTEGER,
      cree_le TEXT NOT NULL, maj_le TEXT NOT NULL, maj_par INTEGER
@@ -47,6 +47,8 @@ let pret = false;
 export async function preparer(db) {
   if (pret) return;
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
+  // Bases créées avant l'ajout de la colonne « presentation » (n° du sujet de présentation).
+  try { await db.prepare('ALTER TABLE fiches ADD COLUMN presentation INTEGER').run(); } catch (e) { /* colonne déjà présente */ }
   pret = true;
 }
 export function _reinitialiser() { pret = false; }

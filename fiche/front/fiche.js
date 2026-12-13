@@ -174,9 +174,9 @@
     var g = grp(f), k = KARMA[f.karma] || KARMA.neutre, an = annee(f), faction = !g.maison;
     var champs = [['Sang', f.sang], ['Âge', f.age ? f.age + ' ans' : ''], ['Fonction', FONCTIONS[f.fonction] || f.fonction], ['Allégeance', f.allegeance], ['Origine', f.origine], ['Patronus', f.patronus]].filter(function (c) { return c[1]; });
     var traits = (f.traits || []).map(function (t) { return '<span style="padding:6px 14px;border-radius:999px;font:600 12px Montserrat,sans-serif;letter-spacing:.06em;color:#f0d28f;box-shadow:inset 0 0 0 1px rgba(217,179,106,.5);background:rgba(217,179,106,.07)">' + esc(t) + '</span>'; }).join('');
-    var portrait = f.avatar_url ? '<img src="' + esc(f.avatar_url) + '" alt="Portrait de ' + esc(nomComplet(f)) + '" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block">' : '<div style="width:100%;height:100%;background:#15110b"></div>';
+    var portrait = f.avatar_url ? '<img src="' + esc(f.avatar_url) + '" alt="Portrait de ' + esc(nomComplet(f)) + '" style="width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block">' : '<div style="width:100%;height:100%;background:#15110b"></div>';
     var h = '';
-    h += '<div class="rise" style="animation-delay:.2s;position:absolute;left:64px;top:140px;width:236px;height:296px;padding:14px;background:rgba(255,255,255,.045);box-shadow:0 30px 70px rgba(0,0,0,.7)">' +
+    h += '<div class="rise" style="animation-delay:.2s;position:absolute;left:64px;top:140px;width:236px;height:361px;padding:14px;background:rgba(255,255,255,.045);box-shadow:0 30px 70px rgba(0,0,0,.7)">' +
       '<span aria-hidden="true" style="position:absolute;left:-7px;top:-7px;width:26px;height:26px;border-left:2px solid #d9b36a;border-top:2px solid #d9b36a"></span>' +
       '<span aria-hidden="true" style="position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-right:2px solid #d9b36a;border-bottom:2px solid #d9b36a"></span>' +
       '<div style="position:relative;width:100%;height:100%;overflow:hidden">' + portrait + '</div></div>';

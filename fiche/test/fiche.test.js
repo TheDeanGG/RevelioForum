@@ -260,3 +260,15 @@ test('staff : lien de la présentation enregistré (lien ou numéro), refusé si
   assert.equal((await appel('PUT', '/admin/fiches/1', { presentation: '' }, adm)).statut, 200);
   assert.equal((await appel('GET', '/fiche?uid=1', null, adm)).presentation, null);
 });
+
+test('historique : le propriétaire voit ses achats (sans l\'auteur), pas les autres', async () => {
+  const j = await lier(2);
+  await appel('POST', '/achat', { type: 'sort', id: 'sort-accio' }, j);
+  const m = await appel('GET', '/fiche?uid=2', null, j);
+  assert.equal(m.statut, 200);
+  assert.equal(m.registre.length >= 1, true);
+  assert.equal(m.registre[0].type, 'achat'); assert.equal(m.registre[0].montant, -100);
+  assert.equal('par' in m.registre[0], false);
+  const adm = await lier(1);
+  assert.equal(Array.isArray((await appel('GET', '/fiche?uid=2', null, adm)).registre), true);
+});

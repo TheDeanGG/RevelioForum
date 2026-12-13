@@ -33,7 +33,7 @@
   var FONCTIONS = { eleve: 'Élève', prefet: 'Préfet', prefete: 'Préfète', prefet_en_chef: 'Préfet en chef', prefete_en_chef: 'Préfète en chef', directeur: 'Directeur', directrice: 'Directrice', aucun: '—' };
   var ANNEES = ['1re', '2e', '3e', '4e', '5e', '6e', '7e'];
   function anLab(s) { return s.annee_min ? ANNEES[s.annee_min - 1].toUpperCase() + ' ANNÉE' : 'ÉVÉNEMENT'; }
-  var PAGES = [['identite', 'Identité'], ['grimoire', 'Grimoire'], ['inventaire', 'Inventaire'], ['baguette', 'Baguette et Patronus'], ['boutique', 'Boutique']];
+  var PAGES = [['identite', 'Identité'], ['grimoire', 'Grimoire'], ['inventaire', 'Inventaire'], ['baguette', 'Baguette et Patronus'], ['boutique', 'Boutique'], ['historique', 'Historique']];
   var ANNEE_SANS_CURSUS = 7; // même hypothèse que le serveur (wrangler.toml)
 
   /* ---------- Outils ---------- */
@@ -89,7 +89,8 @@
       traits: ['Studieuse', 'Loyale', 'Têtue', 'Perfectionniste', 'Courageuse'], faceclaim: 'Emma Watson', avatar_url: '',
       baguette: { bois: 'Vigne', coeur: 'Fibre de cœur de dragon', longueur: '10 3/4 pouces' },
       grimoire: d.cat.sorts.map(function (s) { return Object.assign({}, s, etat(s, d)); }),
-      bourse: { points: d.points, depense: d.depense, solde: Math.max(0, d.points - d.depense) }, inventaire: [], acces: 'proprietaire'
+      bourse: { points: d.points, depense: d.depense, solde: Math.max(0, d.points - d.depense) }, inventaire: [], acces: 'proprietaire',
+      registre: (d.reg || []).concat([{ id: 3, montant: -120, type: 'achat', motif: 'Achat : Protego', le: '2026-12-08T18:40:00Z' }, { id: 2, montant: 100, type: 'correction', motif: 'Récompense d’intrigue : la bibliothèque interdite', le: '2026-12-05T10:12:00Z' }, { id: 1, montant: 500, type: 'correction', motif: 'Dotation de départ', le: '2026-12-01T09:00:00Z' }])
     };
   }
   function demoAppel(methode, chemin, corps) {
@@ -110,7 +111,7 @@
         if (e.etat === 'maitrise') throw Object.assign(new Error('Sort déjà maîtrisé.'), { statut: 409 });
         if (e.etat === 'verrouille') throw Object.assign(new Error('Sort verrouillé : ' + e.manques.join(', ') + '.'), { statut: 403 });
         if (d.points - d.depense < s.prix) throw Object.assign(new Error('Pas assez de gallions.'), { statut: 402 });
-        d.depense += s.prix; d.possedes[s.id] = 1;
+        d.depense += s.prix; d.possedes[s.id] = 1; (d.reg = d.reg || []).unshift({ id: 10 + (d.reg || []).length, montant: -s.prix, type: 'achat', motif: 'Achat : ' + s.nom, le: new Date().toISOString() });
         return { ok: true, article: { type: 'sort', id: s.id, nom: s.nom, qte: 1 }, prix: s.prix, solde: d.points - d.depense };
       }
       throw new Error('Route inconnue en démo : ' + chemin);
@@ -122,6 +123,7 @@
     mode: 'connexion', lia: {}, pseudo: '',
     page: 'identite', fiche: null, moi: null, erreur: '', charge: true, login: false,
     yearPop: 0, anime: {},
+    h: { f: 'all', pg: 0 },
     g: { f: 'all', yr: 0, q: '', sort: 'famille', pg: 0, sel: {}, dt: null, use: false, copied: false, rv: null, err: '' }
   };
 
@@ -307,6 +309,40 @@
     return h;
   }
 
+  /* ---------- Page Historique : mouvements de la bourse (achats et corrections du staff) ---------- */
+  function dateFr(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' }) + ' · ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  }
+  function historique(f) {
+    var H = S.h, tout = f.registre || [], PAR = 7;
+    var achats = tout.filter(function (m) { return m.type === 'achat'; }), recu = tout.filter(function (m) { return m.montant > 0; });
+    var depense = achats.reduce(function (a, m) { return a - m.montant; }, 0), gagne = recu.reduce(function (a, m) { return a + m.montant; }, 0);
+    var lst = tout.filter(function (m) { return H.f === 'all' || (H.f === 'achat' ? m.type === 'achat' : m.type !== 'achat'); });
+    var pages = Math.max(1, Math.ceil(lst.length / PAR)); H.pg = Math.min(H.pg, pages - 1);
+    var vue = lst.slice(H.pg * PAR, H.pg * PAR + PAR);
+    var chiffre = function (n, lib, col) { return '<div><div class="ci" style="font-size:40px;line-height:1;color:' + col + '">' + fr(n) + '</div><div class="lb" style="margin-top:8px;color:#c4bdac">' + lib + '</div></div>'; };
+    var filtre = function (k, lib) { var on = H.f === k; return '<a href="#" data-a="hf" data-v="' + k + '" style="padding:9px 18px;border-radius:999px;font:700 11px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;background:' + (on ? 'rgba(217,179,106,.16)' : 'transparent') + ';color:' + (on ? '#f0d28f' : '#a39d8e') + '">' + lib + '</a>'; };
+    var h = '<div class="rise" style="position:absolute;left:64px;top:140px;display:flex;gap:56px">' + chiffre(achats.length, 'achats', '#f4efe0') + chiffre(depense, 'gallions dépensés', '#e8788a') + chiffre(gagne, 'gallions reçus du staff', '#5fc4a0') + '</div>' +
+      '<div class="rise" style="animation-delay:.1s;position:absolute;right:64px;top:152px;display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04)">' + filtre('all', 'Tout') + filtre('achat', 'Achats') + filtre('autre', 'Staff') + '</div>';
+    if (!vue.length) {
+      h += '<div class="rise" style="position:absolute;left:64px;right:64px;top:300px;text-align:center;font-size:16px;color:#a39d8e">' + (tout.length ? 'Rien dans cette catégorie.' : 'Aucun mouvement pour l’instant. Tes achats et les gallions accordés par le staff apparaîtront ici.') + '</div>';
+    }
+    h += '<ul class="rise" style="animation-delay:.2s;list-style:none;margin:0;padding:0;position:absolute;left:64px;right:64px;top:240px">' + vue.map(function (m) {
+      var neg = m.montant < 0, ach = m.type === 'achat';
+      return '<li style="display:flex;align-items:center;gap:20px;height:56px;border-top:1px solid rgba(217,179,106,.16)">' +
+        '<span aria-hidden="true" style="flex:none;width:10px;height:10px;transform:rotate(45deg);' + (ach ? 'background:#d9b36a' : 'box-shadow:inset 0 0 0 2px #d9b36a') + '"></span>' +
+        '<div style="flex:1;min-width:0"><div class="gr" style="font-size:19px;color:#f4efe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(m.motif || (ach ? 'Achat' : 'Correction du staff')) + '</div></div>' +
+        '<span class="mo" style="flex:none;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#a39d8e">' + (ach ? 'ACHAT' : 'STAFF') + '</span>' +
+        '<span style="flex:none;width:170px;text-align:right;font-size:13px;color:#a39d8e">' + dateFr(m.le) + '</span>' +
+        '<span class="ci" style="flex:none;width:110px;text-align:right;font-size:22px;color:' + (neg ? '#e8788a' : '#5fc4a0') + '">' + (neg ? '−' : '+') + fr(Math.abs(m.montant)) + ' <small style="font-size:13px">G</small></span></li>';
+    }).join('') + '</ul>';
+    if (pages > 1) {
+      var btn = function (d, t, off) { return '<a href="#" data-a="hp" data-v="' + d + '" aria-label="' + t + '" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(217,179,106,.4);color:' + (off ? '#4d493f' : '#f0d28f') + ';pointer-events:' + (off ? 'none' : 'auto') + '">' + (d < 0 ? '‹' : '›') + '</a>'; };
+      h += '<div style="position:absolute;right:64px;bottom:28px;display:flex;align-items:center;gap:14px"><span class="mo" style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#c4bdac">' + (H.pg + 1) + ' / ' + pages + '</span>' + btn(-1, 'Page précédente', H.pg === 0) + btn(1, 'Page suivante', H.pg >= pages - 1) + '</div>';
+    }
+    return h;
+  }
   function bientot(titre) {
     return '<div class="rise" style="position:absolute;left:64px;right:64px;top:240px;text-align:center"><div class="ci" style="font-size:44px;color:#f4efe0">' + titre + '</div><p style="margin:16px 0 0;font-size:16px;color:#a39d8e">Cette page arrive bientôt.</p></div>';
   }
@@ -372,7 +408,7 @@
     if (S.login) return connexion();
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     return entete(f) + menu(f) + contenu;
   }
   /* ---------- Page de connexion ---------- */
@@ -523,6 +559,8 @@
     else if (a === 'stc') { copier(S.st.mdp); S.st.copie = true; }
     else if (a === 'lm') { S.mode = v; S.erreur = ''; }
     else if (a === 'year') S.yearPop = +v;
+    else if (a === 'hf') { S.h.f = v; S.h.pg = 0; }
+    else if (a === 'hp') { S.h.pg = Math.max(0, S.h.pg + (+v)); }
     else if (a === 'gf') { G.f = v; G.pg = 0; }
     else if (a === 'gy') { G.yr = +v; G.pg = 0; }
     else if (a === 'gs') { G.sort = { famille: 'annee', annee: 'nom', nom: 'prix', prix: 'famille' }[G.sort]; G.pg = 0; }

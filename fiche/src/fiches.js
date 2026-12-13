@@ -155,6 +155,10 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     out.inventaire = (await db.prepare('SELECT objet, qte, source FROM inventaire WHERE uid = ? ORDER BY objet').bind(uid).all())
       .results.map((r) => ({ ...r, nom: (OBJETS.get(r.objet) || {}).nom || r.objet }));
   }
+  if (niveau === 'proprietaire') {
+    // Historique de la bourse (achats + corrections du staff), sans l'auteur du mouvement.
+    out.registre = (await db.prepare('SELECT id, montant, type, motif, le FROM registre WHERE uid = ? ORDER BY id DESC').bind(uid).all()).results;
+  }
   if (niveau === 'admin') {
     out.registre = (await db.prepare('SELECT id, montant, type, motif, par, le FROM registre WHERE uid = ? ORDER BY id DESC').bind(uid).all()).results;
     out.evenements = noms; out.archivee = !!f.archivee; out.supprimee_le = f.supprimee_le; out.maj_le = f.maj_le;

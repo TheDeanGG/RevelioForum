@@ -186,7 +186,7 @@
     if (traits) colG += '<div class="rise" style="animation-delay:.35s;display:flex;flex-wrap:wrap;gap:8px" aria-label="Traits de caractère">' + traits + '</div>';
     if (f.resume) {
       var long = f.resume.length > 520, ouvert = long && S.resOpen;
-      colG += '<section class="rise" style="animation-delay:.4s"><div class="lb"><span class="dm"></span>Résumé</div><p style="margin:8px 0 0;font-family:Poppins,sans-serif;font-weight:400;font-size:14.5px;line-height:1.6;color:#e2dccd;' + (ouvert ? 'max-height:250px;overflow-y:auto;padding-right:10px' : long ? 'display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden' : '') + '">' + esc(f.resume) + '</p>' +
+      colG += '<section class="rise" style="animation-delay:.4s"><div class="lb"><span class="dm"></span>Résumé</div><p style="text-align:justify;margin:8px 0 0;font-family:Poppins,sans-serif;font-weight:400;font-size:14.5px;line-height:1.6;color:#e2dccd;' + (ouvert ? 'max-height:250px;overflow-y:auto;padding-right:10px' : long ? 'display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden' : '') + '">' + esc(f.resume) + '</p>' +
         (long ? '<a href="#" data-a="res" style="display:inline-block;margin-top:6px;font:700 11px Montserrat,sans-serif;letter-spacing:.16em;color:#d9b36a">' + (ouvert ? 'RÉDUIRE ↑' : 'LIRE LA SUITE ↓') + '</a>' : '') + '</section>';
     }
     if (estStaffUi()) {
@@ -208,11 +208,11 @@
     var next = prochainSort(f), pop = '';
     if (S.yearPop && !faction) {
       var ys = f.grimoire.filter(function (s) { return !s.interdit && !s.evenement && s.annee_min === S.yearPop; });
-      pop = '<div class="rise" style="position:absolute;left:64px;bottom:128px;width:580px;padding:20px 24px;border-radius:16px;background:rgba(10,9,7,.95);box-shadow:inset 0 0 1px 1px rgba(217,179,106,.3),0 24px 60px rgba(0,0,0,.6);z-index:6"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ci" style="font-size:20px;color:#f4efe0">' + ANNEES[S.yearPop - 1] + ' année</span><button type="button" data-a="year" data-v="0" style="background:none;border:0;border-bottom:1px solid #d9b36a;padding:0 0 2px;font:600 10px Montserrat,sans-serif;letter-spacing:.14em;color:#f0d28f">FERMER</button></div><div class="mo" style="margin-top:6px;font-size:10px;font-weight:700;letter-spacing:.2em;color:#d9b36a">+' + ys.length + ' SORTS S’OUVRENT</div><p class="gr" style="margin:10px 0 0;font-size:17px;line-height:1.45;color:#ddd7c8">' + esc(ys.slice(0, 8).map(function (s) { return s.nom; }).join(', ')) + (ys.length > 8 ? '…' : '') + '</p></div>';
+      pop = '<div class="rise" style="position:absolute;left:64px;bottom:128px;width:580px;padding:20px 24px;border-radius:16px;background:rgba(10,9,7,.95);box-shadow:inset 0 0 1px 1px rgba(217,179,106,.3),0 24px 60px rgba(0,0,0,.6);z-index:6"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ci" style="font-size:20px;color:#f4efe0">' + ANNEES[S.yearPop - 1] + ' année</span><button type="button" data-a="year" data-v="0" style="background:none;border:0;border-bottom:1px solid #d9b36a;padding:0 0 2px;font:600 10px Montserrat,sans-serif;letter-spacing:.14em;color:#f0d28f">FERMER</button></div><div class="mo" style="margin-top:6px;font-size:10px;font-weight:700;letter-spacing:.2em;color:#d9b36a">+' + ys.length + ' SORTS S’OUVRENT</div><p class="gr" style="text-align:justify;margin:10px 0 0;font-size:17px;line-height:1.45;color:#ddd7c8">' + esc(ys.slice(0, 8).map(function (s) { return s.nom; }).join(', ')) + (ys.length > 8 ? '…' : '') + '</p></div>';
     }
     var frise = '';
     if (faction) {
-      frise = '<div style="flex:1;min-width:0"><div class="lb">Statut</div><p style="margin:8px 0 0;font-size:13.5px;line-height:1.5;color:#cfc9ba">Personnage hors cursus : tous les sorts du grimoire sont accessibles.</p></div>';
+      frise = '<div style="flex:1;min-width:0"><div class="lb">Statut</div><p style="text-align:justify;margin:8px 0 0;font-size:13.5px;line-height:1.5;color:#cfc9ba">Personnage hors cursus : tous les sorts du grimoire sont accessibles.</p></div>';
     } else {
       var nodes = '';
       for (var y = 1; y <= 7; y++) {
@@ -299,7 +299,7 @@
       h += '<div class="vq" style="position:absolute;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(24,18,8,.94),rgba(5,4,3,.975))"><div class="pop" style="position:relative;width:760px;padding:34px 48px 30px;border-radius:20px;background:rgba(14,13,10,.92);box-shadow:inset 0 0 0 1px rgba(217,179,106,.4),0 40px 100px rgba(0,0,0,.7)">' +
         '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#d9b36a">' + esc(d.famille) + ' · ' + (d.annee_min ? ANNEES[d.annee_min - 1] + ' année' : 'Événement') + '</div>' +
         '<div class="ci" style="margin-top:12px;font-size:44px;font-weight:500;letter-spacing:.05em;color:#f4efe0">' + esc(d.nom) + '</div>' +
-        '<p style="margin:18px 0 0;font-weight:300;font-size:16.5px;line-height:1.7;color:#e2dccd">' + esc(d.long || d.court || 'Description à venir.') + '</p>' +
+        '<p style="text-align:justify;margin:18px 0 0;font-weight:300;font-size:16.5px;line-height:1.7;color:#e2dccd">' + esc(d.long || d.court || 'Description à venir.') + '</p>' +
         (d.remarque ? '<p style="margin:10px 0 0;font-size:13.5px;color:#a39d8e">' + esc(d.remarque) + '</p>' : '') +
         '<div style="display:flex;gap:44px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(217,179,106,.28)">' +
         '<div><div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">ÉTAT</div><div class="ci" style="margin-top:6px;font-size:20px;color:#f4efe0">' + (d.st === 'own' ? 'Appris' : d.st === 'avail' ? (dsel ? 'Dans ta sélection' : 'Disponible') : 'Verrouillé') + '</div></div>' +

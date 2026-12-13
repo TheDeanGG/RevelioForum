@@ -198,8 +198,8 @@
       '<div style="position:relative;height:5px;margin-top:14px;border-radius:3px;background:linear-gradient(90deg,#f0d28f 0%,#5fc4a0 25%,#8a8577 50%,#e0905a 75%,#e8788a 100%)"><span class="mk" style="position:absolute;left:' + k[1] + '%;top:-6px;width:17px;height:17px;margin-left:-8px;transform:rotate(45deg);background:#0b0a08;border:2px solid #f4efe0"></span></div>' +
       '<div class="mo" style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#c4bdac"><span>HÉROÏQUE</span><span>BON</span><span>NEUTRE</span><span>MAUVAIS</span><span>CHAOTIQUE</span></div></div>';
     if (f.motivation) {
-      var lm = f.motivation.length, tm = lm <= 40 ? 30 : lm <= 90 ? 24 : lm <= 150 ? 20 : 17;
-      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding-top:20px;border-top:1px solid rgba(217,179,106,.3)"><div class="lb">Motivation</div><p class="gr" style="margin:10px 0 0;font-family:\'Cormorant Garamond\',\'EB Garamond\',serif;font-size:' + (tm - 2) + 'px;font-style:normal;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.3;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+      var lm = f.motivation.length, tm = lm <= 40 ? 20 : lm <= 90 ? 18 : lm <= 150 ? 16 : 14;
+      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding-top:20px;border-top:1px solid rgba(217,179,106,.3)"><div class="lb">Motivation</div><p class="gr" style="margin:10px 0 0;font-family:\'Cormorant Garamond\',\'EB Garamond\',serif;font-size:' + tm + 'px;font-style:normal;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1.3;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
     }
     colG += colG2;
     h += '<div style="position:absolute;left:340px;top:156px;width:690px;display:flex;flex-direction:column;gap:22px">' + colG + '</div>';

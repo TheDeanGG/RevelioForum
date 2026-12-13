@@ -440,13 +440,56 @@
   }
 
   /* ---------- Actions ---------- */
+  /* Adjectifs : repris de la fiche de présentation du membre (section « EN CINQ ADJECTIFS »).
+     La page est sur le domaine du forum : on lit les listes de présentations (f8 à f11), puis le 1er message du sujet du membre. */
+  var PRES_FORUMS = [8, 9, 10, 11];
+  function estUid(a, uid) { return new RegExp('^(?:https?://[^/]+)?/u' + uid + '(?:\\D|$)').test(a.getAttribute('href') || ''); }
+  function doc(url) {
+    return fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) { return new DOMParser().parseFromString(h, 'text/html'); }).catch(function () { return null; });
+  }
+  function adjDuSujet(href, uid) {
+    return doc(href).then(function (d) {
+      var p = d && d.querySelector('.post'); if (!p || ![].some.call(p.querySelectorAll('a'), function (a) { return estUid(a, uid); })) return null;
+      var t = (p.querySelector('.content') || p).textContent.replace(/\s+/g, ' ');
+      var m = /EN CINQ ADJECTIFS\s*(.+?)\s*(?:CARACT[ÈE]RE|PHYSIQUE|[ÉE]POUVANTARD|MIROIR DU RIS[ÉE]D|MOTIVATION|ILLUSTRATION|DERRI[ÈE]RE LE PERSONNAGE|$)/i.exec(t);
+      var a = m ? m[1].split(/\s*[·,]\s*/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5) : [];
+      return a.length ? a : null;
+    });
+  }
+  function lireAdjectifs(uid) {
+    var cle = 'rvf_adj:' + uid, c = null;
+    try { c = JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { /* cache illisible */ }
+    if (c && Date.now() - c.t < 600000) return Promise.resolve(c.a);
+    var liens = [], suite = Promise.resolve();
+    PRES_FORUMS.forEach(function (n) {
+      suite = suite.then(function () { return doc('/f' + n + '-'); }).then(function (d) {
+        if (!d) return;
+        [].forEach.call(d.querySelectorAll('a.topictitle'), function (a) {
+          var r = a.closest('li,tr,dl,.row') || a.parentElement;
+          if ([].some.call(r.querySelectorAll('a'), function (x) { return estUid(x, uid); })) liens.push(a.getAttribute('href'));
+        });
+      });
+    });
+    return suite.then(function () {
+      var i = 0;
+      function suivant() {
+        if (i >= liens.length) return null;
+        return adjDuSujet(liens[i++], uid).then(function (a) { return a || suivant(); });
+      }
+      return suivant();
+    }).then(function (a) { try { localStorage.setItem(cle, JSON.stringify({ t: Date.now(), a: a })); } catch (e) { /* stockage plein */ } return a; }).catch(function () { return null; });
+  }
+  function avecAdjectifs(f) {
+    if (DEMO || !f || !f.uid) return Promise.resolve(f);
+    return lireAdjectifs(f.uid).then(function (a) { if (a && a.length) f.traits = a; return f; });
+  }
   function charger() {
     S.charge = true; render();
     var uid = CFG.uid || (/[?&]uid=(\d+)/.exec(location.search) || [])[1];
     var etape = (DEMO && !/[?&]login=1/.test(location.search)) || jeton() ? appel('GET', '/moi').then(function (m) { S.moi = m; if (m.temporaire) { S.mode = 'nouveau'; return null; } return uid || m.uid; }) : Promise.resolve(uid || null);
     return etape.then(function (id) {
       if (!id) { S.charge = false; S.login = true; S.erreur = ''; return null; }
-      return appel('GET', '/fiche?uid=' + encodeURIComponent(id)).then(function (f) { S.fiche = f; S.login = false; S.charge = false; });
+      return appel('GET', '/fiche?uid=' + encodeURIComponent(id)).then(avecAdjectifs).then(function (f) { S.fiche = f; S.login = false; S.charge = false; });
     }).catch(function (e) {
       S.charge = false;
       if (e.statut === 401 || e.statut === 403) { setJeton(''); S.moi = null; S.login = true; S.erreur = e.statut === 401 ? '' : e.message; } else { S.erreur = e.message; }
@@ -459,7 +502,7 @@
     ids.forEach(function (id) { suite = suite.then(function () { return appel('POST', '/achat', { type: 'sort', id: id, qte: 1 }).then(function (r) { faits.push(id); prix += r.prix; }); }); });
     suite.catch(function (e) { G.err = e.message; }).then(function () {
       var cartes = f.grimoire.filter(function (s) { return faits.indexOf(s.id) >= 0; });
-      return appel('GET', '/fiche?uid=' + f.uid).then(function (nf) { S.fiche = nf; }).catch(function () { /* on garde l'ancienne fiche */ }).then(function () {
+      return appel('GET', '/fiche?uid=' + f.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }).catch(function () { /* on garde l'ancienne fiche */ }).then(function () {
         faits.forEach(function (id) { delete G.sel[id]; });
         if (faits.length) { G.rv = { noms: cartes.map(function (c) { return c.nom; }), cartes: cartes, prix: prix }; clearTimeout(G.t); G.t = setTimeout(function () { G.rv = null; render(); }, 4800); }
         render();

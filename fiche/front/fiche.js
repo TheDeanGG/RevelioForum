@@ -180,12 +180,9 @@
       '<span aria-hidden="true" style="position:absolute;left:-7px;top:-7px;width:26px;height:26px;border-left:2px solid #d9b36a;border-top:2px solid #d9b36a"></span>' +
       '<span aria-hidden="true" style="position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-right:2px solid #d9b36a;border-bottom:2px solid #d9b36a"></span>' +
       '<div style="position:relative;width:100%;height:100%;overflow:hidden">' + portrait + '</div></div>';
-    if (f.motivation) {
-      var lm = f.motivation.length, tm = lm <= 50 ? 23 : lm <= 110 ? 19 : lm <= 180 ? 16 : 14.5;
-      h += '<div class="rise" style="animation-delay:.45s;position:absolute;left:64px;top:462px;width:236px;max-height:196px;overflow-y:auto;box-sizing:border-box;padding:14px 16px 16px 18px;border-radius:0 12px 12px 0;background:linear-gradient(90deg,rgba(217,179,106,.10),rgba(217,179,106,.02));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-size:' + tm + 'px;font-style:italic;line-height:1.3;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
-    }
+
     if (f.citation) h += '<p class="rise" style="animation-delay:.3s;position:absolute;left:1100px;top:140px;width:432px;margin:0;font-family:Poppins,sans-serif;font-style:italic;font-weight:300;font-size:17px;line-height:1.5;color:#f4efe0">«&nbsp;' + esc(f.citation) + '&nbsp;»</p>';
-    var colG = '';
+    var colG = '', colG2 = '';
     if (traits) colG += '<div class="rise" style="animation-delay:.35s;display:flex;flex-wrap:wrap;gap:8px" aria-label="Traits de caractère">' + traits + '</div>';
     if (f.resume) {
       var long = f.resume.length > 520, ouvert = long && S.resOpen;
@@ -195,11 +192,16 @@
     if (estStaffUi()) {
       if (!f.resume) colG += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Résumé à renseigner →</a>';
       if (!f.citation) h += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;position:absolute;left:1100px;top:150px;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Citation à renseigner →</a>';
-      if (!f.motivation) h += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;position:absolute;left:64px;top:462px;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Motivation à renseigner →</a>';
+      if (!f.motivation) colG2 += '<a href="#" data-a="page" data-v="edit" class="rise" style="animation-delay:.4s;font:italic 400 14px Poppins,sans-serif;color:#6f6a5d;text-decoration:none;border-bottom:1px dashed rgba(217,179,106,.3)">Motivation à renseigner →</a>';
     }
     colG += '<div class="rise" style="animation-delay:.6s;width:420px"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="lb"><span class="dm"></span>Karma</div><span class="ci" style="font-size:20px;color:' + k[2] + '">' + k[0] + '</span></div>' +
       '<div style="position:relative;height:5px;margin-top:14px;border-radius:3px;background:linear-gradient(90deg,#f0d28f 0%,#5fc4a0 25%,#8a8577 50%,#e0905a 75%,#e8788a 100%)"><span class="mk" style="position:absolute;left:' + k[1] + '%;top:-6px;width:17px;height:17px;margin-left:-8px;transform:rotate(45deg);background:#0b0a08;border:2px solid #f4efe0"></span></div>' +
       '<div class="mo" style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#c4bdac"><span>HÉROÏQUE</span><span>BON</span><span>NEUTRE</span><span>MAUVAIS</span><span>CHAOTIQUE</span></div></div>';
+    if (f.motivation) {
+      var lm = f.motivation.length, tm = lm <= 60 ? 30 : lm <= 140 ? 24 : 19;
+      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding:20px 28px 20px 34px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(217,179,106,.12),rgba(217,179,106,.01));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-size:' + tm + 'px;font-style:italic;line-height:1.25;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+    }
+    colG += colG2;
     h += '<div style="position:absolute;left:340px;top:156px;width:690px;display:flex;flex-direction:column;gap:22px">' + colG + '</div>';
     h += '<section style="position:absolute;left:1100px;right:68px;top:264px"><dl class="rise" style="animation-delay:.5s;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px">' +
       champs.map(function (c) { return '<div style="padding-top:10px;border-top:1px solid rgba(217,179,106,.28)"><dt class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">' + upper(c[0]) + '</dt><dd class="ci" style="margin:5px 0 0;font-size:' + (String(c[1]).length > 16 ? 15 : 21) + 'px;line-height:1.35;font-weight:500;letter-spacing:.02em;color:#fff">' + esc(c[1]) + '</dd></div>'; }).join('') + '</dl>' +

@@ -181,7 +181,7 @@
       '<span aria-hidden="true" style="position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-right:2px solid #d9b36a;border-bottom:2px solid #d9b36a"></span>' +
       '<div style="position:relative;width:100%;height:100%;overflow:hidden">' + portrait + '</div></div>';
 
-    if (f.citation) h += '<p class="rise" style="animation-delay:.3s;position:absolute;left:1100px;top:140px;width:432px;margin:0;font-family:Poppins,sans-serif;font-style:italic;font-weight:300;font-size:17px;line-height:1.5;color:#f4efe0">«&nbsp;' + esc(f.citation) + '&nbsp;»</p>';
+    if (f.citation) h += '<p class="rise" style="animation-delay:.3s;position:absolute;left:1106px;top:135px;width:432px;margin:0;font-family:Poppins,sans-serif;font-style:italic;font-weight:300;font-size:17px;line-height:1.5;color:#f4efe0">' + esc(f.citation) + '</p>';
     var colG = '', colG2 = '';
     if (traits) colG += '<div class="rise" style="animation-delay:.35s;display:flex;flex-wrap:wrap;gap:8px" aria-label="Traits de caractère">' + traits + '</div>';
     if (f.resume) {
@@ -207,7 +207,7 @@
       champs.map(function (c) { return '<div style="padding-top:10px;border-top:1px solid rgba(217,179,106,.28)"><dt class="mo" style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#c4bdac">' + upper(c[0]) + '</dt><dd class="ci" style="margin:5px 0 0;font-size:' + (String(c[1]).length > 16 ? 15 : 21) + 'px;line-height:1.35;font-weight:500;letter-spacing:.02em;color:#fff">' + esc(c[1]) + '</dd></div>'; }).join('') + '</dl>' +
       '<div class="rise" style="animation-delay:.65s;display:flex;align-items:center;gap:16px;margin-top:' + (faction ? 60 : 24) + 'px;' + (faction ? 'justify-content:flex-end;text-align:right' : '') + '">' +
       (faction ? '' : '<img src="' + CRESTS + g.crest + '" alt="Blason de ' + esc(f.groupe) + '" style="height:44px;width:auto">') +
-      '<div><div class="mo" style="font-size:12px;font-weight:700;letter-spacing:.18em;color:' + g.c + '">' + esc(upper(g.maison ? 'Maison ' + f.groupe : f.groupe)) + '</div>' + (f.faceclaim ? '<div class="gr" style="margin-top:3px;font-size:17px;font-style:italic;color:#e2dccd">Faceclaim : ' + esc(f.faceclaim) + '</div>' : '') + '</div>' +
+      '<div><div class="mo" style="font-size:12px;font-weight:700;letter-spacing:.18em;color:' + g.c + '">' + esc(upper(g.maison ? 'Maison ' + f.groupe : f.groupe)) + '</div>' + (f.faceclaim ? '<div style="margin-top:4px;font-family:\'Cormorant Garamond\',\'EB Garamond\',serif;font-size:17px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#e2dccd">Faceclaim : ' + esc(f.faceclaim) + '</div>' : '') + '</div>' +
       (faction ? '<img src="' + CRESTS + g.crest + '" alt="Écusson de ' + esc(f.groupe) + '" style="height:44px;width:auto">' : '') + '</div></section>';
     /* le parcours, en bas */
     var next = prochainSort(f), pop = '';

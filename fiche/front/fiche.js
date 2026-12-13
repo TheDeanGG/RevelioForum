@@ -199,7 +199,7 @@
       '<div class="mo" style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#c4bdac"><span>HÉROÏQUE</span><span>BON</span><span>NEUTRE</span><span>MAUVAIS</span><span>CHAOTIQUE</span></div></div>';
     if (f.motivation) {
       var lm = f.motivation.length, tm = lm <= 40 ? 30 : lm <= 90 ? 24 : lm <= 150 ? 20 : 17;
-      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding:20px 28px 20px 34px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(217,179,106,.12),rgba(217,179,106,.01));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-family:\'Cormorant Garamond\',\'EB Garamond\',serif;font-size:' + (tm - 2) + 'px;font-style:normal;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.3;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding-top:20px;border-top:1px solid rgba(217,179,106,.3)"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-family:\'Cormorant Garamond\',\'EB Garamond\',serif;font-size:' + (tm - 2) + 'px;font-style:normal;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.3;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
     }
     colG += colG2;
     h += '<div style="position:absolute;left:340px;top:156px;width:690px;display:flex;flex-direction:column;gap:22px">' + colG + '</div>';

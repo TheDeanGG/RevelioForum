@@ -198,8 +198,8 @@
       '<div style="position:relative;height:5px;margin-top:14px;border-radius:3px;background:linear-gradient(90deg,#f0d28f 0%,#5fc4a0 25%,#8a8577 50%,#e0905a 75%,#e8788a 100%)"><span class="mk" style="position:absolute;left:' + k[1] + '%;top:-6px;width:17px;height:17px;margin-left:-8px;transform:rotate(45deg);background:#0b0a08;border:2px solid #f4efe0"></span></div>' +
       '<div class="mo" style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#c4bdac"><span>HÉROÏQUE</span><span>BON</span><span>NEUTRE</span><span>MAUVAIS</span><span>CHAOTIQUE</span></div></div>';
     if (f.motivation) {
-      var lm = f.motivation.length, tm = lm <= 60 ? 30 : lm <= 140 ? 24 : 19;
-      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding:20px 28px 20px 34px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(217,179,106,.12),rgba(217,179,106,.01));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-family:\'Cormorant Garamond\',\'EB Garamond\',serif;font-size:' + (tm + 5) + 'px;font-style:italic;font-weight:500;line-height:1.2;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+      var lm = f.motivation.length, tm = lm <= 40 ? 30 : lm <= 90 ? 24 : lm <= 150 ? 20 : 17;
+      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding:20px 28px 20px 34px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(217,179,106,.12),rgba(217,179,106,.01));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-family:\'Cormorant Garamond\',\'EB Garamond\',serif;font-size:' + (tm - 2) + 'px;font-style:normal;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.3;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
     }
     colG += colG2;
     h += '<div style="position:absolute;left:340px;top:156px;width:690px;display:flex;flex-direction:column;gap:22px">' + colG + '</div>';
@@ -644,7 +644,7 @@
     root = document.getElementById('rv-fiche');
     if (!root) return;
     root.className += ' rvf';
-    if (!document.getElementById('rvf-fell')) { var lk = document.createElement('link'); lk.id = 'rvf-fell'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap'; document.head.appendChild(lk); }
+    if (!document.getElementById('rvf-fell')) { var lk = document.createElement('link'); lk.id = 'rvf-fell'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap'; document.head.appendChild(lk); }
     root.innerHTML = '<div class="rvf-stage"></div>';
     stage = root.firstChild;
     root.addEventListener('click', clic);

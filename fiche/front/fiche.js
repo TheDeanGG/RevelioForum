@@ -199,7 +199,7 @@
       '<div class="mo" style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;font-weight:600;letter-spacing:.08em;color:#c4bdac"><span>HÉROÏQUE</span><span>BON</span><span>NEUTRE</span><span>MAUVAIS</span><span>CHAOTIQUE</span></div></div>';
     if (f.motivation) {
       var lm = f.motivation.length, tm = lm <= 60 ? 30 : lm <= 140 ? 24 : 19;
-      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding:20px 28px 20px 34px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(217,179,106,.12),rgba(217,179,106,.01));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-size:' + tm + 'px;font-style:italic;line-height:1.25;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
+      colG += '<div class="rise" style="animation-delay:.7s;position:relative;max-height:128px;overflow-y:auto;box-sizing:border-box;padding:20px 28px 20px 34px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(217,179,106,.12),rgba(217,179,106,.01));box-shadow:inset 2px 0 0 #d9b36a"><div class="lb"><span class="dm"></span>Motivation</div><p class="gr" style="margin:10px 0 0;font-family:\'IM Fell English\',\'EB Garamond\',serif;font-size:' + (tm + 2) + 'px;font-style:italic;font-weight:400;line-height:1.25;color:#f0d28f">' + esc(f.motivation) + '</p></div>';
     }
     colG += colG2;
     h += '<div style="position:absolute;left:340px;top:156px;width:690px;display:flex;flex-direction:column;gap:22px">' + colG + '</div>';
@@ -644,6 +644,7 @@
     root = document.getElementById('rv-fiche');
     if (!root) return;
     root.className += ' rvf';
+    if (!document.getElementById('rvf-fell')) { var lk = document.createElement('link'); lk.id = 'rvf-fell'; lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap'; document.head.appendChild(lk); }
     root.innerHTML = '<div class="rvf-stage"></div>';
     stage = root.firstChild;
     root.addEventListener('click', clic);

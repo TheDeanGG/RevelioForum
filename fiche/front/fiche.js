@@ -89,7 +89,7 @@
       traits: ['Studieuse', 'Loyale', 'Têtue', 'Perfectionniste', 'Courageuse'], faceclaim: 'Emma Watson', avatar_url: '',
       baguette: { bois: 'Vigne', coeur: 'Fibre de cœur de dragon', longueur: '10 3/4 pouces' },
       grimoire: d.cat.sorts.map(function (s) { return Object.assign({}, s, etat(s, d)); }),
-      bourse: { points: d.points, depense: d.depense, solde: Math.max(0, d.points - d.depense) }, inventaire: [], acces: 'proprietaire',
+      bourse: { points: d.points, depense: d.depense, solde: Math.max(0, d.points - d.depense) }, inventaire: [{ objet: 'plume-a-papote', qte: 1, nom: 'Plume à Papote' }, { objet: 'boursouflet', qte: 1, nom: 'Boursouflet' }, { objet: 'potion-de-sommeil-sans-reve', qte: 2, nom: 'Potion de sommeil sans rêve' }, { objet: 'polynectar', qte: 1, nom: 'Polynectar' }, { objet: 'felix-felicis', qte: 1, nom: 'Félix Felicis' }, { objet: 'veritaserum', qte: 1, nom: 'Véritaserum' }, { objet: 'amortentia', qte: 1, nom: 'Amortentia' }, { objet: 'pousse-os', qte: 3, nom: 'Pousse-Os' }, { objet: 'changement-pseudo', qte: 1, nom: 'Changement de pseudo' }], acces: 'proprietaire',
       registre: (d.reg || []).concat([{ id: 3, montant: -120, type: 'achat', motif: 'Achat : Protego', le: '2026-12-08T18:40:00Z' }, { id: 2, montant: 100, type: 'correction', motif: 'Récompense d’intrigue : la bibliothèque interdite', le: '2026-12-05T10:12:00Z' }, { id: 1, montant: 500, type: 'correction', motif: 'Dotation de départ', le: '2026-12-01T09:00:00Z' }])
     };
   }
@@ -124,6 +124,7 @@
     page: 'identite', fiche: null, moi: null, erreur: '', charge: true, login: false,
     yearPop: 0, anime: {},
     h: { f: 'all', pg: 0 },
+    iv: { f: 'all', q: '', sort: 'nom', pg: 0, sel: null, use: false, copied: false },
     g: { f: 'all', yr: 0, q: '', sort: 'famille', pg: 0, sel: {}, dt: null, use: false, copied: false, rv: null, err: '' }
   };
 
@@ -325,6 +326,71 @@
     var d = new Date(iso); if (isNaN(d)) return '';
     return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' }) + ' · ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   }
+  /* ---------- Page Inventaire ---------- */
+  var ECH = { weasley: ['Weasley Farces', '#e8a27a', '✦'], menagerie: ['La Ménagerie', '#5fc4a0', '❖'], apothicaire: ['L’Apothicaire', '#b79bdc', '⚗'], comptoir: ['Le Comptoir', '#6fb0cf', '✎'], noel: ['Vitrine de Noël', '#d65a6b', '❄'], autre: ['Divers', '#d9b36a', '◆'] };
+  var OBJ = {"amortentia":{"e":"apothicaire","n":"Amortentia","d":"Le plus puissant des philtres d’amour.","l":"Elle sent, pour chacun, ce qui l’attire le plus. Elle ne crée pas l’amour, seulement une obsession.","img":"amortentia"},"antidote-aux-poisons-communs":{"e":"apothicaire","n":"Antidote aux poisons communs","d":"Neutralise la plupart des poisons courants.","l":"Efficace contre les poisons ordinaires, inutile contre les plus rares.","img":"antidote-aux-poisons-communs"},"brassetonnerre":{"e":"apothicaire","n":"Brassetonnerre","d":"Une potion orageuse qui fait jaillir des éclairs.","l":"Un breuvage instable : des éclairs crépitent autour de qui le renverse. À manier avec prudence.","img":"brassetonnerre"},"elixir-de-longue-vie":{"e":"apothicaire","n":"Élixir de longue vie","d":"Repousse la mort, au prix de sa dépendance.","l":"Prolonge la vie de celui qui en boit régulièrement. Très rare, très surveillé.","img":"elixir-de-longue-vie"},"essence-de-dictame":{"e":"apothicaire","n":"Essence de dictame","d":"Soigne les blessures légères, quelques gouttes suffisent.","l":"Quelques gouttes sur une coupure ou une brûlure légère. Ne soigne pas les blessures graves.","img":"essence-de-dictame"},"felix-felicis":{"e":"apothicaire","n":"Félix Felicis","d":"La chance liquide : tout réussit, le temps d’une journée.","l":"Philtre de chance. Pendant quelques heures, les entreprises de celui qui en boit tournent bien.","img":"felix-felicis"},"goutte-du-mort-vivant":{"e":"apothicaire","n":"Goutte du mort vivant","d":"Un sommeil si profond qu’il ressemble à la mort.","l":"Une des potions de sommeil les plus puissantes. À n’utiliser que dans un RP convenu avec les autres joueurs.","img":"goutte-du-mort-vivant"},"philtre-de-paix":{"e":"apothicaire","n":"Philtre de paix","d":"Apaise l’angoisse et l’agitation.","l":"Calme les nerfs de celui qui en boit. Mal dosé, il plonge dans un sommeil profond.","img":"philtre-de-paix"},"pimentine":{"e":"apothicaire","n":"Pimentine","d":"Réchauffe et redonne de l’énergie, de la fumée par les oreilles.","l":"Potion contre le rhume : elle réchauffe aussitôt, mais fait sortir de la fumée des oreilles.","img":"pimentine"},"polynectar":{"e":"apothicaire","n":"Polynectar","d":"Donne l’apparence d’une autre personne pendant une heure.","l":"Il faut un cheveu de la personne imitée. L’effet dure environ une heure.","img":"polynectar"},"potion-d-invisibilite":{"e":"apothicaire","n":"Potion d’invisibilité","d":"Rend invisible, le temps d’un instant.","l":"Rend invisible celui qui en boit, pour une durée limitée. Les traces et les bruits restent.","img":"potion-d-invisibilite"},"potion-de-concentration":{"e":"apothicaire","n":"Potion de concentration","d":"Aiguise l’attention pour travailler ou apprendre.","l":"Améliore la concentration et la mémoire pendant quelques heures.","img":"potion-de-concentration"},"potion-de-mandragore":{"e":"apothicaire","n":"Potion de mandragore","d":"Rend à la normale ceux qui ont été pétrifiés.","l":"Faite de mandragores adultes : sa préparation est longue.","img":"potion-de-mandragore"},"potion-de-sommeil":{"e":"apothicaire","n":"Potion de sommeil","d":"Un sommeil rapide et profond, mais pas toujours reposant.","l":"Fait dormir plusieurs heures. Moins sûre que la version sans rêve.","img":"potion-de-sommeil"},"potion-de-sommeil-sans-reve":{"e":"apothicaire","n":"Potion de sommeil sans rêve","d":"Plonge dans un sommeil profond, sans rêve, jusqu’au matin.","l":"Celui qui la boit s’endort aussitôt et dort d’une traite.","img":"potion-de-sommeil-sans-reve"},"potion-de-vieillissement":{"e":"apothicaire","n":"Potion de vieillissement","d":"Vieillit celui qui la boit de quelques années.","l":"Effet temporaire : le buveur prend quelques années. Réservée aux majeurs.","img":"potion-de-vieillissement"},"potion-edurus":{"e":"apothicaire","n":"Potion Edurus","d":"Rend la peau ou une surface dure comme la pierre.","l":"Durcit ce qu’elle touche. Utile contre les coups, gênante pour bouger.","img":"potion-edurus"},"potion-maxima":{"e":"apothicaire","n":"Potion Maxima","d":"Rend plus fort et plus grand, un instant.","l":"Décuple la force un court moment, puis l’effet retombe brutalement.","img":"potion-maxima"},"potion-wiggenweld":{"e":"apothicaire","n":"Potion Wiggenweld","d":"Ranime et soigne celui qui est blessé ou endormi.","l":"Potion de soin qui ranime une personne inconsciente ou affaiblie.","img":"potion-wiggenweld"},"pousse-os":{"e":"apothicaire","n":"Pousse-Os","d":"Fait repousser les os, au prix d’une nuit douloureuse.","l":"Remet en place des os brisés ou disparus. L’opération est longue et très désagréable.","img":"pousse-os"},"tue-loup":{"e":"apothicaire","n":"Tue-loup","d":"Atténue les effets de la lycanthropie.","l":"Permet à un loup-garou de garder sa lucidité pendant la transformation. Goût abominable.","img":"tue-loup"},"veritaserum":{"e":"apothicaire","n":"Véritaserum","d":"Force celui qui en boit à dire la vérité.","l":"Quelques gouttes suffisent à rendre incapable de mentir. Son usage est réglementé.","img":"veritaserum"},"plume-a-papote":{"e":"weasley","n":"Plume à Papote","d":"Une plume qui écrit toute seule ce que tu lui dictes.","l":"Une plume ensorcelée : dicte-lui une phrase et elle la couche sur le parchemin. Pratique en classe, un peu bavarde."},"boursouflet":{"e":"menagerie","n":"Boursouflet","d":"Ton compagnon : une boule de poils qui ronronne.","l":"Petit compagnon doux et sans souci, qui ronronne quand on l’approche. Un compagnon par personnage."},"changement-pseudo":{"e":"comptoir","n":"Changement de pseudo","d":"Service HRP : ton pseudo est changé par le staff.","l":"Service hors-RP : le staff change ton pseudo à la main."}};
+  function objet(o) {
+    var d = OBJ[o.objet] || {}, e = ECH[d.e] ? d.e : 'autre';
+    return { id: o.objet, n: d.n || o.nom || o.objet, e: e, d: d.d || '', l: d.l || d.d || '', img: d.img ? BASE + 'img/potions/' + d.img + '.png' : '', q: o.qte, source: o.source };
+  }
+  function inventaire(f) {
+    var V = S.iv, tout = (f.inventaire || []).map(objet), q = V.q.trim().toLocaleLowerCase('fr-FR');
+    var cats = [['all', 'Tout']].concat(Object.keys(ECH).filter(function (k) { return tout.some(function (o) { return o.e === k; }); }).map(function (k) { return [k, ECH[k][0]]; }));
+    var ci = Math.max(0, cats.map(function (c) { return c[0]; }).indexOf(V.f)); V.f = cats[ci][0];
+    var list = tout.filter(function (o) { return (V.f === 'all' || o.e === V.f) && (!q || (o.n + ' ' + o.d).toLocaleLowerCase('fr-FR').indexOf(q) >= 0); });
+    list.sort(function (a, b) { return V.sort === 'qte' ? b.q - a.q || a.n.localeCompare(b.n, 'fr') : a.n.localeCompare(b.n, 'fr'); });
+    var nPg = Math.max(1, Math.ceil(list.length / 18)); V.pg = Math.min(V.pg, nPg - 1);
+    var page = list.slice(V.pg * 18, V.pg * 18 + 18), cur = page.filter(function (o) { return o.id === V.sel; })[0] || page[0];
+    var nTot = tout.reduce(function (a, o) { return a + o.q; }, 0), nList = list.reduce(function (a, o) { return a + o.q; }, 0);
+    var arrow = function (a, v, t, off) { return '<button type="button" class="ch" data-a="' + a + '" data-v="' + v + '" aria-label="' + t + '" style="width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.07);font-size:16px;color:' + (off ? '#6f6a5d' : '#f0d28f') + ';' + (off ? 'pointer-events:none' : '') + '">' + (v < 0 ? '‹' : '›') + '</button>'; };
+    var h = '<section class="rise" style="animation-delay:.2s;position:absolute;left:64px;top:140px;width:790px;height:40px;display:flex;align-items:center;justify-content:space-between;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(217,179,106,.28)">' +
+      '<button type="button" class="ch" data-a="ivc" data-v="-1" aria-label="Catégorie précédente" style="width:40px;height:40px;border:0;border-radius:999px;background:none;font-size:20px;color:#f0d28f">‹</button>' +
+      '<div style="display:flex;align-items:center;gap:14px"><span style="width:7px;height:7px;transform:rotate(45deg);background:#d9b36a"></span><span class="ci" style="font-size:17px;letter-spacing:.14em;color:#f4efe0">' + esc(cats[ci][1]) + '</span><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#a39d8e">' + nList + ' OBJET' + (nList > 1 ? 'S' : '') + '</span><span style="width:7px;height:7px;transform:rotate(45deg);background:#d9b36a"></span></div>' +
+      '<button type="button" class="ch" data-a="ivc" data-v="1" aria-label="Catégorie suivante" style="width:40px;height:40px;border:0;border-radius:999px;background:none;font-size:20px;color:#f0d28f">›</button></section>' +
+      '<section class="rise" style="animation-delay:.25s;position:absolute;left:64px;top:192px;width:790px;height:36px;display:flex;align-items:center;gap:8px">' +
+      '<label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"><span style="color:#d9b36a;font-size:14px">⌕</span><input id="rvf-q" type="text" value="' + esc(V.q) + '" placeholder="Rechercher un objet" aria-label="Rechercher un objet" style="width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f4efe0;font:400 13px Poppins,sans-serif"></label>' +
+      '<button type="button" class="ch" data-a="ivs" style="flex:none;height:36px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:600 11px Montserrat,sans-serif;letter-spacing:.08em;color:#e2dccd">⇅ ' + (V.sort === 'qte' ? 'Quantité' : 'Nom') + '</button>' +
+      '<div style="flex:none;display:flex;align-items:center;gap:2px">' + arrow('ivp', -1, 'Page précédente', V.pg === 0) + '<span class="mo" style="min-width:44px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.1em;color:#c4bdac">' + (V.pg + 1) + ' / ' + nPg + '</span>' + arrow('ivp', 1, 'Page suivante', V.pg >= nPg - 1) + '</div></section>';
+    if (!tout.length) {
+      h += '<div class="rise" style="position:absolute;left:64px;top:300px;width:790px;text-align:center"><div class="ci" style="font-size:30px;color:#f4efe0">Ton sac est vide</div><p style="margin:14px 0 0;font-size:15.5px;line-height:1.6;color:#a39d8e">Les objets, compagnons et services que tu achètes en boutique apparaîtront ici.</p></div>';
+    } else {
+      h += '<section aria-label="Objets" style="position:absolute;left:64px;top:240px;width:790px;display:grid;grid-template-columns:repeat(6,84px);grid-auto-rows:84px;gap:12px 36px;justify-content:center">';
+      for (var i = 0; i < 18; i++) {
+        var o = page[i];
+        if (!o) { h += '<span style="width:84px;height:84px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></span>'; continue; }
+        var on = cur && o.id === cur.id, col = ECH[o.e][1];
+        h += '<button type="button" class="rise md" data-a="ivk" data-v="' + esc(o.id) + '" aria-label="' + esc(o.n) + '" style="animation-delay:' + (0.2 + i * 0.025) + 's;position:relative;width:84px;height:84px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:' + (on ? 'radial-gradient(circle,rgba(240,210,143,.3),rgba(217,179,106,.1))' : 'rgba(255,255,255,.06)') + ';box-shadow:' + (on ? '0 0 0 3px #f0d28f,0 0 26px rgba(240,210,143,.45)' : 'inset 0 0 0 1px ' + col + '55') + ';transform:' + (on ? 'scale(1.1)' : 'none') + ';transition:transform .2s,box-shadow .2s">' +
+          (o.img ? '<img src="' + esc(o.img) + '" alt="" style="width:62px;height:66px;object-fit:contain">' : '<span style="font-size:32px;color:' + (on ? '#fff4d6' : col) + '">' + ECH[o.e][2] + '</span>') +
+          (o.q > 1 ? '<span class="mo" style="position:absolute;right:-2px;bottom:-2px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#0b0a08;box-shadow:0 0 0 1px #d9b36a;font-size:11px;font-weight:700;color:#f0d28f">× ' + o.q + '</span>' : '') + '</button>';
+      }
+      h += '</section>';
+      if (cur) {
+        var c = ECH[cur.e][1], tag = '[objet=' + cur.n + '|' + ECH[cur.e][0] + ']' + cur.l + '[/objet]';
+        h += '<section style="position:absolute;left:64px;top:520px;width:790px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:10px;border-bottom:1px solid rgba(217,179,106,.3)"><span class="ci" style="font-size:22px;color:#f4efe0">' + esc(cur.n) + '</span><span class="mo" style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#c4bdac">' + (cur.q > 1 ? '× ' + cur.q : '1 exemplaire') + '</span></div>' +
+          '<div style="margin-top:12px;max-width:740px;font-size:15px;line-height:1.55;text-align:justify;color:#e2dccd">' + esc(cur.d) + '</div></section>' +
+          '<section class="rise" style="animation-delay:.35s;position:absolute;left:890px;right:64px;top:140px;height:522px;box-sizing:border-box;padding:26px 34px;border-radius:16px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">' +
+          '<div class="lb" style="text-align:center;color:#f0d28f">Détail de l’objet</div><div style="margin-top:6px;height:1px;background:linear-gradient(90deg,transparent,rgba(217,179,106,.5),transparent)"></div>' +
+          '<div style="margin-top:16px;display:flex;align-items:center;gap:26px"><div style="position:relative;flex:none;width:170px;height:170px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:radial-gradient(circle at 50% 42%,' + c + '2e,rgba(255,255,255,.03) 70%);box-shadow:inset 0 0 0 1px ' + c + '66">' +
+          (cur.img ? '<img src="' + esc(cur.img) + '" alt="' + esc(cur.n) + '" style="width:118px;height:126px;object-fit:contain;filter:drop-shadow(0 0 22px ' + c + '55)">' : '<span style="font-size:76px;line-height:1;color:' + c + '">' + ECH[cur.e][2] + '</span>') + '</div>' +
+          '<div><div class="ci" style="font-size:24px;color:#f4efe0">' + esc(cur.n) + '</div><div class="mo" style="margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.16em;color:' + c + '">◆ ' + esc(ECH[cur.e][0]) + '</div><div class="mo" style="margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.14em;color:#c4bdac">' + (cur.q > 1 ? '× ' + cur.q : '1 exemplaire') + '</div></div></div>' +
+          '<div style="margin-top:18px;font-size:15px;line-height:1.6;text-align:justify;color:#d8d2c3">' + esc(cur.l) + '</div>' +
+          '<div style="position:absolute;left:34px;right:34px;bottom:26px;display:flex;justify-content:flex-end"><button type="button" class="bt" data-a="ivu" style="border:0">Utiliser dans un RP</button></div></section>';
+        if (V.use) {
+          h += '<div class="vq" style="position:absolute;left:890px;right:64px;top:140px;height:522px;z-index:40;box-sizing:border-box;padding:26px 34px;border-radius:16px;background:#0d0c09;box-shadow:inset 0 0 0 1px rgba(217,179,106,.45),0 20px 60px rgba(0,0,0,.6)">' +
+            '<div class="lb" style="text-align:center;color:#f0d28f">Utiliser dans un RP</div><div style="margin-top:6px;height:1px;background:linear-gradient(90deg,transparent,rgba(217,179,106,.5),transparent)"></div>' +
+            '<div style="margin-top:22px;font-size:14.5px;line-height:1.55;color:#d8d2c3">Copie cette balise dans ton message : elle affichera une carte avec ton objet.</div>' +
+            '<div style="margin-top:16px;padding:16px 18px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:400 13px/1.6 \'Courier New\',monospace;color:#f0d28f;word-break:break-word">' + esc(tag) + '</div>' +
+            '<div style="position:absolute;left:34px;right:34px;bottom:26px;display:flex;justify-content:space-between;align-items:center"><button type="button" class="ch" data-a="ivx" style="border:0;background:none;font:700 11px Montserrat,sans-serif;letter-spacing:.16em;color:#c4bdac">FERMER</button><button type="button" class="bt" data-a="ivu" style="border:0">' + (V.copied ? '✓ Copié' : 'Copier la balise') + '</button></div></div>';
+        }
+      }
+    }
+    var dern = (f.registre || []).filter(function (m) { return m.type === 'achat'; })[0];
+    h += '<section class="rise" style="animation-delay:.8s;position:absolute;left:64px;right:64px;bottom:28px;height:72px;display:flex;align-items:center;gap:30px;padding:0 30px;border-radius:16px;background:rgba(10,9,7,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">' +
+      '<div style="flex:1;min-width:0"><div class="lb">' + (dern ? 'Dernier achat' : 'Objets possédés') + '</div><div style="margin-top:4px;font-size:15px;color:#f4efe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+      (dern ? '<span class="ci" style="font-size:20px">' + esc(dern.motif || 'Achat') + '</span> <span style="color:#a39d8e">·</span> ' + dateFr(dern.le) + ' <span style="color:#a39d8e">·</span> <span style="color:#f0d28f">' + fr(Math.abs(dern.montant)) + ' G</span>' : '<span class="ci" style="font-size:20px">' + nTot + '</span> objet' + (nTot > 1 ? 's' : '')) + '</div></div>' +
+      bourseBloc(f, 0) + '<a href="#" class="bt" data-a="page" data-v="boutique">Aller à la boutique</a></section>';
+    return h;
+  }
   function historique(f) {
     var H = S.h, tout = f.registre || [], PAR = 7;
     var achats = tout.filter(function (m) { return m.type === 'achat'; }), recu = tout.filter(function (m) { return m.montant > 0; });
@@ -419,7 +485,7 @@
     if (S.login) return connexion();
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     return entete(f) + menu(f) + contenu;
   }
   /* ---------- Page de connexion ---------- */
@@ -573,6 +639,15 @@
     else if (a === 'res') { e.preventDefault(); S.resOpen = !S.resOpen; }
     else if (a === 'hf') { S.h.f = v; S.h.pg = 0; }
     else if (a === 'hp') { S.h.pg = Math.max(0, S.h.pg + (+v)); }
+    else if (a === 'ivc') { var V = S.iv, cs = ['all'].concat(Object.keys(ECH).filter(function (k) { return (S.fiche.inventaire || []).some(function (o) { return objet(o).e === k; }); })), i0 = Math.max(0, cs.indexOf(V.f)); V.f = cs[(i0 + (+v) + cs.length) % cs.length]; V.pg = 0; V.sel = null; }
+    else if (a === 'ivs') { S.iv.sort = S.iv.sort === 'nom' ? 'qte' : 'nom'; S.iv.pg = 0; }
+    else if (a === 'ivp') { S.iv.pg = Math.max(0, S.iv.pg + (+v)); }
+    else if (a === 'ivk') { S.iv.sel = v; S.iv.use = false; S.iv.copied = false; }
+    else if (a === 'ivx') { S.iv.use = false; S.iv.copied = false; }
+    else if (a === 'ivu') {
+      var oc = (S.fiche.inventaire || []).map(objet).filter(function (o) { return o.id === S.iv.sel; })[0] || (S.fiche.inventaire || []).map(objet)[0];
+      if (!S.iv.use) S.iv.use = true; else if (oc) { copier('[objet=' + oc.n + '|' + ECH[oc.e][0] + ']' + oc.l + '[/objet]'); S.iv.copied = true; }
+    }
     else if (a === 'gf') { G.f = v; G.pg = 0; }
     else if (a === 'gy') { G.yr = +v; G.pg = 0; }
     else if (a === 'gs') { G.sort = { famille: 'annee', annee: 'nom', nom: 'prix', prix: 'famille' }[G.sort]; G.pg = 0; }
@@ -598,7 +673,7 @@
     var u = e.target.value; S.ed = {};
     appel('GET', '/fiche?uid=' + encodeURIComponent(u)).then(function (nf) { S.edF = nf; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
   }
-  function saisie(e) { if (e.target.id === 'rvf-q') { S.g.q = e.target.value; S.g.pg = 0; render(); } }
+  function saisie(e) { if (e.target.id === 'rvf-q') { if (S.page === 'inventaire') { S.iv.q = e.target.value; S.iv.pg = 0; } else { S.g.q = e.target.value; S.g.pg = 0; } render(); } }
   function echec(er) { S.erreur = er.message; render(); }
   function envoi(e) {
     var id = e.target.id;

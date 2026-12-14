@@ -33,7 +33,7 @@
   var FONCTIONS = { eleve: 'Élève', prefet: 'Préfet', prefete: 'Préfète', prefet_en_chef: 'Préfet en chef', prefete_en_chef: 'Préfète en chef', directeur: 'Directeur', directrice: 'Directrice', aucun: '—' };
   var ANNEES = ['1re', '2e', '3e', '4e', '5e', '6e', '7e'];
   function anLab(s) { return s.annee_min ? ANNEES[s.annee_min - 1].toUpperCase() + ' ANNÉE' : 'ÉVÉNEMENT'; }
-  var PAGES = [['identite', 'Identité'], ['grimoire', 'Grimoire'], ['inventaire', 'Inventaire'], ['baguette', 'Baguette et Patronus'], ['boutique', 'Boutique'], ['historique', 'Historique']];
+  var PAGES = [['identite', 'Identité'], ['grimoire', 'Grimoire'], ['inventaire', 'Inventaire'], ['baguette', 'Baguette'], ['boutique', 'Boutique'], ['historique', 'Historique']];
   var ANNEE_SANS_CURSUS = 7; // même hypothèse que le serveur (wrangler.toml)
 
   /* ---------- Outils ---------- */

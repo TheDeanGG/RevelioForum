@@ -33,7 +33,7 @@
   var FONCTIONS = { eleve: 'Élève', prefet: 'Préfet', prefete: 'Préfète', prefet_en_chef: 'Préfet en chef', prefete_en_chef: 'Préfète en chef', directeur: 'Directeur', directrice: 'Directrice', aucun: '—' };
   var ANNEES = ['1re', '2e', '3e', '4e', '5e', '6e', '7e'];
   function anLab(s) { return s.annee_min ? ANNEES[s.annee_min - 1].toUpperCase() + ' ANNÉE' : 'ÉVÉNEMENT'; }
-  var PAGES = [['identite', 'Identité'], ['grimoire', 'Grimoire'], ['inventaire', 'Inventaire'], ['baguette', 'Baguette'], ['boutique', 'Boutique'], ['historique', 'Historique']];
+  var PAGES = [['identite', 'Identité'], ['grimoire', 'Grimoire'], ['inventaire', 'Inventaire'], ['baguette', 'Baguette'], ['patronus', 'Patronus'], ['boutique', 'Boutique'], ['historique', 'Historique']];
   var ANNEE_SANS_CURSUS = 7; // même hypothèse que le serveur (wrangler.toml)
 
   /* ---------- Outils ---------- */
@@ -158,8 +158,11 @@
       '<span style="position:absolute;right:-9px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:#0b0a08;box-shadow:0 0 0 1px rgba(217,179,106,.7);display:flex;align-items:center;justify-content:center"><img src="' + CRESTS + g.crest + '" alt="" style="width:18px;height:18px;object-fit:contain"></span></div></div></header>';
   }
   function estStaffUi() { return !!(S.moi && S.moi.staff) || (DEMO && /[?&]staff=1/.test(location.search)); }
+  var PAT_ID = 'sort-spero-patronum-patronus';
+  function patSort(f) { return (f.grimoire || []).filter(function (s) { return s.id === PAT_ID; })[0] || null; }
+  function patBloque(f) { var s = patSort(f); return !(DEMO && /[?&]patronus=1/.test(location.search)) && !(s && s.etat === 'maitrise'); }
   function menu(f) {
-    var compte = { grimoire: f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).length + ' sorts', inventaire: (f.inventaire ? f.inventaire.reduce(function (a, o) { return a + o.qte; }, 0) : 0) + ' objets' };
+    var compte = { patronus: patBloque(f) ? 'Verrouillé' : '', grimoire: f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).length + ' sorts', inventaire: (f.inventaire ? f.inventaire.reduce(function (a, o) { return a + o.qte; }, 0) : 0) + ' objets' };
     return '<nav aria-label="Pages de la fiche technique" style="position:absolute;left:64px;right:64px;top:68px;display:flex;gap:6px;border-bottom:1px solid rgba(217,179,106,.18);z-index:5">' +
       PAGES.concat(estStaffUi() ? [['edit', 'Modifier la fiche'], ['staff', 'Accès staff']] : []).map(function (p) {
         var on = S.page === p[0], c = compte[p[0]] || '', st = p[0] === 'edit' || p[0] === 'staff';
@@ -493,6 +496,16 @@
     return h;
   }
 
+  function patronus(f) {
+    if (!patBloque(f)) return bientot('Patronus');
+    var s = patSort(f), prix = s ? fr(s.prix) : '';
+    return '<section class="rise" style="animation-delay:.2s;position:absolute;left:0;right:0;top:150px;text-align:center">' +
+      '<div style="margin:0 auto;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(240,210,143,.16),rgba(255,255,255,.03) 70%);box-shadow:inset 0 0 0 1px rgba(217,179,106,.4)"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#f0d28f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2" fill="#f0d28f"/></svg></div>' +
+      '<div class="ci" style="margin-top:26px;font-size:46px;letter-spacing:.14em;color:#f4efe0">PATRONUS</div><div class="mo" style="margin-top:10px;font-size:11px;font-weight:700;letter-spacing:.2em;color:#d9b36a">PAGE VERROUILLÉE</div>' +
+      '<p style="margin:22px auto 0;max-width:620px;font-size:16px;line-height:1.6;color:#d8d2c3">Ton Patronus se révèle à celui qui sait l’invoquer. Cette page s’ouvrira dès que tu auras acheté le sort au Grimoire.</p></section>' +
+      (s ? '<section class="rise" style="animation-delay:.4s;position:absolute;left:50%;top:508px;width:560px;margin-left:-280px;box-sizing:border-box;padding:18px 26px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3);display:flex;align-items:center;gap:20px"><div style="flex:1;min-width:0"><div class="ci" style="font-size:22px;color:#f4efe0">Spero Patronum</div><div class="mo" style="margin-top:5px;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:#a39d8e">' + esc(String(s.famille || '').toUpperCase()) + (s.annee_min ? ' · ' + s.annee_min + 'E ANNÉE' : '') + '</div><div style="margin-top:8px;font-size:14px;line-height:1.5;color:#d8d2c3">' + esc(s.court || '') + '</div></div><div class="ci" style="font-size:30px;color:#f0d28f">' + prix + '<span style="margin-left:5px;font-size:14px">G</span></div></section>' : '') +
+      '<section class="rise" style="animation-delay:.8s;position:absolute;left:64px;right:64px;bottom:28px;height:72px;display:flex;align-items:center;gap:30px;padding:0 30px;border-radius:16px;background:rgba(10,9,7,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)"><div style="flex:1"></div>' + bourseBloc(f, 0) + '<a href="#" class="bt" data-a="page" data-v="grimoire">Aller au Grimoire</a></section>';
+  }
   function historique(f) {
     var H = S.h, tout = f.registre || [], PAR = 7;
     var achats = tout.filter(function (m) { return m.type === 'achat'; }), recu = tout.filter(function (m) { return m.montant > 0; });
@@ -587,7 +600,7 @@
     if (S.login) return connexion();
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'patronus' ? patronus(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     if (bgOuvert(f) && !estStaffUi()) {
       if (!S.bg) bgInit(f);
       return entete(f) + '<div class="rise" style="position:absolute;left:64px;right:64px;top:62px;padding:14px 4px;border-bottom:1px solid rgba(217,179,106,.18);font-size:14px;color:#e2dccd"><span class="mo" style="margin-right:12px;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#d9b36a">PREMIÈRE CONNEXION</span>Choisis ta baguette pour ouvrir ta fiche technique. Ce choix est définitif.</div>' + baguette(f);

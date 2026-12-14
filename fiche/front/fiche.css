@@ -35,3 +35,10 @@
 .rvf .rvf-fl{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:rvf-fall linear infinite}
 @keyframes rvf-fall{to{transform:translate3d(30px,820px,0)}}
 @media (prefers-reduced-motion:reduce){.rvf .rvf-fl{animation:none;opacity:.2!important}}
+
+/* Patronus : orbe d'invocation */
+.rvp-orb{width:120px;height:120px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#fff 0%,#cfe6f5 22%,rgba(111,176,207,.55) 48%,transparent 70%);box-shadow:0 0 80px 30px rgba(111,176,207,.35);animation:rvp-orb 3.2s ease-in-out both}
+@keyframes rvp-orb{0%{transform:scale(.25);opacity:.2}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1.9);opacity:1;box-shadow:0 0 160px 80px rgba(167,200,220,.55)}}
+.rvp-nom{animation:rvp-nom 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rvp-nom{from{opacity:0;letter-spacing:.35em;filter:blur(12px)}to{opacity:1;letter-spacing:.08em;filter:none}}
+@media (prefers-reduced-motion:reduce){.rvp-orb,.rvp-nom{animation:none}}

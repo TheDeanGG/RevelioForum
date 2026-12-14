@@ -2,7 +2,20 @@
 // gallions = points Forumactif, pas d'atouts/faiblesses, une fiche par compte du forum.
 
 import CATALOGUE from './catalogue.json' with { type: 'json' };
+import PATRONUS from './patronus.json' with { type: 'json' };
 import { mouvements } from './db.js';
+
+// Patronus : tirage au sort pondéré par rareté (hypothèse : 70 % commun, 25 % inhabituel, 5 % très rare).
+export const PATRONUS_ID = 'sort-spero-patronum-patronus';
+const POIDS_PATRONUS = { commun: 70, inhabituel: 25, 'très rare': 5 };
+export function tirerPatronus(rng = Math.random) {
+  const tot = Object.values(POIDS_PATRONUS).reduce((a, b) => a + b, 0);
+  let r = rng() * tot, rar = 'commun';
+  for (const [k, w] of Object.entries(POIDS_PATRONUS)) { if (r < w) { rar = k; break; } r -= w; }
+  const l = PATRONUS.filter((a) => a.rarete === rar);
+  return l[Math.min(l.length - 1, Math.floor(rng() * l.length))];
+}
+export const infoPatronus = (nom) => PATRONUS.find((a) => a.fr === nom) || null;
 
 export const SORTS = new Map(CATALOGUE.sorts.map((s) => [s.id, s]));
 export const OBJETS = new Map(CATALOGUE.objets.map((o) => [o.id, o]));
@@ -77,7 +90,7 @@ const CHAMPS = {
   patronus: (i) => V.str(i, 'patronus', 1, 60, false), baguette_bois: (i) => V.str(i, 'baguette_bois', 1, 60, false),
   baguette_coeur: (i) => V.str(i, 'baguette_coeur', 1, 60, false), avatar_url: (i) => V.url(i, 'avatar_url'),
   baguette_style: (i) => V.str(i, 'baguette_style', 1, 40, false), baguette_variante: (i) => V.str(i, 'baguette_variante', 1, 40, false),
-  baguette_souplesse: (i) => V.str(i, 'baguette_souplesse', 1, 40, false), baguette_choisie: (i) => V.int(i, 'baguette_choisie', 0, 1, false, 0),
+  baguette_souplesse: (i) => V.str(i, 'baguette_souplesse', 1, 40, false), baguette_choisie: (i) => V.int(i, 'baguette_choisie', 0, 1, false, 0), patronus_choisi: (i) => V.int(i, 'patronus_choisi', 0, 1, false, 0),
   presentation: (i) => {
     const v = i.presentation; if (v == null || String(v).trim() === '') return null;
     const m = /^\s*(?:https?:\/\/[^\s/]+)?\/?(?:t)?(\d{1,9})(?:-[^\s]*)?\s*$/.exec(String(v));
@@ -154,7 +167,7 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
   const out = {
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
     fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
-    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, avatar_url: f.avatar_url, presentation: f.presentation,
+    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null }, avatar_url: f.avatar_url, presentation: f.presentation,
     baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur, style: f.baguette_style, variante: f.baguette_variante, souplesse: f.baguette_souplesse, choisie: !!f.baguette_choisie },
     grimoire, allies: allies.results, acces: niveau,
   };

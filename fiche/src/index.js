@@ -6,7 +6,7 @@ import CATALOGUE from './catalogue.json' with { type: 'json' };
 import { lireProfil, contientCode, ForumIndisponible } from './forum.js';
 import { preparer, compter, mouvements } from './db.js';
 import { aleatoire, empreinte, sha256, egal, codeLiaison, motDePasseTemporaire } from './securite.js';
-import { Refus, V, baguetteLongueur, SORTS, OBJETS, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
+import { Refus, V, baguetteLongueur, tirerPatronus, PATRONUS_ID, SORTS, OBJETS, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
 
 const JOUR = 24 * 3600 * 1000;
 const MDP_MIN = 10;
@@ -149,6 +149,20 @@ export default {
         if ((r.meta && r.meta.changes) !== 1) throw new Refus('Ta baguette est déjà choisie. Demande au staff de la modifier.', 409);
         await noter(db, moi.uid, 'fiche.baguette', moi.uid, c);
         return json({ ok: true, baguette: { ...c, choisie: true } });
+      }
+
+      /* Patronus : tiré au sort une seule fois, une fois le sort Spero Patronum maîtrisé. Le staff peut rouvrir (patronus_choisi: 0). */
+      if (M === 'POST' && chemin === '/moi/patronus') {
+        await trouver(db, moi.uid);
+        const possede = await db.prepare('SELECT 1 AS x FROM fiche_sorts WHERE uid = ? AND sort = ?').bind(moi.uid, PATRONUS_ID).first();
+        if (!possede) throw new Refus('Maîtrise d\'abord le sort Spero Patronum.', 403);
+        const a = tirerPatronus();
+        const r = await db.prepare(
+          `UPDATE fiches SET patronus = ?, patronus_choisi = 1, maj_le = ?, maj_par = ? WHERE uid = ? AND patronus_choisi = 0 AND supprimee_le IS NULL`)
+          .bind(a.fr, iso(maintenant()), moi.uid, moi.uid).run();
+        if ((r.meta && r.meta.changes) !== 1) throw new Refus('Ton Patronus est déjà révélé. Demande au staff de rouvrir le tirage.', 409);
+        await noter(db, moi.uid, 'fiche.patronus', moi.uid, { patronus: a.fr, rarete: a.rarete });
+        return json({ ok: true, patronus: a.fr, en: a.en, rarete: a.rarete });
       }
 
       /* ----- Staff ----- */

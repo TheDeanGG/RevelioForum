@@ -291,3 +291,21 @@ test('baguette : choix du membre une seule fois, valeurs obligatoires, le staff 
   assert.equal((await appel('POST', '/moi/baguette', { ...ok, bois: 'Sureau' }, j)).statut, 200);
   assert.equal((await appel('GET', '/fiche?uid=2', null, j)).baguette.bois, 'Sureau');
 });
+
+test('patronus : tirage unique, réservé à qui maîtrise Spero Patronum, le staff peut rouvrir', async () => {
+  profils[2].points = 1000;
+  const j = await lier(2);
+  const adm = await lier(1);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { annee: 7 }, adm)).statut, 200);
+  assert.equal((await appel('POST', '/moi/patronus', null, j)).statut, 403); // sort pas encore acheté
+  assert.equal((await appel('POST', '/moi/patronus', null)).statut, 401);
+  const a = await appel('POST', '/achat', { type: 'sort', id: 'sort-spero-patronum-patronus' }, j);
+  assert.equal(a.statut, 200, a.erreur);
+  const r = await appel('POST', '/moi/patronus', null, j);
+  assert.equal(r.statut, 200); assert.ok(r.patronus && ['commun', 'inhabituel', 'très rare'].includes(r.rarete));
+  const f = await appel('GET', '/fiche?uid=2', null, j);
+  assert.equal(f.patronus, r.patronus); assert.equal(f.patronus_info.choisi, true); assert.equal(f.patronus_info.rarete, r.rarete);
+  assert.equal((await appel('POST', '/moi/patronus', null, j)).statut, 409);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { patronus_choisi: 0 }, adm)).statut, 200);
+  assert.equal((await appel('POST', '/moi/patronus', null, j)).statut, 200);
+});

@@ -1,0 +1,746 @@
+[
+ {
+  "id": "aardvark",
+  "en": "Aardvark",
+  "fr": "Oryctérope",
+  "rarete": "commun"
+ },
+ {
+  "id": "abraxan-winged-horse",
+  "en": "Abraxan Winged Horse",
+  "fr": "Cheval ailé abraxan",
+  "rarete": "très rare"
+ },
+ {
+  "id": "adder",
+  "en": "Adder",
+  "fr": "Vipère",
+  "rarete": "commun"
+ },
+ {
+  "id": "badger",
+  "en": "Badger",
+  "fr": "Blaireau",
+  "rarete": "commun"
+ },
+ {
+  "id": "bassett-hound",
+  "en": "Bassett Hound",
+  "fr": "Basset hound",
+  "rarete": "commun"
+ },
+ {
+  "id": "bat",
+  "en": "Bat",
+  "fr": "Chauve-souris",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "bay-mare-stallion",
+  "en": "Bay Mare/Stallion",
+  "fr": "Jument / Étalon bai",
+  "rarete": "commun"
+ },
+ {
+  "id": "beagle",
+  "en": "Beagle",
+  "fr": "Beagle",
+  "rarete": "commun"
+ },
+ {
+  "id": "black-and-white-cat",
+  "en": "Black and White Cat",
+  "fr": "Chat noir et blanc",
+  "rarete": "commun"
+ },
+ {
+  "id": "black-bear-rhinoceros",
+  "en": "Black Bear/Rhinoceros",
+  "fr": "Ours noir / Rhinocéros",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "black-mamba",
+  "en": "Black Mamba",
+  "fr": "Mamba noir",
+  "rarete": "commun"
+ },
+ {
+  "id": "black-mare-stallion",
+  "en": "Black Mare/Stallion",
+  "fr": "Jument / Étalon noir",
+  "rarete": "commun"
+ },
+ {
+  "id": "black-swan",
+  "en": "Black Swan",
+  "fr": "Cygne noir",
+  "rarete": "commun"
+ },
+ {
+  "id": "blackbird",
+  "en": "Blackbird",
+  "fr": "Merle",
+  "rarete": "commun"
+ },
+ {
+  "id": "bloodhound",
+  "en": "Bloodhound",
+  "fr": "Chien de Saint-Hubert",
+  "rarete": "commun"
+ },
+ {
+  "id": "borzoi",
+  "en": "Borzoi",
+  "fr": "Barzoï",
+  "rarete": "commun"
+ },
+ {
+  "id": "brown-bear",
+  "en": "Brown Bear",
+  "fr": "Ours brun",
+  "rarete": "commun"
+ },
+ {
+  "id": "brown-hare",
+  "en": "Brown Hare",
+  "fr": "Lièvre brun",
+  "rarete": "commun"
+ },
+ {
+  "id": "brown-owl",
+  "en": "Brown Owl",
+  "fr": "Chouette hulotte",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "buffalo",
+  "en": "Buffalo",
+  "fr": "Buffle",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "buzzard",
+  "en": "Buzzard",
+  "fr": "Buse",
+  "rarete": "commun"
+ },
+ {
+  "id": "calico-cat",
+  "en": "Calico Cat",
+  "fr": "Chat calico",
+  "rarete": "commun"
+ },
+ {
+  "id": "capuchin-monkey",
+  "en": "Capuchin Monkey",
+  "fr": "Singe capucin",
+  "rarete": "commun"
+ },
+ {
+  "id": "cheetah-python",
+  "en": "Cheetah/Python",
+  "fr": "Guépard / Python",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "chestnut-mare-stallion",
+  "en": "Chestnut Mare/Stallion",
+  "fr": "Jument / Étalon alezan",
+  "rarete": "commun"
+ },
+ {
+  "id": "chow-dog",
+  "en": "Chow Dog",
+  "fr": "Chow-chow",
+  "rarete": "commun"
+ },
+ {
+  "id": "crow",
+  "en": "Crow",
+  "fr": "Corneille",
+  "rarete": "commun"
+ },
+ {
+  "id": "dapple-grey-mare-stallion",
+  "en": "Dapple Grey Mare/Stallion",
+  "fr": "Jument / Étalon gris pommelé",
+  "rarete": "commun"
+ },
+ {
+  "id": "deerhound",
+  "en": "Deerhound",
+  "fr": "Lévrier écossais",
+  "rarete": "commun"
+ },
+ {
+  "id": "doe-stag",
+  "en": "Doe/Stag",
+  "fr": "Biche / Cerf",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "dolphin",
+  "en": "Dolphin",
+  "fr": "Dauphin",
+  "rarete": "commun"
+ },
+ {
+  "id": "dragon",
+  "en": "Dragon",
+  "fr": "Dragon",
+  "rarete": "très rare"
+ },
+ {
+  "id": "dragonfly",
+  "en": "Dragonfly",
+  "fr": "Libellule",
+  "rarete": "commun"
+ },
+ {
+  "id": "dun-mare-stallion",
+  "en": "Dun Mare/Stallion",
+  "fr": "Jument / Étalon isabelle",
+  "rarete": "commun"
+ },
+ {
+  "id": "eagle",
+  "en": "Eagle",
+  "fr": "Aigle",
+  "rarete": "commun"
+ },
+ {
+  "id": "eagle-owl",
+  "en": "Eagle Owl",
+  "fr": "Grand-duc",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "elephant-polar-bear",
+  "en": "Elephant/Polar Bear",
+  "fr": "Éléphant / Ours polaire",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "erumpent",
+  "en": "Erumpent",
+  "fr": "Éruptif",
+  "rarete": "très rare"
+ },
+ {
+  "id": "falcon",
+  "en": "Falcon",
+  "fr": "Faucon",
+  "rarete": "commun"
+ },
+ {
+  "id": "field-mouse",
+  "en": "Field Mouse",
+  "fr": "Mulot",
+  "rarete": "commun"
+ },
+ {
+  "id": "fire-dwelling-salamander",
+  "en": "Fire-dwelling Salamander",
+  "fr": "Salamandre des flammes",
+  "rarete": "très rare"
+ },
+ {
+  "id": "fox",
+  "en": "Fox",
+  "fr": "Renard",
+  "rarete": "commun"
+ },
+ {
+  "id": "fox-terrier",
+  "en": "Fox Terrier",
+  "fr": "Fox-terrier",
+  "rarete": "commun"
+ },
+ {
+  "id": "ginger-cat",
+  "en": "Ginger Cat",
+  "fr": "Chat roux",
+  "rarete": "commun"
+ },
+ {
+  "id": "goshawk",
+  "en": "Goshawk",
+  "fr": "Autour des palombes",
+  "rarete": "commun"
+ },
+ {
+  "id": "granian-winged-horse",
+  "en": "Granian Winged Horse",
+  "fr": "Cheval ailé granian",
+  "rarete": "très rare"
+ },
+ {
+  "id": "grass-snake",
+  "en": "Grass Snake",
+  "fr": "Couleuvre",
+  "rarete": "commun"
+ },
+ {
+  "id": "great-grey-owl",
+  "en": "Great Grey Owl",
+  "fr": "Chouette lapone",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "grey-squirrel",
+  "en": "Grey Squirrel",
+  "fr": "Écureuil gris",
+  "rarete": "commun"
+ },
+ {
+  "id": "greyhound",
+  "en": "Greyhound",
+  "fr": "Lévrier",
+  "rarete": "commun"
+ },
+ {
+  "id": "hedgehog",
+  "en": "Hedgehog",
+  "fr": "Hérisson",
+  "rarete": "commun"
+ },
+ {
+  "id": "heron",
+  "en": "Heron",
+  "fr": "Héron",
+  "rarete": "commun"
+ },
+ {
+  "id": "hippogriff",
+  "en": "Hippogriff",
+  "fr": "Hippogriffe",
+  "rarete": "très rare"
+ },
+ {
+  "id": "hummingbird",
+  "en": "Hummingbird",
+  "fr": "Colibri",
+  "rarete": "commun"
+ },
+ {
+  "id": "husky",
+  "en": "Husky",
+  "fr": "Husky",
+  "rarete": "commun"
+ },
+ {
+  "id": "hyena",
+  "en": "Hyena",
+  "fr": "Hyène",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "ibizan-hound",
+  "en": "Ibizan Hound",
+  "fr": "Podenco d'Ibiza",
+  "rarete": "commun"
+ },
+ {
+  "id": "impala-vulture",
+  "en": "Impala/Vulture",
+  "fr": "Impala / Vautour",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "irish-wolfhound",
+  "en": "Irish Wolfhound",
+  "fr": "Lévrier irlandais",
+  "rarete": "commun"
+ },
+ {
+  "id": "king-cobra",
+  "en": "King Cobra",
+  "fr": "Cobra royal",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "kingfisher",
+  "en": "Kingfisher",
+  "fr": "Martin-pêcheur",
+  "rarete": "commun"
+ },
+ {
+  "id": "leopard-leopardess-shark",
+  "en": "Leopard/Leopardess/Shark",
+  "fr": "Léopard / Requin",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "lion-lioness-seal",
+  "en": "Lion/Lioness/Seal",
+  "fr": "Lion / Lionne / Phoque",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "little-owl",
+  "en": "Little Owl",
+  "fr": "Chevêche",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "lynx",
+  "en": "Lynx",
+  "fr": "Lynx",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "magpie",
+  "en": "Magpie",
+  "fr": "Pie",
+  "rarete": "commun"
+ },
+ {
+  "id": "manx-cat",
+  "en": "Manx Cat",
+  "fr": "Chat de l'île de Man",
+  "rarete": "commun"
+ },
+ {
+  "id": "marsh-harrier",
+  "en": "Marsh Harrier",
+  "fr": "Busard des roseaux",
+  "rarete": "commun"
+ },
+ {
+  "id": "mastiff",
+  "en": "Mastiff",
+  "fr": "Mastiff",
+  "rarete": "commun"
+ },
+ {
+  "id": "mink",
+  "en": "Mink",
+  "fr": "Vison",
+  "rarete": "commun"
+ },
+ {
+  "id": "mole",
+  "en": "Mole",
+  "fr": "Taupe",
+  "rarete": "commun"
+ },
+ {
+  "id": "mongrel-dog",
+  "en": "Mongrel Dog",
+  "fr": "Chien bâtard",
+  "rarete": "commun"
+ },
+ {
+  "id": "mountain-hare",
+  "en": "Mountain Hare",
+  "fr": "Lièvre variable",
+  "rarete": "commun"
+ },
+ {
+  "id": "nebelung-cat",
+  "en": "Nebelung Cat",
+  "fr": "Chat nebelung",
+  "rarete": "commun"
+ },
+ {
+  "id": "newfoundland",
+  "en": "Newfoundland",
+  "fr": "Terre-neuve",
+  "rarete": "commun"
+ },
+ {
+  "id": "nightjar",
+  "en": "Nightjar",
+  "fr": "Engoulevent",
+  "rarete": "commun"
+ },
+ {
+  "id": "occamy",
+  "en": "Occamy",
+  "fr": "Occamy",
+  "rarete": "très rare"
+ },
+ {
+  "id": "ocicat",
+  "en": "Ocicat",
+  "fr": "Ocicat",
+  "rarete": "commun"
+ },
+ {
+  "id": "orangutan",
+  "en": "Orangutan",
+  "fr": "Orang-outan",
+  "rarete": "commun"
+ },
+ {
+  "id": "orca",
+  "en": "Orca",
+  "fr": "Orque",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "oryx",
+  "en": "Oryx",
+  "fr": "Oryx",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "osprey",
+  "en": "Osprey",
+  "fr": "Balbuzard pêcheur",
+  "rarete": "commun"
+ },
+ {
+  "id": "otter",
+  "en": "Otter",
+  "fr": "Loutre",
+  "rarete": "commun"
+ },
+ {
+  "id": "peacock",
+  "en": "Peacock",
+  "fr": "Paon",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "pheasant",
+  "en": "Pheasant",
+  "fr": "Faisan",
+  "rarete": "commun"
+ },
+ {
+  "id": "piebald-mare-stallion",
+  "en": "Piebald Mare/Stallion",
+  "fr": "Jument / Étalon pie",
+  "rarete": "commun"
+ },
+ {
+  "id": "pine-marten",
+  "en": "Pine Marten",
+  "fr": "Martre",
+  "rarete": "commun"
+ },
+ {
+  "id": "polecat",
+  "en": "Polecat",
+  "fr": "Putois",
+  "rarete": "commun"
+ },
+ {
+  "id": "ragdoll-cat",
+  "en": "Ragdoll Cat",
+  "fr": "Chat ragdoll",
+  "rarete": "commun"
+ },
+ {
+  "id": "rat",
+  "en": "Rat",
+  "fr": "Rat",
+  "rarete": "commun"
+ },
+ {
+  "id": "rattlesnake",
+  "en": "Rattlesnake",
+  "fr": "Serpent à sonnette",
+  "rarete": "commun"
+ },
+ {
+  "id": "raven",
+  "en": "Raven",
+  "fr": "Grand corbeau",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "red-squirrel",
+  "en": "Red Squirrel",
+  "fr": "Écureuil roux",
+  "rarete": "commun"
+ },
+ {
+  "id": "robin",
+  "en": "Robin",
+  "fr": "Rouge-gorge",
+  "rarete": "commun"
+ },
+ {
+  "id": "rottweiler",
+  "en": "Rottweiler",
+  "fr": "Rottweiler",
+  "rarete": "commun"
+ },
+ {
+  "id": "runespoor",
+  "en": "Runespoor",
+  "fr": "Runespoor",
+  "rarete": "très rare"
+ },
+ {
+  "id": "russian-blue-cat",
+  "en": "Russian Blue Cat",
+  "fr": "Chat bleu russe",
+  "rarete": "commun"
+ },
+ {
+  "id": "salmon",
+  "en": "Salmon",
+  "fr": "Saumon",
+  "rarete": "commun"
+ },
+ {
+  "id": "scops-owl",
+  "en": "Scops Owl",
+  "fr": "Petit-duc",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "shrew",
+  "en": "Shrew",
+  "fr": "Musaraigne",
+  "rarete": "commun"
+ },
+ {
+  "id": "siberian-cat",
+  "en": "Siberian Cat",
+  "fr": "Chat sibérien",
+  "rarete": "commun"
+ },
+ {
+  "id": "snowy-owl",
+  "en": "Snowy Owl",
+  "fr": "Harfang des neiges",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "sparrow",
+  "en": "Sparrow",
+  "fr": "Moineau",
+  "rarete": "commun"
+ },
+ {
+  "id": "sparrowhawk",
+  "en": "Sparrowhawk",
+  "fr": "Épervier",
+  "rarete": "commun"
+ },
+ {
+  "id": "sphynx-cat",
+  "en": "Sphynx Cat",
+  "fr": "Chat sphynx",
+  "rarete": "commun"
+ },
+ {
+  "id": "st-bernard",
+  "en": "St. Bernard",
+  "fr": "Saint-bernard",
+  "rarete": "commun"
+ },
+ {
+  "id": "stoat",
+  "en": "Stoat",
+  "fr": "Hermine",
+  "rarete": "commun"
+ },
+ {
+  "id": "swallow",
+  "en": "Swallow",
+  "fr": "Hirondelle",
+  "rarete": "commun"
+ },
+ {
+  "id": "swift",
+  "en": "Swift",
+  "fr": "Martinet",
+  "rarete": "commun"
+ },
+ {
+  "id": "thestral",
+  "en": "Thestral",
+  "fr": "Sombral",
+  "rarete": "très rare"
+ },
+ {
+  "id": "tiger-tigress",
+  "en": "Tiger/Tigress",
+  "fr": "Tigre / Tigresse",
+  "rarete": "inhabituel"
+ },
+ {
+  "id": "tonkinese-cat",
+  "en": "Tonkinese Cat",
+  "fr": "Chat tonkinois",
+  "rarete": "commun"
+ },
+ {
+  "id": "tortoiseshell-cat",
+  "en": "Tortoiseshell Cat",
+  "fr": "Chat écaille de tortue",
+  "rarete": "commun"
+ },
+ {
+  "id": "unicorn",
+  "en": "Unicorn",
+  "fr": "Licorne",
+  "rarete": "très rare"
+ },
+ {
+  "id": "vole",
+  "en": "Vole",
+  "fr": "Campagnol",
+  "rarete": "commun"
+ },
+ {
+  "id": "weasel",
+  "en": "Weasel",
+  "fr": "Belette",
+  "rarete": "commun"
+ },
+ {
+  "id": "west-highland-terrier",
+  "en": "West Highland Terrier",
+  "fr": "West Highland terrier",
+  "rarete": "commun"
+ },
+ {
+  "id": "white-mare-stallion",
+  "en": "White Mare/Stallion",
+  "fr": "Jument / Étalon blanc",
+  "rarete": "commun"
+ },
+ {
+  "id": "white-swan",
+  "en": "White Swan",
+  "fr": "Cygne blanc",
+  "rarete": "commun"
+ },
+ {
+  "id": "wild-boar",
+  "en": "Wild Boar",
+  "fr": "Sanglier",
+  "rarete": "commun"
+ },
+ {
+  "id": "wild-rabbit",
+  "en": "Wild Rabbit",
+  "fr": "Lapin de garenne",
+  "rarete": "commun"
+ },
+ {
+  "id": "wildcat",
+  "en": "Wildcat",
+  "fr": "Chat sauvage",
+  "rarete": "commun"
+ },
+ {
+  "id": "wolf",
+  "en": "Wolf",
+  "fr": "Loup",
+  "rarete": "commun"
+ },
+ {
+  "id": "wood-mouse",
+  "en": "Wood Mouse",
+  "fr": "Mulot sylvestre",
+  "rarete": "commun"
+ }
+]

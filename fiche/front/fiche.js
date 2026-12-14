@@ -82,7 +82,7 @@
   function demoFiche(d) {
     return {
       uid: 3, prenom: 'Hermione', nom: 'Granger', alias: 'Hermione Granger', age: 21, groupe: 'Gryffondor', sang: 'Né-moldu', fonction: 'eleve', annee: d.annee,
-      karma: 'bon', allegeance: 'Réformiste', origine: 'Londres', patronus: 'Loutre',
+      karma: 'bon', allegeance: 'Réformiste', origine: 'Londres', patronus: d.pat ? d.pat.patronus : '', patronus_info: d.pat ? { choisi: true, rarete: d.pat.rarete, en: d.pat.en } : { choisi: false },
       motivation: 'Changer les choses de l’intérieur.',
       resume: 'Née de parents moldus, entrée à Poudlard à dix-huit ans après son Année de Service. Elle passe ses soirées à la bibliothèque et ne laisse aucune règle sans l’avoir lue. Son plan : entrer au Ministère et y faire bouger les lignes, un dossier à la fois.',
       citation: 'Maintenant, je vais me coucher ! Avant que l’un de vous ait une brillante idée pour nous faire tuer…',
@@ -103,6 +103,11 @@
       if (chemin === '/liaison/valider') return { jeton: 'demo' };
       if (chemin === '/mot-de-passe') return { ok: true };
       if (chemin === '/moi/baguette') { if (d.bag) throw Object.assign(new Error('Ta baguette est déjà choisie. Demande au staff de la modifier.'), { statut: 409 }); d.bag = corps; return { ok: true }; }
+      if (chemin === '/moi/patronus') {
+        if (d.pat) throw Object.assign(new Error('Ton Patronus est déjà révélé. Demande au staff de rouvrir le tirage.'), { statut: 409 });
+        var L = [['Loutre', 'Otter', 'commun'], ['Chat calico', 'Calico Cat', 'commun'], ['Biche / Cerf', 'Doe/Stag', 'inhabituel'], ['Harfang des neiges', 'Snowy Owl', 'inhabituel'], ['Licorne', 'Unicorn', 'très rare']];
+        var x = L[Math.floor(Math.random() * L.length)]; d.pat = { patronus: x[0], en: x[1], rarete: x[2] }; return { ok: true, patronus: x[0], en: x[1], rarete: x[2] };
+      }
       if (chemin === '/moi') return { uid: 3, pseudo: 'Hermione', staff: false, temporaire: false };
       if (chemin.indexOf('/fiche') === 0) return demoFiche(d);
       if (chemin === '/achat') {
@@ -496,8 +501,42 @@
     return h;
   }
 
+  var RAR = { 'commun': ['COMMUN', '#a39d8e', 'Un Patronus que l’on rencontre souvent : fidèle, discret, il veille sans bruit.'], 'inhabituel': ['INHABITUEL', '#5fc4a0', 'Un Patronus que peu de sorciers voient apparaître au bout de leur baguette.'], 'très rare': ['TRÈS RARE', '#f0d28f', 'Un Patronus d’une grande rareté : on n’en croise qu’une poignée au cours d’une vie.'] };
+  function invoquerPatronus() {
+    var P = S.pat; if (P.envoi) return;
+    P.envoi = true; P.err = ''; P.phase = 'anim'; render();
+    var t0 = Date.now();
+    appel('POST', '/moi/patronus', {})
+      .then(function () { return appel('GET', '/fiche?uid=' + S.fiche.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }); })
+      .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.max(0, 3200 - (Date.now() - t0))); }); })
+      .catch(function (e) { P.err = e.message; })
+      .then(function () { P.envoi = false; P.phase = ''; render(); });
+  }
   function patronus(f) {
-    if (!patBloque(f)) return bientot('Patronus');
+    if (patBloque(f)) return patronusVerrouille(f);
+    var P = S.pat = S.pat || { phase: '', err: '', envoi: false };
+    var info = f.patronus_info || {}, fond = 'position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 50% 42%,rgba(111,176,207,.22),transparent 70%),radial-gradient(ellipse at 50% 100%,rgba(30,60,90,.55),transparent 60%)';
+    if (P.phase === 'anim') {
+      return '<div style="' + fond + '"></div><section style="position:absolute;left:0;right:0;top:250px;text-align:center"><div class="rvp-orb"></div><div class="gr" style="margin-top:34px;font-size:24px;font-style:italic;color:#d8e6f0">Concentre-toi sur ton souvenir le plus heureux…</div></section>';
+    }
+    if (info.choisi && f.patronus) {
+      var r = RAR[info.rarete] || RAR['commun'];
+      return '<div style="' + fond + '"></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
+        '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">TON PATRONUS EST…</div>' +
+        '<div class="ci rvp-nom" style="margin-top:18px;font-size:72px;letter-spacing:.08em;color:#f4efe0;text-shadow:0 0 40px rgba(167,200,220,.55)">' + esc(f.patronus).toUpperCase() + '</div>' +
+        (info.en ? '<div class="gr" style="margin-top:6px;font-size:20px;font-style:italic;color:#a7c8dc">' + esc(info.en.replace(/\//g, ' / ')) + '</div>' : '') +
+        '<div style="margin-top:26px"><span class="mo" style="padding:7px 16px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.2em;color:' + r[1] + ';box-shadow:inset 0 0 0 1px ' + r[1] + '">' + r[0] + '</span></div>' +
+        '<p class="gr" style="margin:26px auto 0;max-width:640px;font-size:21px;line-height:1.6;color:#e8e4d8">' + r[2] + '</p>' +
+        '<p style="margin:18px auto 0;max-width:560px;font-size:13px;color:#8fa6b6">Ton Patronus est définitif. Il est aussi inscrit sur ta page Identité.</p></section>';
+    }
+    return '<div style="' + fond + '"></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
+      '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">SPERO PATRONUM</div>' +
+      '<div class="ci" style="margin-top:16px;font-size:56px;letter-spacing:.14em;color:#f4efe0">INVOQUE TON PATRONUS</div>' +
+      '<p class="gr" style="margin:22px auto 0;max-width:640px;font-size:21px;line-height:1.6;color:#d8e6f0">Pense à ton souvenir le plus heureux, puis lève ta baguette. Tu ne peux invoquer ton Patronus qu’une seule fois : il sera tiré au sort, et il restera le tien.</p>' +
+      '<a href="#" class="bt" data-a="patinv" style="margin-top:34px">Invoquer</a>' +
+      (P.err ? '<div role="alert" style="margin-top:20px;font-size:14px;color:#e8788a">' + esc(P.err) + '</div>' : '') + '</section>';
+  }
+  function patronusVerrouille(f) {
     var s = patSort(f), prix = s ? fr(s.prix) : '';
     return '<section class="rise" style="animation-delay:.2s;position:absolute;left:0;right:0;top:150px;text-align:center">' +
       '<div style="margin:0 auto;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(240,210,143,.16),rgba(255,255,255,.03) 70%);box-shadow:inset 0 0 0 1px rgba(217,179,106,.4)"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#f0d28f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2" fill="#f0d28f"/></svg></div>' +
@@ -780,6 +819,7 @@
         S.bg.err = '';
       }
     }
+    else if (a === 'patinv') { e.preventDefault(); invoquerPatronus(); }
     else if (a === 'bgok') { e.preventDefault(); validerBaguette(); }
     else if (a === 'ivc') { var V = S.iv, cs = ['all'].concat(Object.keys(ECH).filter(function (k) { return (S.fiche.inventaire || []).some(function (o) { return objet(o).e === k; }); })), i0 = Math.max(0, cs.indexOf(V.f)); V.f = cs[(i0 + (+v) + cs.length) % cs.length]; V.pg = 0; V.sel = null; }
     else if (a === 'ivs') { S.iv.sort = S.iv.sort === 'nom' ? 'qte' : 'nom'; S.iv.pg = 0; }

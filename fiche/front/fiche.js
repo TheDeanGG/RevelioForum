@@ -515,7 +515,12 @@
   /* Images de Patronus (PNG/WebP transparents, img/patronus/) : par nom français du tirage. */
   var PATIMG = { 'Cheval ailé abraxan': 'cheval-aile', 'Cheval ailé granian': 'cheval-aile', 'Dragon': 'dragon', 'Éruptif': 'eruptif', 'Hippogriffe': 'hippogriffe', 'Sombral': 'sombral', 'Licorne': 'licorne', 'Lion / Lionne / Phoque': 'lion', 'Basset hound': 'basset-hound', 'Paon': 'paon', 'Guépard / Python': 'python', 'Loup': 'wolf', 'Biche / Cerf': ['biche', 'cerf'] };
   function patImg(f) {
-    var v = PATIMG[f.patronus]; if (!v) return '';
+    var nom = String(f.patronus || ''), v = PATIMG[nom];
+    if (!v) { /* le serveur peut ne garder qu'un nom d'une paire (« Cerf » pour « Biche / Cerf ») */
+      var bas = nom.toLowerCase();
+      Object.keys(PATIMG).some(function (k) { return k.split(' / ').some(function (part, i) { if (part.toLowerCase() !== bas) return false; v = PATIMG[k]; if (v.push) v = v[i]; return true; }); });
+    }
+    if (!v) return '';
     if (v.push) v = v[(f.uid || 0) % 2];
     return BASE + 'img/patronus/' + v + '.webp';
   }

@@ -42,3 +42,21 @@
 .rvp-nom{animation:rvp-nom 1.6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rvp-nom{from{opacity:0;letter-spacing:.35em;filter:blur(12px)}to{opacity:1;letter-spacing:.08em;filter:none}}
 @media (prefers-reduced-motion:reduce){.rvp-orb,.rvp-nom{animation:none}}
+
+/* Patronus : orbe à maintenir, éclair, ondes, lettres du nom */
+.rvp-orbit{position:absolute;left:50%;top:560px;width:0;height:0;opacity:0;animation:rvp-spin var(--d) linear infinite;pointer-events:none}
+@keyframes rvp-spin{to{transform:rotate(360deg)}}
+.rvp-orbit i{position:absolute;left:var(--r);top:-3px;width:6px;height:6px;border-radius:50%;background:#bfe8ff;box-shadow:0 0 10px #8fd3ff}
+.rvp-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 72%,rgba(255,255,255,.95),rgba(160,220,255,.4) 30%,transparent 65%);animation:rvp-flash 1.7s ease-out both}
+@keyframes rvp-flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.rvp-shock{position:absolute;left:50%;top:560px;width:200px;height:200px;margin:-100px;border-radius:50%;border:2px solid rgba(160,220,255,.9);animation:rvp-shock 1.6s ease-out both}
+@keyframes rvp-shock{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(9)}}
+.rvp-burst{position:absolute;left:50%;top:560px;width:7px;height:7px;margin:-3px;border-radius:50%;background:#dff4ff;box-shadow:0 0 12px #8fd3ff;animation:rvp-burst 1.5s cubic-bezier(.1,.7,.3,1) both}
+@keyframes rvp-burst{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+.rvp-ltr{display:inline-block;animation:rvp-ltr .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rvp-ltr{from{opacity:0;transform:translateY(24px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.rvp-mat{background:radial-gradient(circle,rgba(220,245,255,.5),rgba(90,180,235,.2) 40%,transparent 70%);border-radius:50%;animation:rvp-mat 2.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rvp-mat{from{opacity:0;transform:scale(.3);filter:blur(30px)}to{opacity:1;transform:none;filter:none}}
+.rvp-halo{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(160,220,255,.6);animation:rvp-halo 4s ease-out infinite}
+@keyframes rvp-halo{from{opacity:.8;transform:scale(.7)}to{opacity:0;transform:scale(2.2)}}
+@media (prefers-reduced-motion:reduce){.rvp-orbit,.rvp-flash,.rvp-shock,.rvp-burst,.rvp-ltr,.rvp-mat,.rvp-halo{animation:none}}

@@ -514,11 +514,11 @@
   var RAR = { 'commun': ['COMMUN', '#a39d8e', 'Un Patronus que l’on rencontre souvent : fidèle, discret, il veille sans bruit.'], 'inhabituel': ['INHABITUEL', '#5fc4a0', 'Un Patronus que peu de sorciers voient apparaître au bout de leur baguette.'], 'très rare': ['TRÈS RARE', '#f0d28f', 'Un Patronus d’une grande rareté : on n’en croise qu’une poignée au cours d’une vie.'] };
   function invoquerPatronus() {
     var P = S.pat; if (P.envoi) return;
-    P.envoi = true; P.err = ''; P.phase = 'anim'; render();
+    P.envoi = true; P.err = ''; P.phase = 'anim'; P.pw = 0; render();
     var t0 = Date.now();
     appel('POST', '/moi/patronus', {})
       .then(function () { return appel('GET', '/fiche?uid=' + S.fiche.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }); })
-      .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.max(0, 3200 - (Date.now() - t0))); }); })
+      .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.max(0, 1800 - (Date.now() - t0))); }); })
       .catch(function (e) { P.err = e.message; })
       .then(function () { P.envoi = false; P.phase = ''; render(); });
   }
@@ -527,13 +527,16 @@
     var P = S.pat = S.pat || { phase: '', err: '', envoi: false };
     var info = f.patronus_info || {}, fond = 'position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 50% 42%,rgba(111,176,207,.22),transparent 70%),radial-gradient(ellipse at 50% 100%,rgba(30,60,90,.55),transparent 60%)';
     if (P.phase === 'anim') {
-      return '<div style="' + fond + '"></div><section style="position:absolute;left:0;right:0;top:250px;text-align:center"><div class="rvp-orb"></div><div class="gr" style="margin-top:34px;font-size:24px;font-style:italic;color:#d8e6f0">Concentre-toi sur ton souvenir le plus heureux…</div></section>';
+      var bu = '', n = 28, i;
+      for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2, R = 260 + (i % 4) * 90; bu += '<span class="rvp-burst" style="--x:' + Math.round(Math.cos(a) * R) + 'px;--y:' + Math.round(Math.sin(a) * R) + 'px;animation-delay:' + ((i % 5) * 0.05).toFixed(2) + 's"></span>'; }
+      return '<div style="' + fond + '"></div><div class="rvp-flash"></div><div class="rvp-shock"></div><div class="rvp-shock" style="animation-delay:.2s"></div><div class="rvp-shock" style="animation-delay:.4s"></div>' + bu +
+        '<div class="ci rise" style="position:absolute;left:0;right:0;top:230px;text-align:center;font-size:24px;letter-spacing:.3em;color:#e8f6ff;text-shadow:0 0 24px #8fd3ff">EXPECTO PATRONUM</div>';
     }
     if (info.choisi && f.patronus) {
       var r = RAR[info.rarete] || RAR['commun'];
-      return '<div style="' + fond + '"></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
+      return '<div style="' + fond + '"></div><div class="rvp-mat" style="position:absolute;left:50%;top:640px;width:260px;height:260px;margin:-130px 0 0 -130px"><div class="rvp-halo"></div><div class="rvp-halo" style="animation-delay:1.3s"></div><div class="rvp-halo" style="animation-delay:2.6s"></div></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
         '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">TON PATRONUS EST…</div>' +
-        '<div class="ci rvp-nom" style="margin-top:18px;font-size:72px;letter-spacing:.08em;color:#f4efe0;text-shadow:0 0 40px rgba(167,200,220,.55)">' + esc(f.patronus).toUpperCase() + '</div>' +
+        '<div class="ci" style="margin-top:18px;font-size:72px;letter-spacing:.08em;color:#f4efe0;text-shadow:0 0 40px rgba(167,200,220,.55)">' + f.patronus.toUpperCase().split('').map(function (c, i) { return '<span class="rvp-ltr" style="animation-delay:' + (0.15 + i * 0.09).toFixed(2) + 's">' + (c === ' ' ? '&nbsp;' : esc(c)) + '</span>'; }).join('') + '</div>' +
         (info.en ? '<div class="gr" style="margin-top:6px;font-size:20px;font-style:italic;color:#a7c8dc">' + esc(info.en.replace(/\//g, ' / ')) + '</div>' : '') +
         '<div style="margin-top:26px"><span class="mo" style="padding:7px 16px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.2em;color:' + r[1] + ';box-shadow:inset 0 0 0 1px ' + r[1] + '">' + r[0] + '</span></div>' +
         '<p class="gr" style="margin:26px auto 0;max-width:640px;font-size:21px;line-height:1.6;color:#e8e4d8">' + r[2] + '</p>' +
@@ -543,8 +546,29 @@
       '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">SPERO PATRONUM</div>' +
       '<div class="ci" style="margin-top:16px;font-size:56px;letter-spacing:.14em;color:#f4efe0">INVOQUE TON PATRONUS</div>' +
       '<p class="gr" style="margin:22px auto 0;max-width:640px;font-size:21px;line-height:1.6;color:#d8e6f0">Pense à ton souvenir le plus heureux, puis lève ta baguette. Tu ne peux invoquer ton Patronus qu’une seule fois : il sera tiré au sort, et il restera le tien.</p>' +
-      '<a href="#" class="bt" data-a="patinv" style="margin-top:34px">Invoquer</a>' +
+      '<p style="margin:26px 0 0;font-size:14px;color:#8fa6b6">Clique sur l’orbe, maintiens, puis relâche.</p>' + '</section>' +
+      '<button type="button" id="rvp-hold" data-a="patkey" aria-label="Invoquer mon Patronus (maintenir puis relâcher)" style="position:absolute;left:50%;top:560px;width:200px;height:200px;margin:-100px 0 0 -100px;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,rgba(200,235,255,.32),rgba(80,170,230,.25) 45%,transparent 70%);box-shadow:0 0 30px rgba(120,200,255,.55);touch-action:none;-webkit-user-select:none;user-select:none"><span class="mo" id="rvp-lab" style="font-size:10px;font-weight:700;letter-spacing:.2em;color:#e8f6ff">MAINTIENS</span></button>' +
+      [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div class="rvp-orbit" style="--d:' + (6.5 + (i % 3) * 0.6) + 's;--r:' + (110 + i * 11) + 'px"><i></i></div>'; }).join('') +
+      '<section style="position:absolute;left:0;right:0;top:700px;text-align:center">' +
       (P.err ? '<div role="alert" style="margin-top:20px;font-size:14px;color:#e8788a">' + esc(P.err) + '</div>' : '') + '</section>';
+  }
+  /* Orbe à maintenir : la jauge se met à jour directement dans le DOM (sans refaire l'écran). */
+  var tient = null;
+  function majOrbe(p) {
+    var b = document.getElementById('rvp-hold'); if (!b) return;
+    b.style.transform = 'scale(' + (1 + p * 0.35).toFixed(2) + ')'; b.style.boxShadow = '0 0 ' + Math.round(30 + p * 140) + 'px rgba(120,200,255,.55)';
+    b.style.background = 'radial-gradient(circle,rgba(200,235,255,' + (0.32 + p * 0.55).toFixed(2) + '),rgba(80,170,230,.25) 45%,transparent 70%)';
+    var l = document.getElementById('rvp-lab'); if (l) l.textContent = p > 0.02 ? 'RELÂCHE' : 'MAINTIENS';
+    [].forEach.call(stage.querySelectorAll('.rvp-orbit'), function (o, i) { o.style.setProperty('--d', (6.5 - p * 4.6 + (i % 3) * 0.6).toFixed(2) + 's'); o.style.opacity = p > 0.02 ? Math.min(1, 0.25 + p) : 0; });
+  }
+  function tenir(e) {
+    var b = e.target.closest && e.target.closest('#rvp-hold'); if (!b || tient || (S.pat && S.pat.envoi)) return;
+    tient = { p: 0, iv: setInterval(function () { tient.p = Math.min(1, tient.p + 0.03); majOrbe(tient.p); }, 40) };
+  }
+  function lacher() {
+    if (!tient) return;
+    clearInterval(tient.iv); var p = tient.p; tient = null;
+    if (p > 0.4) invoquerPatronus(); else majOrbe(0);
   }
   function patronusVerrouille(f) {
     var s = patSort(f), prix = s ? fr(s.prix) : '';
@@ -880,6 +904,7 @@
       }
     }
     else if (a === 'patinv') { e.preventDefault(); invoquerPatronus(); }
+    else if (a === 'patkey') { if (e.detail === 0) invoquerPatronus(); }
     else if (a === 'bgok') { e.preventDefault(); validerBaguette(); }
     else if (a === 'ivc') { var V = S.iv, cs = ['all'].concat(Object.keys(ECH).filter(function (k) { return (S.fiche.inventaire || []).some(function (o) { return objet(o).e === k; }); })), i0 = Math.max(0, cs.indexOf(V.f)); V.f = cs[(i0 + (+v) + cs.length) % cs.length]; V.pg = 0; V.sel = null; }
     else if (a === 'ivs') { S.iv.sort = S.iv.sort === 'nom' ? 'qte' : 'nom'; S.iv.pg = 0; }
@@ -965,6 +990,8 @@
     root.innerHTML = '<div class="rvf-stage"></div>';
     stage = root.firstChild;
     root.addEventListener('click', clic);
+    root.addEventListener('mousedown', tenir); root.addEventListener('touchstart', tenir, { passive: true });
+    document.addEventListener('mouseup', lacher); document.addEventListener('touchend', lacher); document.addEventListener('touchcancel', lacher);
     root.addEventListener('input', saisie);
     root.addEventListener('change', choisir);
     root.addEventListener('submit', envoi);

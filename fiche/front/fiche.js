@@ -519,15 +519,45 @@
     if (v.push) v = v[(f.uid || 0) % 2];
     return BASE + 'img/patronus/' + v + '.webp';
   }
+  /* Son du Patronus (synthétisé dans le navigateur) et traînée de particules bleues. */
+  var AC = null, MG = null, SCH = null, muet = false;
+  try { muet = localStorage.getItem('rvf_son') === '0'; } catch (e) {}
+  function aud() { if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); MG = AC.createGain(); MG.gain.value = muet ? 0 : 0.55; MG.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+  function chargeStart() { var a = aud(); if (!a || SCH) return; var t = a.currentTime, g = a.createGain(), f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.25);
+    var o1 = a.createOscillator(), o2 = a.createOscillator(), lf = a.createOscillator(), lg = a.createGain(); o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = 110; o2.frequency.value = 165; lf.frequency.value = 5; lg.gain.value = 0.02; lf.connect(lg); lg.connect(g.gain);
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(MG); o1.start(); o2.start(); lf.start(); SCH = { o1: o1, o2: o2, lf: lf, g: g, f: f }; }
+  function chargeUpdate(p) { if (!SCH) return; var t = AC.currentTime; SCH.o1.frequency.setTargetAtTime(110 + p * 330, t, 0.06); SCH.o2.frequency.setTargetAtTime(165 + p * 500, t, 0.06); SCH.f.frequency.setTargetAtTime(500 + p * 4000, t, 0.06); SCH.g.gain.setTargetAtTime(0.06 + p * 0.16, t, 0.06); SCH.lf.frequency.setTargetAtTime(5 + p * 16, t, 0.06); }
+  function chargeStop() { var c = SCH; if (!c) return; SCH = null; var t = AC.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0.0001, t, 0.08); setTimeout(function () { try { c.o1.stop(); c.o2.stop(); c.lf.stop(); } catch (e) {} }, 600); }
+  function cloche(f, t0, d, v) { var t = AC.currentTime + t0, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(MG); o.start(t); o.stop(t + d + 0.1); }
+  function sonExplosion() { var a = aud(); if (!a) return; var t = a.currentTime, i;
+    var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); o.connect(g); g.connect(MG); o.start(t); o.stop(t + 1.6);
+    var n = a.createBuffer(1, a.sampleRate * 1.6, a.sampleRate), d = n.getChannelData(0); for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var s = a.createBufferSource(), bp = a.createBiquadFilter(), ng = a.createGain(); s.buffer = n; bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(6000, t + 1.3); ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.35, t + 0.15); ng.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); s.connect(bp); bp.connect(ng); ng.connect(MG); s.start(t);
+    for (i = 0; i < 14; i++) cloche(1400 + Math.random() * 2800, 0.05 + Math.random() * 1.1, 0.5, 0.05); }
+  function sonRevelation() { var a = aud(); if (!a) return; var t = a.currentTime;
+    [392, 523.25, 659.25, 783.99].forEach(function (f, i) { var o = a.createOscillator(), g = a.createGain(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 6); o.connect(g); g.connect(MG); o.start(t); o.stop(t + 6.2); });
+    [784, 987.77, 1318.5, 1568, 1975.5].forEach(function (f, i) { cloche(f, 0.2 + i * 0.28, 2.4, 0.12); }); }
+  function sonBtn(f) { if (patBloque(f)) return ''; return '<button type="button" data-a="patson" aria-label="Activer ou couper le son" style="position:absolute;right:28px;top:16px;z-index:60;padding:8px 14px;border:1px solid rgba(143,211,255,.35);border-radius:999px;background:rgba(6,14,22,.6);font:600 10.5px Montserrat,sans-serif;letter-spacing:.18em;color:#bfe6ff">' + (muet ? 'SON : NON' : 'SON : OUI') + '</button>'; }
+  var TR = { c: null, P: [], l: null, raf: 0 };
+  function traine(e) {
+    if (S.page !== 'patronus' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { TR.l = null; return; }
+    if (!TR.c) { TR.c = document.createElement('canvas'); TR.c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:99998'; document.body.appendChild(TR.c); }
+    var c = TR.c; if (c.width !== window.innerWidth || c.height !== window.innerHeight) { c.width = window.innerWidth; c.height = window.innerHeight; }
+    var x = e.clientX, y = e.clientY, L = TR.l, i;
+    if (L) { var d = Math.hypot(x - L[0], y - L[1]), n = Math.min(8, 1 + (d / 6 | 0)); for (i = 0; i < n; i++) { var t = Math.random(); TR.P.push({ x: L[0] + (x - L[0]) * t, y: L[1] + (y - L[1]) * t, vx: (Math.random() - 0.5) * 0.9, vy: (Math.random() - 0.5) * 0.9 + 0.15, r: 1 + Math.random() * 2.6, l: 1, s: 0.012 + Math.random() * 0.018 }); } }
+    TR.l = [x, y];
+    if (!TR.raf) { var boucle = function () { var cx = c.getContext('2d'); cx.clearRect(0, 0, c.width, c.height); cx.globalCompositeOperation = 'lighter'; TR.P = TR.P.filter(function (p) { return p.l > 0; });
+      TR.P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.l -= p.s; var a = Math.max(p.l, 0), g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5); g.addColorStop(0, 'rgba(190,230,255,' + a + ')'); g.addColorStop(0.3, 'rgba(90,170,255,' + a * 0.55 + ')'); g.addColorStop(1, 'rgba(40,100,255,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r * 5, 0, 7); cx.fill(); });
+      TR.raf = TR.P.length ? requestAnimationFrame(boucle) : 0; }; TR.raf = requestAnimationFrame(boucle); } }
   function invoquerPatronus() {
     var P = S.pat; if (P.envoi) return;
-    P.envoi = true; P.err = ''; P.phase = 'anim'; P.pw = 0; render();
+    P.envoi = true; P.err = ''; P.phase = 'anim'; P.pw = 0; sonExplosion(); render();
     var t0 = Date.now();
     appel('POST', '/moi/patronus', {})
       .then(function () { return appel('GET', '/fiche?uid=' + S.fiche.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }); })
       .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.max(0, 1800 - (Date.now() - t0))); }); })
       .catch(function (e) { P.err = e.message; })
-      .then(function () { P.envoi = false; P.phase = ''; render(); });
+      .then(function () { P.envoi = false; P.phase = ''; if (!P.err) sonRevelation(); render(); });
   }
   function patronus(f) {
     if (patBloque(f)) return patronusVerrouille(f);
@@ -573,11 +603,12 @@
   }
   function tenir(e) {
     var b = e.target.closest && e.target.closest('#rvp-hold'); if (!b || tient || (S.pat && S.pat.envoi)) return;
-    tient = { p: 0, iv: setInterval(function () { tient.p = Math.min(1, tient.p + 0.03); majOrbe(tient.p); }, 40) };
+    chargeStart();
+    tient = { p: 0, iv: setInterval(function () { tient.p = Math.min(1, tient.p + 0.03); chargeUpdate(tient.p); majOrbe(tient.p); }, 40) };
   }
   function lacher() {
     if (!tient) return;
-    clearInterval(tient.iv); var p = tient.p; tient = null;
+    chargeStop(); clearInterval(tient.iv); var p = tient.p; tient = null;
     if (p > 0.4) invoquerPatronus(); else majOrbe(0);
   }
   function patronusVerrouille(f) {
@@ -732,7 +763,7 @@
     if (S.login) return connexion();
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'patronus' ? patronus(f) : S.page === 'staff' ? staffPage() : S.page === 'sorts' ? sortsPage(f) : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'patronus' ? patronus(f) + sonBtn(f) : S.page === 'staff' ? staffPage() : S.page === 'sorts' ? sortsPage(f) : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     if (bgOuvert(f) && !estStaffUi()) {
       if (!S.bg) bgInit(f);
       return entete(f) + '<div class="rise" style="position:absolute;left:64px;right:64px;top:62px;padding:14px 4px;border-bottom:1px solid rgba(217,179,106,.18);font-size:14px;color:#e2dccd"><span class="mo" style="margin-right:12px;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#d9b36a">PREMIÈRE CONNEXION</span>Choisis ta baguette pour ouvrir ta fiche technique. Ce choix est définitif.</div>' + baguette(f);
@@ -913,6 +944,7 @@
         S.bg.err = '';
       }
     }
+    else if (a === 'patson') { e.preventDefault(); muet = !muet; try { localStorage.setItem('rvf_son', muet ? '0' : '1'); } catch (x) {} if (MG) MG.gain.value = muet ? 0 : 0.55; else if (!muet) aud(); }
     else if (a === 'patinv') { e.preventDefault(); invoquerPatronus(); }
     else if (a === 'patkey') { if (e.detail === 0) invoquerPatronus(); }
     else if (a === 'bgok') { e.preventDefault(); validerBaguette(); }
@@ -1002,6 +1034,7 @@
     root.addEventListener('click', clic);
     root.addEventListener('mousedown', tenir); root.addEventListener('touchstart', tenir, { passive: true });
     document.addEventListener('mouseup', lacher); document.addEventListener('touchend', lacher); document.addEventListener('touchcancel', lacher);
+    document.addEventListener('mousemove', traine);
     root.addEventListener('input', saisie);
     root.addEventListener('change', choisir);
     root.addEventListener('submit', envoi);

@@ -721,6 +721,7 @@
       liste('groupe', 'Maison / faction', Object.keys(GROUPES).map(function (k) { return [k, k]; }), true) + liste('sang', 'Sang', SANGS.map(function (k) { return [k, k]; }), true) + liste('fonction', 'Fonction', fn) + liste('annee', 'Année', an) +
       liste('karma', 'Karma', Object.keys(KARMAS).map(function (k) { return [k, KARMAS[k]]; }), true) + champ('allegeance', 'Allégeance') + champ('origine', 'Origine') + champ('patronus', 'Patronus') +
       champ('baguette_bois', 'Baguette : bois') + champ('baguette_coeur', 'Baguette : cœur') + champ('baguette_longueur', 'Baguette : pouces') + champ('avatar_url', 'Avatar (lien)') + champ('presentation', 'Présentation (lien du sujet)') +
+      '<div style="grid-column:span 4;display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:10px;background:rgba(111,176,207,.08);box-shadow:inset 0 0 0 1px rgba(111,176,207,.25)"><span style="flex:1;font-size:14px;color:#c9d6df">Tirage du Patronus : ' + ((f.patronus_info || {}).choisi ? 'déjà fait (' + esc(f.patronus || '') + ')' : 'pas encore fait') + '</span>' + ((f.patronus_info || {}).choisi ? '<button type="button" class="bt" data-a="patrouvre" style="padding:10px 18px">' + (S.ed && S.ed.rc ? 'CONFIRMER : ROUVRIR LE TIRAGE' : 'Rouvrir le tirage') + '</button>' : '') + '</div>' +
       champ('motivation', 'Motivation', 4) + zone('resume', 'Résumé', 78) + zone('citation', 'Citation', 78) +
       '<div style="grid-column:span 4;display:flex;gap:16px;align-items:center">' + (E.err ? '<span role="alert" style="font-size:13px;color:#e8788a">' + esc(E.err) + '</span>' : E.ok ? '<span style="font-size:13px;color:#5fc4a0">Fiche enregistrée.</span>' : '') + '<span style="flex:1"></span><button type="submit" class="bt">Enregistrer</button></div></form></section>';
   }
@@ -943,6 +944,11 @@
         else S.bg.len = 22 + +v;
         S.bg.err = '';
       }
+    }
+    else if (a === 'patrouvre') {
+      e.preventDefault(); var fe = S.edF || S.fiche;
+      if (!(S.ed && S.ed.rc)) { S.ed = { rc: true }; }
+      else { S.ed = {}; appel('PUT', '/admin/fiches/' + fe.uid, { patronus_choisi: 0 }).then(function () { return appel('GET', '/fiche?uid=' + fe.uid); }).then(function (nf) { S.edF = nf; if (nf.uid === S.fiche.uid) S.fiche = nf; S.ed = { ok: true }; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); }); }
     }
     else if (a === 'patson') { e.preventDefault(); muet = !muet; try { localStorage.setItem('rvf_son', muet ? '0' : '1'); } catch (x) {} if (MG) MG.gain.value = muet ? 0 : 0.55; else if (!muet) aud(); }
     else if (a === 'patinv') { e.preventDefault(); invoquerPatronus(); }

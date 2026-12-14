@@ -98,6 +98,16 @@
       if (chemin === '/connexion') { if (corps.mot_de_passe === 'provisoire123') return { jeton: 'demo', temporaire: true }; if (!corps.mot_de_passe) throw Object.assign(new Error('Identifiant ou mot de passe incorrect.'), { statut: 401 }); return { jeton: 'demo', temporaire: false }; }
       if (methode === 'PUT' && /^\/admin\/fiches\/\d+$/.test(chemin)) return { ok: true };
       if (chemin === '/admin/fiches') return { fiches: [{ uid: 3, prenom: 'Hermione', nom: 'Granger', pseudo: 'Hermione Granger' }, { uid: 4, prenom: 'Neville', nom: 'Londubat', pseudo: 'Neville' }, { uid: 5, prenom: 'Luna', nom: 'Lovegood', pseudo: 'Luna' }] };
+      if (/^\/admin\/fiches\/\d+\/sorts/.test(chemin)) {
+        if (methode === 'POST') {
+          var sa = d.cat.sorts.filter(function (x) { return x.id === corps.sort; })[0];
+          if (!sa) throw Object.assign(new Error('Sort introuvable.'), { statut: 404 });
+          if (d.possedes[sa.id]) throw Object.assign(new Error('Sort déjà maîtrisé.'), { statut: 409 });
+          var ea = etat(sa, d); if (ea.etat === 'verrouille' && !corps.forcer) throw Object.assign(new Error('Conditions non remplies : ' + ea.manques.join(', ') + '.'), { statut: 409 });
+          d.possedes[sa.id] = 1; return { ok: true };
+        }
+        delete d.possedes[chemin.split('/').pop()]; return { ok: true };
+      }
       if (/^\/admin\/fiches\/\d+\/mot-de-passe$/.test(chemin)) return { mot_de_passe_temporaire: (corps && corps.mot_de_passe) || 'Vif-Hibou-4821-Plume', pseudo: 'Neville', fiche_creee: false };
       if (chemin === '/liaison/code') return { code: 'RVL-7K4P-2QX9', champ: null, expire_dans_minutes: 30 };
       if (chemin === '/liaison/valider') return { jeton: 'demo' };
@@ -169,8 +179,8 @@
   function menu(f) {
     var compte = { patronus: patBloque(f) ? 'Verrouillé' : '', grimoire: f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).length + ' sorts', inventaire: (f.inventaire ? f.inventaire.reduce(function (a, o) { return a + o.qte; }, 0) : 0) + ' objets' };
     return '<nav aria-label="Pages de la fiche technique" style="position:absolute;left:64px;right:64px;top:68px;display:flex;gap:6px;border-bottom:1px solid rgba(217,179,106,.18);z-index:5">' +
-      PAGES.concat(estStaffUi() ? [['edit', 'Modifier la fiche'], ['staff', 'Accès staff']] : []).map(function (p) {
-        var on = S.page === p[0], c = compte[p[0]] || '', st = p[0] === 'edit' || p[0] === 'staff';
+      PAGES.concat(estStaffUi() ? [['edit', 'Modifier la fiche'], ['sorts', 'Sorts des membres'], ['staff', 'Accès staff']] : []).map(function (p) {
+        var on = S.page === p[0], c = compte[p[0]] || '', st = p[0] === 'edit' || p[0] === 'staff' || p[0] === 'sorts';
         return '<a href="#" data-a="page" data-v="' + p[0] + '" style="display:flex;align-items:center;padding:12px 16px;margin-bottom:-1px;' + (p[0] === 'edit' ? 'margin-left:auto;' : '') + 'border-bottom:2px solid ' + (on ? (st ? '#e8a27a' : '#d9b36a') : 'transparent') + ';color:' + (on ? '#f4efe0' : st ? '#c28b6a' : '#a39d8e') + '"><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">' + p[1] + '</span>' +
           (c ? '<span style="margin-left:8px;padding:2px 8px;border-radius:999px;font-size:10.5px;background:rgba(255,255,255,.07);color:#b4ad9c">' + c + '</span>' : '') + '</a>';
       }).join('') + '</nav>';
@@ -580,6 +590,54 @@
 
   /* ---------- Rendu ---------- */
   var SANGS = ['Sang-pur', 'Sang-mêlé', 'Né-moldu', 'Cracmol'], KARMAS = { heroique: 'Héroïque', bon: 'Bon', neutre: 'Neutre', mauvais: 'Mauvais', chaotique: 'Chaotique' };
+  /* Staff : accorder ou retirer des sorts à un membre (routes /admin/fiches/:uid/sorts). */
+  function sortsPage(f0) {
+    var P = S.sp || (S.sp = { uid: f0.uid, q1: '', q2: '', yr: 0, conf: null, toast: '', f: null });
+    var f = P.f, nomL = function (x) { return ((x.prenom || '') + ' ' + (x.nom || '')).trim() || x.pseudo || 'Sans nom'; };
+    var FAM = { Mouvement: '#6fb0cf', Boucliers: '#5fc4a0', Attaque: '#e8788a', Métamorphose: '#c9a24f', Soin: '#d9b36a' };
+    var liste = (S.edList || []).filter(function (x) { return !P.q1 || nomL(x).toLowerCase().indexOf(P.q1.toLowerCase()) >= 0 || String(x.pseudo || '').toLowerCase().indexOf(P.q1.toLowerCase()) >= 0; });
+    var IN = 'width:100%;box-sizing:border-box;padding:11px 16px;border:0;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#f4efe0;font:400 14px Poppins,sans-serif;outline:none';
+    var CARTE = 'background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);border-radius:26px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;position:absolute;top:124px;bottom:26px;';
+    var mb = '<aside style="position:absolute;left:64px;top:124px;width:330px;bottom:26px;display:flex;flex-direction:column;gap:12px"><input id="rvf-sq1" value="' + esc(P.q1) + '" placeholder="Chercher un membre…" style="' + IN + '"><div style="flex:1;overflow-y:auto;scrollbar-width:thin">' +
+      liste.map(function (x) { var on = x.uid === P.uid; return '<a href="#" data-a="spm" data-v="' + esc(x.uid) + '" style="display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;margin-bottom:6px;padding:10px 16px;border-radius:16px;text-decoration:none;' + (on ? 'background:rgba(217,179,106,.14);box-shadow:inset 0 0 0 1px rgba(217,179,106,.5);color:#f4efe0' : 'background:rgba(255,255,255,.04);color:#d8d2c3') + '"><img src="' + CRESTS + grp(x).crest + '" alt="" style="grid-row:span 2;height:34px;width:auto"><span class="ci" style="font-size:16px">' + esc(nomL(x)) + '</span><span style="font-size:11.5px;color:#a39d8e">n° ' + esc(x.uid) + (x.pseudo && x.pseudo !== nomL(x) ? ' · ' + esc(x.pseudo) : '') + '</span></a>'; }).join('') + (liste.length ? '' : '<p style="color:#a39d8e;font-size:13px">Aucun membre.</p>') + '</div></aside>';
+    if (!f) return mb + '<section style="' + CARTE + 'left:418px;right:64px;align-items:center;justify-content:center;color:#a39d8e">' + (P.err ? esc(P.err) : 'Chargement…') + '</section>';
+    var mait = f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); });
+    var cat = f.grimoire.filter(function (s) { return s.etat !== 'maitrise' && (!P.q2 || s.nom.toLowerCase().indexOf(P.q2.toLowerCase()) >= 0) && (!P.yr || s.annee_min === P.yr); });
+    var ligne = function (s, droite) { return '<div style="display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid rgba(217,179,106,.14)"><span style="width:7px;height:7px;transform:rotate(45deg);background:' + (FAM[s.famille] || '#d9b36a') + '"></span><div style="flex:1;min-width:0"><div class="ci" style="font-size:15.5px;color:' + (s.etat === 'verrouille' ? '#a39d8e' : '#f4efe0') + '">' + esc(s.nom) + '</div><div style="font-size:11.5px;color:#a39d8e">' + esc(s.famille || '') + ' · ' + (s.annee_min ? s.annee_min + 'e année' : 'événement') + (s.prix != null ? ' · ' + s.prix + ' G' : '') + '</div></div>' + droite + '</div>'; };
+    var bt = 'border:0;padding:8px 15px;border-radius:999px;font:700 11.5px Poppins,sans-serif;cursor:pointer;';
+    var g1 = mait.map(function (s) { var c = P.conf === s.id; return ligne(s, '<a href="#" data-a="sprm" data-v="' + esc(s.id) + '" style="' + bt + 'text-decoration:none;' + (c ? 'background:#e8788a;color:#17120a' : 'background:rgba(255,255,255,.07);color:#e8788a;box-shadow:inset 0 0 0 1px rgba(232,120,138,.4)') + '">' + (c ? 'Confirmer le retrait' : 'Retirer') + '</a>'); }).join('') || '<p style="color:#a39d8e;font-size:13px;margin-top:14px">Aucun sort maîtrisé.</p>';
+    var g2 = cat.map(function (s) { var lock = s.etat === 'verrouille'; return ligne(s, '<a href="#" data-a="spadd" data-v="' + esc(s.id) + '" title="' + esc((s.manques || []).join(', ')) + '" style="' + bt + 'text-decoration:none;' + (lock ? 'background:rgba(224,149,90,.14);color:#e0955a;box-shadow:inset 0 0 0 1px rgba(224,149,90,.5)' : 'background:linear-gradient(135deg,#f0d28f,#d9b36a);color:#17120a') + '">' + (lock ? 'Forcer' : 'Accorder') + '</a>'); }).join('') || '<p style="color:#a39d8e;font-size:13px;margin-top:14px">Aucun sort ne correspond.</p>';
+    var ans = ['Toutes', '1re', '2e', '3e', '4e', '5e', '6e', '7e'].map(function (n, i) { return '<a href="#" data-a="spy" data-v="' + i + '" style="padding:7px 13px;border-radius:999px;text-decoration:none;font:600 12px Poppins,sans-serif;' + (P.yr === i ? 'background:linear-gradient(135deg,#f0d28f,#d9b36a);color:#17120a' : 'background:rgba(255,255,255,.07);color:#b4ad9c') + '">' + n + '</a>'; }).join('');
+    return '<div style="position:absolute;left:64px;top:104px;font:700 11px Montserrat,sans-serif;letter-spacing:.18em;color:#e0955a;display:none"></div>' + mb +
+      '<section style="' + CARTE + 'left:418px;width:540px"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="lb">Maîtrisés</div><div style="display:flex;align-items:center;gap:12px;margin-top:6px"><img src="' + CRESTS + grp(f).crest + '" alt="' + esc(f.groupe || '') + '" style="height:36px;width:auto"><span class="ci" style="font-size:24px;color:#f4efe0">' + esc(nomComplet(f)) + '</span></div></div><div style="font-size:13px;color:#a39d8e">' + mait.length + ' sorts</div></div><div style="margin-top:12px;flex:1;overflow-y:auto;scrollbar-width:thin">' + g1 + '</div></section>' +
+      '<section style="' + CARTE + 'left:982px;right:64px"><div class="lb">Accorder un sort</div><input id="rvf-sq2" value="' + esc(P.q2) + '" placeholder="Nom du sort…" style="' + IN + ';margin-top:12px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + ans + '</div><div style="margin-top:12px;flex:1;overflow-y:auto;scrollbar-width:thin">' + g2 + '</div></section>' +
+      (P.toast ? '<div class="rise" style="position:absolute;left:50%;bottom:40px;margin-left:-230px;width:460px;padding:14px 20px;border-radius:16px;box-sizing:border-box;background:rgba(28,23,16,.95);box-shadow:inset 0 0 0 1px rgba(217,179,106,.6),0 12px 34px rgba(0,0,0,.6);font-size:14px;color:' + (P.toastErr ? '#e8788a' : '#f0d28f') + ';text-align:center;z-index:9">' + esc(P.toast) + '</div>' : '');
+  }
+  function chargerSp(uid) {
+    var P = S.sp; P.uid = uid; P.f = null; P.conf = null; P.err = ''; render();
+    return appel('GET', '/fiche?uid=' + encodeURIComponent(uid)).then(function (nf) { if (S.sp.uid !== uid) return; P.f = nf; if (S.fiche && nf.uid === S.fiche.uid) S.fiche = nf; render(); }).catch(function (er) { P.err = er.message; render(); });
+  }
+  function ouvrirSorts() {
+    if (!S.sp) S.sp = { uid: S.fiche.uid, q1: '', q2: '', yr: 0, conf: null, toast: '', f: null };
+    if (!S.edList) appel('GET', '/admin/fiches').then(function (r) { S.edList = (r.fiches || []).sort(function (a, b) { return String((a.prenom || '') + (a.nom || '') + (a.pseudo || '')).localeCompare(String((b.prenom || '') + (b.nom || '') + (b.pseudo || '')), 'fr'); }); render(); }).catch(function () { /* liste facultative */ });
+    chargerSp(S.sp.uid);
+  }
+  function actionSp(a, v) {
+    var P = S.sp, f = P.f;
+    var fin = function (msg, err) { P.toast = msg; P.toastErr = !!err; render(); clearTimeout(P.t); P.t = setTimeout(function () { P.toast = ''; render(); }, 3000); };
+    var rafraichir = function () { return appel('GET', '/fiche?uid=' + encodeURIComponent(P.uid)).then(function (nf) { P.f = nf; if (S.fiche && nf.uid === S.fiche.uid) S.fiche = nf; }); };
+    if (a === 'spm') { P.conf = null; chargerSp(+v); return; }
+    if (a === 'spy') { P.yr = +v; render(); return; }
+    if (!f) return;
+    var s = f.grimoire.filter(function (x) { return x.id === v; })[0]; if (!s) return;
+    if (a === 'sprm') {
+      if (P.conf !== v) { P.conf = v; render(); return; }
+      P.conf = null;
+      appel('DELETE', '/admin/fiches/' + P.uid + '/sorts/' + encodeURIComponent(v)).then(rafraichir).then(function () { fin(s.nom + ' retiré à ' + nomComplet(f) + '.'); }).catch(function (er) { fin(er.message, true); });
+    } else if (a === 'spadd') {
+      appel('POST', '/admin/fiches/' + P.uid + '/sorts', { sort: v, forcer: s.etat === 'verrouille' }).then(rafraichir).then(function () { fin(s.nom + (s.etat === 'verrouille' ? ' forcé pour ' : ' accordé à ') + nomComplet(f) + '.'); }).catch(function (er) { fin(er.message, true); });
+    }
+  }
   function editPage(f0) {
     var f = S.edF || f0, E = S.ed || {}, v = function (k) { var x = /^baguette_/.test(k) ? (f.baguette || {})[k.slice(9)] : f[k]; return x == null ? '' : x; };
     var liste0 = S.edList || [], nomL = function (x) { return ((x.prenom || '') + ' ' + (x.nom || '')).trim() || x.pseudo || 'Sans nom'; };
@@ -639,7 +697,7 @@
     if (S.login) return connexion();
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'patronus' ? patronus(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'patronus' ? patronus(f) : S.page === 'staff' ? staffPage() : S.page === 'sorts' ? sortsPage(f) : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     if (bgOuvert(f) && !estStaffUi()) {
       if (!S.bg) bgInit(f);
       return entete(f) + '<div class="rise" style="position:absolute;left:64px;right:64px;top:62px;padding:14px 4px;border-bottom:1px solid rgba(217,179,106,.18);font-size:14px;color:#e2dccd"><span class="mo" style="margin-right:12px;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#d9b36a">PREMIÈRE CONNEXION</span>Choisis ta baguette pour ouvrir ta fiche technique. Ce choix est définitif.</div>' + baguette(f);
@@ -699,14 +757,14 @@
     });
   }
   function render() {
-    var champ = document.activeElement && document.activeElement.id === 'rvf-q' ? document.activeElement : null, pos = champ ? champ.selectionStart : 0;
+    var champ = document.activeElement && /^rvf-(q|sq1|sq2)$/.test(document.activeElement.id) ? document.activeElement : null, cid = champ ? champ.id : '', pos = champ ? champ.selectionStart : 0;
     var cle = S.page + (S.login ? ':login' : '');
     root.classList.toggle('rvf-still', !!S.anime[cle]);
     var gr = $('#rvf-bg-grid', stage), gtop = gr ? gr.scrollTop : 0;
     stage.innerHTML = ecran();
     gr = $('#rvf-bg-grid', stage); if (gr && gtop) gr.scrollTop = gtop;
     S.anime[cle] = true;
-    if (champ) { var n = $('#rvf-q', stage); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* champ sans sélection */ } } }
+    if (champ) { var n = $('#' + cid, stage); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* champ sans sélection */ } } }
     if (S.page === 'boutique' && !minuteur) minuteur = setInterval(tic, 1000);
     echelle();
     root.dispatchEvent(new CustomEvent('rvf:rendu'));
@@ -800,7 +858,8 @@
   function clic(e) {
     var el = e.target.closest && e.target.closest('[data-a]'); if (!el || !stage.contains(el)) return;
     var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), G = S.g;
-    if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; if (v === 'edit') ouvrirEdit(); }
+    if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; if (v === 'edit') ouvrirEdit(); if (v === 'sorts') ouvrirSorts(); }
+    else if (a === 'spm' || a === 'spy' || a === 'sprm' || a === 'spadd') { e.preventDefault(); actionSp(a, v); }
     else if (a === 'stc') { copier(S.st.mdp); S.st.copie = true; }
     else if (a === 'lm') { S.mode = v; S.erreur = ''; }
     else if (a === 'year') S.yearPop = +v;
@@ -855,7 +914,7 @@
     var u = e.target.value; S.ed = {};
     appel('GET', '/fiche?uid=' + encodeURIComponent(u)).then(function (nf) { S.edF = nf; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
   }
-  function saisie(e) { if (e.target.id === 'rvf-q') { if (S.page === 'inventaire') { S.iv.q = e.target.value; S.iv.pg = 0; } else { S.g.q = e.target.value; S.g.pg = 0; } render(); } }
+  function saisie(e) { if (e.target.id === 'rvf-sq1' || e.target.id === 'rvf-sq2') { S.sp[e.target.id === 'rvf-sq1' ? 'q1' : 'q2'] = e.target.value; render(); return; } if (e.target.id === 'rvf-q') { if (S.page === 'inventaire') { S.iv.q = e.target.value; S.iv.pg = 0; } else { S.g.q = e.target.value; S.g.pg = 0; } render(); } }
   function echec(er) { S.erreur = er.message; render(); }
   function envoi(e) {
     var id = e.target.id;

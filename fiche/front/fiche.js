@@ -512,6 +512,13 @@
   }
 
   var RAR = { 'commun': ['COMMUN', '#a39d8e', 'Un Patronus que l’on rencontre souvent : fidèle, discret, il veille sans bruit.'], 'inhabituel': ['INHABITUEL', '#5fc4a0', 'Un Patronus que peu de sorciers voient apparaître au bout de leur baguette.'], 'très rare': ['TRÈS RARE', '#f0d28f', 'Un Patronus d’une grande rareté : on n’en croise qu’une poignée au cours d’une vie.'] };
+  /* Images de Patronus (PNG/WebP transparents, img/patronus/) : par nom français du tirage. */
+  var PATIMG = { 'Cheval ailé abraxan': 'cheval-aile', 'Cheval ailé granian': 'cheval-aile', 'Dragon': 'dragon', 'Éruptif': 'eruptif', 'Hippogriffe': 'hippogriffe', 'Sombral': 'sombral', 'Licorne': 'licorne', 'Lion / Lionne / Phoque': 'lion', 'Basset hound': 'basset-hound', 'Paon': 'paon', 'Guépard / Python': 'python', 'Loup': 'wolf', 'Biche / Cerf': ['biche', 'cerf'] };
+  function patImg(f) {
+    var v = PATIMG[f.patronus]; if (!v) return '';
+    if (v.push) v = v[(f.uid || 0) % 2];
+    return BASE + 'img/patronus/' + v + '.webp';
+  }
   function invoquerPatronus() {
     var P = S.pat; if (P.envoi) return;
     P.envoi = true; P.err = ''; P.phase = 'anim'; P.pw = 0; render();
@@ -533,14 +540,17 @@
         '<div class="ci rise" style="position:absolute;left:0;right:0;top:230px;text-align:center;font-size:24px;letter-spacing:.3em;color:#e8f6ff;text-shadow:0 0 24px #8fd3ff">EXPECTO PATRONUM</div>';
     }
     if (info.choisi && f.patronus) {
-      var r = RAR[info.rarete] || RAR['commun'];
-      return '<div style="' + fond + '"></div><div class="rvp-mat" style="position:absolute;left:50%;top:640px;width:260px;height:260px;margin:-130px 0 0 -130px"><div class="rvp-halo"></div><div class="rvp-halo" style="animation-delay:1.3s"></div><div class="rvp-halo" style="animation-delay:2.6s"></div></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
+      var r = RAR[info.rarete] || RAR['commun'], im = patImg(f);
+      var deco = im
+        ? '<div style="position:absolute;right:70px;top:380px;width:620px;height:620px;margin-top:-250px"><div class="rvp-halo" style="inset:90px"></div><div class="rvp-halo" style="inset:90px;animation-delay:1.3s"></div><div class="rvp-halo" style="inset:90px;animation-delay:2.6s"></div><div class="rvp-mat" style="position:absolute;inset:0;background:none"><img src="' + im + '" alt="Patronus : ' + esc(f.patronus) + '" style="width:100%;height:100%;object-fit:contain;animation:rvp-flt 6s ease-in-out infinite"></div></div>'
+        : '<div class="rvp-mat" style="position:absolute;left:50%;top:640px;width:260px;height:260px;margin:-130px 0 0 -130px"><div class="rvp-halo"></div><div class="rvp-halo" style="animation-delay:1.3s"></div><div class="rvp-halo" style="animation-delay:2.6s"></div></div>';
+      return '<div style="' + fond + '"></div>' + deco + '<section class="rise" style="position:absolute;left:' + (im ? '64px;width:760px' : '0;right:0') + ';top:170px;text-align:' + (im ? 'left' : 'center') + '">' +
         '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">TON PATRONUS EST…</div>' +
         '<div class="ci" style="margin-top:18px;font-size:72px;letter-spacing:.08em;color:#f4efe0;text-shadow:0 0 40px rgba(167,200,220,.55)">' + f.patronus.toUpperCase().split('').map(function (c, i) { return '<span class="rvp-ltr" style="animation-delay:' + (0.15 + i * 0.09).toFixed(2) + 's">' + (c === ' ' ? '&nbsp;' : esc(c)) + '</span>'; }).join('') + '</div>' +
         (info.en ? '<div class="gr" style="margin-top:6px;font-size:20px;font-style:italic;color:#a7c8dc">' + esc(info.en.replace(/\//g, ' / ')) + '</div>' : '') +
         '<div style="margin-top:26px"><span class="mo" style="padding:7px 16px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.2em;color:' + r[1] + ';box-shadow:inset 0 0 0 1px ' + r[1] + '">' + r[0] + '</span></div>' +
-        '<p class="gr" style="margin:26px auto 0;max-width:640px;font-size:21px;line-height:1.6;color:#e8e4d8">' + r[2] + '</p>' +
-        '<p style="margin:18px auto 0;max-width:560px;font-size:13px;color:#8fa6b6">Ton Patronus est définitif. Il est aussi inscrit sur ta page Identité.</p></section>';
+        '<p class="gr" style="margin:26px ' + (im ? '0' : 'auto') + ' 0;max-width:640px;font-size:21px;line-height:1.6;color:#e8e4d8">' + r[2] + '</p>' +
+        '<p style="margin:18px ' + (im ? '0' : 'auto') + ' 0;max-width:560px;font-size:13px;color:#8fa6b6">Ton Patronus est définitif. Il est aussi inscrit sur ta page Identité.</p></section>';
     }
     return '<div style="' + fond + '"></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
       '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">SPERO PATRONUM</div>' +

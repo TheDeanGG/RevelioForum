@@ -60,3 +60,5 @@
 .rvp-halo{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(160,220,255,.6);animation:rvp-halo 4s ease-out infinite}
 @keyframes rvp-halo{from{opacity:.8;transform:scale(.7)}to{opacity:0;transform:scale(2.2)}}
 @media (prefers-reduced-motion:reduce){.rvp-orbit,.rvp-flash,.rvp-shock,.rvp-burst,.rvp-ltr,.rvp-mat,.rvp-halo{animation:none}}
+
+@keyframes rvp-flt{50%{transform:translateY(-10px)}}

@@ -677,7 +677,11 @@
       '<div style="position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:12.5px;color:#7d776a">Seuls toi, tes alliés et le staff pouvez voir ta fiche.</div>';
   }
   function echelle() {
-    var w = root.clientWidth || 1600, k = Math.min(w / 1600, 1), large = Math.max(1600, w);
+    var w = root.clientWidth || 1600;
+    /* Téléphone : plus de scène à l'échelle, la mise en page passe en colonne (voir .rvf-m dans fiche.css) */
+    var mob = w < 820; root.classList.toggle('rvf-m', mob);
+    if (mob) { stage.style.width = ''; stage.style.left = ''; stage.style.transform = ''; stage.style.height = ''; root.style.height = ''; return; }
+    var k = Math.min(w / 1600, 1), large = Math.max(1600, w);
     stage.style.width = large + 'px';
     stage.style.left = '0px';
     stage.style.transform = k < 1 ? 'scale(' + k + ')' : 'none';

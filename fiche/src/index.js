@@ -6,7 +6,7 @@ import CATALOGUE from './catalogue.json' with { type: 'json' };
 import { lireProfil, contientCode, ForumIndisponible } from './forum.js';
 import { preparer, compter, mouvements } from './db.js';
 import { aleatoire, empreinte, sha256, egal, codeLiaison, motDePasseTemporaire } from './securite.js';
-import { Refus, V, SORTS, OBJETS, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
+import { Refus, V, baguetteLongueur, SORTS, OBJETS, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
 
 const JOUR = 24 * 3600 * 1000;
 const MDP_MIN = 10;
@@ -132,6 +132,23 @@ export default {
         const b = await corps(request);
         const pts = await points(moi.uid); // relu sur le forum juste avant le débit, jamais en cache
         return json(await acheter(db, env, { uid: moi.uid, type: b.type || 'sort', id: String(b.id || ''), qte: b.qte == null ? 1 : b.qte, points: pts, maintenant: maintenant() }));
+      }
+
+      /* Choix de baguette : une seule fois (à la première connexion). Le staff peut ensuite la modifier ou rouvrir le choix. */
+      if (M === 'POST' && chemin === '/moi/baguette') {
+        const b = await corps(request);
+        const c = {
+          bois: V.str(b, 'bois', 1, 60), coeur: V.str(b, 'coeur', 1, 60), style: V.str(b, 'style', 1, 40), variante: V.str(b, 'variante', 1, 40),
+          souplesse: V.str(b, 'souplesse', 1, 40), longueur: baguetteLongueur(b.longueur),
+        };
+        await trouver(db, moi.uid);
+        const r = await db.prepare(
+          `UPDATE fiches SET baguette_bois = ?, baguette_coeur = ?, baguette_style = ?, baguette_variante = ?, baguette_souplesse = ?, baguette_longueur = ?,
+             baguette_choisie = 1, maj_le = ?, maj_par = ? WHERE uid = ? AND baguette_choisie = 0 AND supprimee_le IS NULL`)
+          .bind(c.bois, c.coeur, c.style, c.variante, c.souplesse, c.longueur, iso(maintenant()), moi.uid, moi.uid).run();
+        if ((r.meta && r.meta.changes) !== 1) throw new Refus('Ta baguette est déjà choisie. Demande au staff de la modifier.', 409);
+        await noter(db, moi.uid, 'fiche.baguette', moi.uid, c);
+        return json({ ok: true, baguette: { ...c, choisie: true } });
       }
 
       /* ----- Staff ----- */

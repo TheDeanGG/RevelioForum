@@ -9,7 +9,7 @@ export const SCHEMA = [
      prenom TEXT, nom TEXT, alias TEXT, age INTEGER,
      groupe TEXT, sang TEXT, fonction TEXT NOT NULL DEFAULT 'eleve', annee INTEGER NOT NULL DEFAULT 1,
      karma TEXT, allegeance TEXT, origine TEXT, motivation TEXT, resume TEXT, citation TEXT,
-     patronus TEXT, presentation INTEGER, baguette_bois TEXT, baguette_coeur TEXT, baguette_longueur REAL, avatar_url TEXT,
+     patronus TEXT, presentation INTEGER, baguette_bois TEXT, baguette_coeur TEXT, baguette_longueur REAL, baguette_style TEXT, baguette_variante TEXT, baguette_souplesse TEXT, baguette_choisie INTEGER NOT NULL DEFAULT 0, avatar_url TEXT,
      archivee INTEGER NOT NULL DEFAULT 0,
      supprimee_le TEXT, supprimee_par INTEGER,
      cree_le TEXT NOT NULL, maj_le TEXT NOT NULL, maj_par INTEGER
@@ -49,6 +49,10 @@ export async function preparer(db) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
   // Bases créées avant l'ajout de la colonne « presentation » (n° du sujet de présentation).
   try { await db.prepare('ALTER TABLE fiches ADD COLUMN presentation INTEGER').run(); } catch (e) { /* colonne déjà présente */ }
+  // Bases créées avant le choix de baguette (style, variante, souplesse, verrou « déjà choisie »).
+  for (const c of ['baguette_style TEXT', 'baguette_variante TEXT', 'baguette_souplesse TEXT', 'baguette_choisie INTEGER NOT NULL DEFAULT 0']) {
+    try { await db.prepare(`ALTER TABLE fiches ADD COLUMN ${c}`).run(); } catch (e) { /* colonne déjà présente */ }
+  }
   pret = true;
 }
 export function _reinitialiser() { pret = false; }

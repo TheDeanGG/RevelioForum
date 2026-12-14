@@ -46,7 +46,9 @@ gallions = points natifs de Forumactif (crédités automatiquement), une fiche p
 | `POST /admin/fiches/:uid/mot-de-passe` | nouveau mot de passe temporaire |
 | `GET /admin/fiches/:uid/historique` · `GET /admin/journal` | |
 
-Champs d'une fiche : `prenom, nom, alias, age, groupe, sang, fonction, annee (0 = hors cursus), karma, allegeance, origine, motivation, resume, citation, patronus, baguette_bois, baguette_coeur, baguette_longueur, avatar_url`.
+Champs d'une fiche : `prenom, nom, alias, age, groupe, sang, fonction, annee (0 = hors cursus), karma, allegeance, origine, motivation, resume, citation, patronus, baguette_bois, baguette_coeur, baguette_longueur, baguette_style, baguette_variante, baguette_souplesse, baguette_choisie (0/1), avatar_url`.
+
+Choix de baguette : `POST /moi/baguette {bois, coeur, style, variante, souplesse, longueur (pouces)}`, une seule fois par fiche (409 ensuite) ; l'écran de la fiche l'impose à la première connexion des non-staff. Le staff peut corriger les champs ou rouvrir le choix avec `PUT /admin/fiches/:uid {baguette_choisie: 0}`. Les colonnes sont ajoutées automatiquement aux bases existantes.
 
 ## Catalogue (`src/catalogue.json`)
 

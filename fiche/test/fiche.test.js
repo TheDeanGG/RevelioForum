@@ -272,3 +272,22 @@ test('historique : le propriétaire voit ses achats (sans l\'auteur), pas les au
   const adm = await lier(1);
   assert.equal(Array.isArray((await appel('GET', '/fiche?uid=2', null, adm)).registre), true);
 });
+
+test('baguette : choix du membre une seule fois, valeurs obligatoires, le staff peut modifier et rouvrir', async () => {
+  const j = await lier(2);
+  const ok = { bois: 'Vigne', coeur: 'Plume de phénix', style: 'Flèche', variante: 'Brun', souplesse: 'Solide', longueur: 10.8 };
+  assert.equal((await appel('POST', '/moi/baguette', { ...ok, bois: '' }, j)).statut, 422);
+  assert.equal((await appel('POST', '/moi/baguette', { ...ok, longueur: 99 }, j)).statut, 422);
+  assert.equal((await appel('POST', '/moi/baguette', ok)).statut, 401);
+  const r = await appel('POST', '/moi/baguette', ok, j);
+  assert.equal(r.statut, 200); assert.equal(r.baguette.choisie, true);
+  const f = await appel('GET', '/fiche?uid=2', null, j);
+  assert.deepEqual(f.baguette, { bois: 'Vigne', coeur: 'Plume de phénix', longueur: 10.8, style: 'Flèche', variante: 'Brun', souplesse: 'Solide', choisie: true });
+  assert.equal((await appel('POST', '/moi/baguette', { ...ok, bois: 'Houx' }, j)).statut, 409);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, j)).baguette.bois, 'Vigne');
+  const adm = await lier(1);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { baguette_bois: 'Houx' }, adm)).statut, 200);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { baguette_choisie: 0 }, adm)).statut, 200);
+  assert.equal((await appel('POST', '/moi/baguette', { ...ok, bois: 'Sureau' }, j)).statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, j)).baguette.bois, 'Sureau');
+});

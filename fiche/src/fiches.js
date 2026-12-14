@@ -59,6 +59,13 @@ const V = {
 };
 export { V };
 
+// Longueur de baguette en pouces (obligatoire pour le choix du membre).
+export function baguetteLongueur(v) {
+  const n = Number(v);
+  if (v == null || v === '' || isNaN(n) || n < 1 || n > 30) throw new Refus('Champ « longueur » : entre 1 et 30 pouces.', 422);
+  return Math.round(n * 10) / 10;
+}
+
 const CHAMPS = {
   prenom: (i) => V.str(i, 'prenom', 1, 60), nom: (i) => V.str(i, 'nom', 1, 60),
   alias: (i) => V.str(i, 'alias', 1, 60, false), age: (i) => V.int(i, 'age', 1, 250, false),
@@ -69,6 +76,8 @@ const CHAMPS = {
   resume: (i) => V.str(i, 'resume', 1, 6000, false), citation: (i) => V.str(i, 'citation', 1, 800, false),
   patronus: (i) => V.str(i, 'patronus', 1, 60, false), baguette_bois: (i) => V.str(i, 'baguette_bois', 1, 60, false),
   baguette_coeur: (i) => V.str(i, 'baguette_coeur', 1, 60, false), avatar_url: (i) => V.url(i, 'avatar_url'),
+  baguette_style: (i) => V.str(i, 'baguette_style', 1, 40, false), baguette_variante: (i) => V.str(i, 'baguette_variante', 1, 40, false),
+  baguette_souplesse: (i) => V.str(i, 'baguette_souplesse', 1, 40, false), baguette_choisie: (i) => V.int(i, 'baguette_choisie', 0, 1, false, 0),
   presentation: (i) => {
     const v = i.presentation; if (v == null || String(v).trim() === '') return null;
     const m = /^\s*(?:https?:\/\/[^\s/]+)?\/?(?:t)?(\d{1,9})(?:-[^\s]*)?\s*$/.exec(String(v));
@@ -146,7 +155,7 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
     fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
     motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, avatar_url: f.avatar_url, presentation: f.presentation,
-    baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur },
+    baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur, style: f.baguette_style, variante: f.baguette_variante, souplesse: f.baguette_souplesse, choisie: !!f.baguette_choisie },
     grimoire, allies: allies.results, acces: niveau,
   };
   if (niveau === 'proprietaire' || niveau === 'admin') {

@@ -87,7 +87,7 @@
       resume: 'Née de parents moldus, entrée à Poudlard à dix-huit ans après son Année de Service. Elle passe ses soirées à la bibliothèque et ne laisse aucune règle sans l’avoir lue. Son plan : entrer au Ministère et y faire bouger les lignes, un dossier à la fois.',
       citation: 'Maintenant, je vais me coucher ! Avant que l’un de vous ait une brillante idée pour nous faire tuer…',
       traits: ['Studieuse', 'Loyale', 'Têtue', 'Perfectionniste', 'Courageuse'], faceclaim: 'Emma Watson', avatar_url: '',
-      baguette: { bois: 'Vigne', coeur: 'Fibre de cœur de dragon', longueur: '10 3/4 pouces' },
+      baguette: d.bag ? { bois: d.bag.bois, coeur: d.bag.coeur, longueur: d.bag.longueur, style: d.bag.style, variante: d.bag.variante, souplesse: d.bag.souplesse, choisie: true } : { bois: 'Vigne', coeur: 'Fibre de cœur de dragon', longueur: '10 3/4 pouces', choisie: !/[?&]choix=1/.test(location.search) },
       grimoire: d.cat.sorts.map(function (s) { return Object.assign({}, s, etat(s, d)); }),
       bourse: { points: d.points, depense: d.depense, solde: Math.max(0, d.points - d.depense) }, inventaire: [{ objet: 'plume-a-papote', qte: 1, nom: 'Plume à Papote' }, { objet: 'boursouflet', qte: 1, nom: 'Boursouflet' }, { objet: 'potion-de-sommeil-sans-reve', qte: 2, nom: 'Potion de sommeil sans rêve' }, { objet: 'polynectar', qte: 1, nom: 'Polynectar' }, { objet: 'felix-felicis', qte: 1, nom: 'Félix Felicis' }, { objet: 'veritaserum', qte: 1, nom: 'Véritaserum' }, { objet: 'amortentia', qte: 1, nom: 'Amortentia' }, { objet: 'pousse-os', qte: 3, nom: 'Pousse-Os' }, { objet: 'changement-pseudo', qte: 1, nom: 'Changement de pseudo' }], acces: 'proprietaire',
       registre: (d.reg || []).concat([{ id: 3, montant: -120, type: 'achat', motif: 'Achat : Protego', le: '2026-12-08T18:40:00Z' }, { id: 2, montant: 100, type: 'correction', motif: 'Récompense d’intrigue : la bibliothèque interdite', le: '2026-12-05T10:12:00Z' }, { id: 1, montant: 500, type: 'correction', motif: 'Dotation de départ', le: '2026-12-01T09:00:00Z' }])
@@ -102,6 +102,7 @@
       if (chemin === '/liaison/code') return { code: 'RVL-7K4P-2QX9', champ: null, expire_dans_minutes: 30 };
       if (chemin === '/liaison/valider') return { jeton: 'demo' };
       if (chemin === '/mot-de-passe') return { ok: true };
+      if (chemin === '/moi/baguette') { if (d.bag) throw Object.assign(new Error('Ta baguette est déjà choisie. Demande au staff de la modifier.'), { statut: 409 }); d.bag = corps; return { ok: true }; }
       if (chemin === '/moi') return { uid: 3, pseudo: 'Hermione', staff: false, temporaire: false };
       if (chemin.indexOf('/fiche') === 0) return demoFiche(d);
       if (chemin === '/achat') {
@@ -424,6 +425,8 @@
   var BG_L = BGI('<path d="M14.500 6 8.500 12l6 6"/>', 20), BG_R = BGI('<path d="M9.500 6l6 6-6 6"/>', 20);
   function bgInit(f) {
     var b = (f && f.baguette) || {}, B = S.bg = { tab: 1, style: 0, variant: 0, wood: 0, core: 0, flex: 12, len: 27 };
+    STY.forEach(function (x, i) { if (x[0] === b.style) { B.style = i; x[1].forEach(function (v, k) { if (v === b.variante) B.variant = k; }); } });
+    FLEX.forEach(function (x, i) { if (x === b.souplesse) B.flex = i; });
     var n = String(b.bois || '').toLocaleLowerCase('fr-FR');
     for (var i = 0; i < WOODS.length; i++) if (WOODS[i][0].toLocaleLowerCase('fr-FR') === n) B.wood = i;
     var c = String(b.coeur || '').toLocaleLowerCase('fr-FR');
@@ -431,9 +434,10 @@
     var m = String(b.longueur || '').replace(',', '.').match(/(\d+(?:\.\d+)?)(?:\s+(\d+)\/(\d+))?/), pouces = m ? +m[1] + (m[2] ? m[2] / m[3] : 0) : 0;
     if (pouces) B.len = Math.max(22, Math.min(38, Math.round(pouces * 2.54)));
   }
+  function bgOuvert(f) { return !!(f && S.moi && f.uid === S.moi.uid && f.baguette && !f.baguette.choisie); }
   function baguette(f) {
     if (!S.bg) bgInit(f);
-    var B = S.bg, w = WOODS[B.wood], c = CORES[B.core], fxn = FLEX[B.flex], fxt = FTXT[Math.min(4, Math.floor(B.flex / 3.8))], sty = STY[B.style], hc = HCOL[B.variant];
+    var ouvert = bgOuvert(f), B = S.bg, w = WOODS[B.wood], c = CORES[B.core], fxn = FLEX[B.flex], fxt = FTXT[Math.min(4, Math.floor(B.flex / 3.8))], sty = STY[B.style], hc = HCOL[B.variant];
     var card = function (on) { return 'display:flex;border:0;border-radius:12px;background:' + (on ? 'rgba(217,179,106,.18)' : 'rgba(255,255,255,.05)') + ';box-shadow:' + (on ? '0 0 0 2px #f0d28f' : 'inset 0 0 0 1px rgba(255,255,255,.1)'); };
     var btn = function (a, v, st, inner, lab) { return '<button type="button" class="ch" data-a="' + a + '" data-v="' + v + '"' + (lab ? ' aria-label="' + esc(lab) + '"' : '') + ' style="' + st + '">' + inner + '</button>'; };
     var dot = function (on) { return 'position:absolute;top:11px;width:18px;height:18px;margin-left:-9px;padding:0;border:0;border-radius:50%;background:' + (on ? '#f0d28f' : '#0b0a08') + ';box-shadow:0 0 0 2px ' + (on ? '#f0d28f' : '#8a6a3a') + (on ? ',0 0 16px rgba(240,210,143,.7)' : ''); };
@@ -482,10 +486,10 @@
       '<div class="lb" style="text-align:center;color:#f0d28f">Ta baguette</div><div style="margin-top:6px;height:1px;background:linear-gradient(90deg,transparent,rgba(217,179,106,.5),transparent)"></div>' +
       '<div style="position:relative;margin-top:26px;height:200px"><img src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '" alt="Ta baguette" style="width:100%;height:200px">' + '' + '</div>' +
       '<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">' + summary.map(function (r) { return '<div style="padding:11px 16px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><div class="lb" style="font-size:10px;color:#a39d8e">' + r[0] + '</div><div class="ci" style="margin-top:4px;font-size:17px;color:#f4efe0">' + esc(r[1]) + '</div></div>'; }).join('') + '</div>' +
-      '<div style="position:absolute;left:34px;right:34px;bottom:4px;font-size:12px;color:#8f897b;text-align:center">Aperçu : tes choix ne sont pas encore enregistrés.</div></section>';
+      '<div style="position:absolute;left:34px;right:34px;bottom:4px;font-size:12px;text-align:center;color:' + (B.err ? '#e8788a' : '#8f897b') + '">' + esc(B.err || (ouvert ? 'Ce choix est définitif : seul le staff pourra le modifier.' : (f.baguette && f.baguette.choisie ? 'Ta baguette est enregistrée. Seul le staff peut la modifier.' : 'Baguette pas encore choisie.'))) + '</div></section>';
     h += '<section class="rise" style="animation-delay:.8s;position:absolute;left:64px;right:64px;bottom:28px;height:72px;display:flex;align-items:center;gap:30px;padding:0 30px;border-radius:16px;background:rgba(10,9,7,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">' +
       '<div style="flex:1;min-width:0"><div class="lb">Patronus</div><div style="margin-top:4px;font-size:15px;color:#a39d8e"><span class="ci" style="font-size:20px;color:#f4efe0">' + esc(f.patronus || '—') + '</span> <span>·</span> section à venir sur cette page</div></div>' +
-      bourseBloc(f, 0) + '<a href="#" class="bt" data-a="page" data-v="boutique">Aller à la boutique</a></section>';
+      bourseBloc(f, 0) + (ouvert ? '<a href="#" class="bt" data-a="bgok">' + (B.envoi ? 'Enregistrement…' : 'Valider ma baguette') + '</a>' : '<a href="#" class="bt" data-a="page" data-v="boutique">Aller à la boutique</a>') + '</section>';
     return h;
   }
 
@@ -584,6 +588,10 @@
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
     var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? grimoire(f) : S.page === 'historique' ? historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'staff' ? staffPage() : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    if (bgOuvert(f) && !estStaffUi()) {
+      if (!S.bg) bgInit(f);
+      return entete(f) + '<div class="rise" style="position:absolute;left:64px;right:64px;top:62px;padding:14px 4px;border-bottom:1px solid rgba(217,179,106,.18);font-size:14px;color:#e2dccd"><span class="mo" style="margin-right:12px;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#d9b36a">PREMIÈRE CONNEXION</span>Choisis ta baguette pour ouvrir ta fiche technique. Ce choix est définitif.</div>' + baguette(f);
+    }
     return entete(f) + menu(f) + contenu;
   }
   /* ---------- Page de connexion ---------- */
@@ -725,6 +733,14 @@
       });
     });
   }
+  function validerBaguette() {
+    var B = S.bg, f = S.fiche; if (!bgOuvert(f) || B.envoi) return;
+    B.envoi = true; B.err = ''; render();
+    appel('POST', '/moi/baguette', { bois: WOODS[B.wood][0], coeur: CORES[B.core][0], style: STY[B.style][0], variante: STY[B.style][1][B.variant], souplesse: FLEX[B.flex], longueur: Math.round(B.len / 2.54 * 10) / 10 })
+      .then(function () { return appel('GET', '/fiche?uid=' + f.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; S.bg = null; S.page = 'identite'; }); })
+      .catch(function (e) { B.err = e.message; })
+      .then(function () { if (S.bg) B.envoi = false; render(); });
+  }
   function copier(texte) {
     try { if (navigator.clipboard) return navigator.clipboard.writeText(texte); } catch (e) { /* repli ci-dessous */ }
     var t = document.createElement('textarea'); t.value = texte; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) { /* refusé */ } document.body.removeChild(t);
@@ -740,12 +756,18 @@
     else if (a === 'hf') { S.h.f = v; S.h.pg = 0; }
     else if (a === 'hp') { S.h.pg = Math.max(0, S.h.pg + (+v)); }
     else if (a === 'bgt') S.bg.tab = +v;
-    else if (a === 'bgs') { S.bg.style = +v; S.bg.variant = 0; }
-    else if (a === 'bgv') S.bg.variant = +v;
-    else if (a === 'bgw') S.bg.wood = +v;
-    else if (a === 'bgc') S.bg.core = +v;
-    else if (a === 'bgf') S.bg.flex = +v;
-    else if (a === 'bgl') S.bg.len = 22 + +v;
+    else if (/^bg[svwcfl]$/.test(a)) {
+      if (bgOuvert(S.fiche)) {
+        if (a === 'bgs') { S.bg.style = +v; S.bg.variant = 0; }
+        else if (a === 'bgv') S.bg.variant = +v;
+        else if (a === 'bgw') S.bg.wood = +v;
+        else if (a === 'bgc') S.bg.core = +v;
+        else if (a === 'bgf') S.bg.flex = +v;
+        else S.bg.len = 22 + +v;
+        S.bg.err = '';
+      }
+    }
+    else if (a === 'bgok') { e.preventDefault(); validerBaguette(); }
     else if (a === 'ivc') { var V = S.iv, cs = ['all'].concat(Object.keys(ECH).filter(function (k) { return (S.fiche.inventaire || []).some(function (o) { return objet(o).e === k; }); })), i0 = Math.max(0, cs.indexOf(V.f)); V.f = cs[(i0 + (+v) + cs.length) % cs.length]; V.pg = 0; V.sel = null; }
     else if (a === 'ivs') { S.iv.sort = S.iv.sort === 'nom' ? 'qte' : 'nom'; S.iv.pg = 0; }
     else if (a === 'ivp') { S.iv.pg = Math.max(0, S.iv.pg + (+v)); }

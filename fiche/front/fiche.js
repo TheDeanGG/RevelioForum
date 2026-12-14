@@ -488,7 +488,7 @@
       '<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">' + summary.map(function (r) { return '<div style="padding:11px 16px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><div class="lb" style="font-size:10px;color:#a39d8e">' + r[0] + '</div><div class="ci" style="margin-top:4px;font-size:17px;color:#f4efe0">' + esc(r[1]) + '</div></div>'; }).join('') + '</div>' +
       '<div style="position:absolute;left:34px;right:34px;bottom:4px;font-size:12px;text-align:center;color:' + (B.err ? '#e8788a' : '#8f897b') + '">' + esc(B.err || (ouvert ? 'Ce choix est définitif : seul le staff pourra le modifier.' : (f.baguette && f.baguette.choisie ? 'Ta baguette est enregistrée. Seul le staff peut la modifier.' : 'Baguette pas encore choisie.'))) + '</div></section>';
     h += '<section class="rise" style="animation-delay:.8s;position:absolute;left:64px;right:64px;bottom:28px;height:72px;display:flex;align-items:center;gap:30px;padding:0 30px;border-radius:16px;background:rgba(10,9,7,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)">' +
-      '<div style="flex:1;min-width:0"><div class="lb">Patronus</div><div style="margin-top:4px;font-size:15px;color:#a39d8e"><span class="ci" style="font-size:20px;color:#f4efe0">' + esc(f.patronus || '—') + '</span> <span>·</span> section à venir sur cette page</div></div>' +
+      '<div style="flex:1"></div>' +
       bourseBloc(f, 0) + (ouvert ? '<a href="#" class="bt" data-a="bgok">' + (B.envoi ? 'Enregistrement…' : 'Valider ma baguette') + '</a>' : '<a href="#" class="bt" data-a="page" data-v="boutique">Aller à la boutique</a>') + '</section>';
     return h;
   }

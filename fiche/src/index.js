@@ -194,11 +194,14 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       : filtre === 'archivees' ? 'f.supprimee_le IS NULL AND f.archivee = 1'
       : filtre === 'actives' ? 'f.supprimee_le IS NULL AND f.archivee = 0' : 'f.supprimee_le IS NULL';
     const r = await db.prepare(
-      `SELECT f.uid, f.prenom, f.nom, f.groupe, f.annee, f.fonction, f.archivee, f.supprimee_le, f.supprimee_par, mb.pseudo
+      `SELECT f.uid, f.prenom, f.nom, f.groupe, f.annee, f.fonction, f.archivee, f.supprimee_le, f.supprimee_par, mb.pseudo, mb.uid AS a_mdp, mb.temporaire, (SELECT max(expire_le) FROM sessions s WHERE s.uid = f.uid) AS derniere_session
        FROM fiches f LEFT JOIN membres mb ON mb.uid = f.uid
        WHERE ${where} AND (?1 = '' OR lower(coalesce(f.prenom,'')) LIKE ?2 OR lower(coalesce(f.nom,'')) LIKE ?2 OR lower(coalesce(mb.pseudo,'')) LIKE ?2)
        ORDER BY f.uid DESC LIMIT 200`).bind(t, `%${t}%`).all();
-    return [{ fiches: r.results }];
+    // Accès de chaque fiche : aucun mot de passe, provisoire (à changer) ou actif ; dernière connexion déduite de la session la plus récente (30 jours de validité).
+    return [{ fiches: r.results.map((x) => ({ ...x, a_mdp: undefined, temporaire: undefined, derniere_session: undefined,
+      acces: x.a_mdp == null ? 'aucun' : x.temporaire ? 'provisoire' : 'actif',
+      derniere_connexion: x.derniere_session ? iso(x.derniere_session - 30 * JOUR) : null })) }];
   }
 
   if (M === 'POST' && chemin === '/fiches') {

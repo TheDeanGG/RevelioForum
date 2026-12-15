@@ -98,7 +98,7 @@
     return demoCharger().then(function (d) {
       if (chemin === '/connexion') { if (corps.mot_de_passe === 'provisoire123') return { jeton: 'demo', temporaire: true }; if (!corps.mot_de_passe) throw Object.assign(new Error('Identifiant ou mot de passe incorrect.'), { statut: 401 }); return { jeton: 'demo', temporaire: false }; }
       if (methode === 'PUT' && /^\/admin\/fiches\/\d+$/.test(chemin)) return { ok: true };
-      if (chemin === '/admin/fiches') return { fiches: [{ uid: 3, prenom: 'Hermione', nom: 'Granger', pseudo: 'Hermione Granger' }, { uid: 4, prenom: 'Neville', nom: 'Londubat', pseudo: 'Neville' }, { uid: 5, prenom: 'Luna', nom: 'Lovegood', pseudo: 'Luna' }] };
+      if (chemin === '/admin/fiches') return { fiches: [{ uid: 3, prenom: 'Hermione', nom: 'Granger', pseudo: 'Hermione Granger', acces: 'actif', derniere_connexion: '2026-12-14T20:10:00Z' }, { uid: 4, prenom: 'Neville', nom: 'Londubat', pseudo: 'Neville', acces: 'provisoire' }, { uid: 5, prenom: 'Luna', nom: 'Lovegood', pseudo: 'Luna', acces: 'aucun' }] };
       if (/^\/admin\/fiches\/\d+\/sorts/.test(chemin)) {
         if (methode === 'POST') {
           var sa = d.cat.sorts.filter(function (x) { return x.id === corps.sort; })[0];
@@ -784,18 +784,22 @@
   function staffPage() {
     var R = S.st || {}, erreur = R.err ? '<div role="alert" style="font-size:13px;color:#e8788a">' + esc(R.err) + '</div>' : '';
     var liste = S.edList || [], nomL = function (x) { return ((x.prenom || '') + ' ' + (x.nom || '')).trim() || x.pseudo || 'Sans nom'; };
-    var res = R.mdp ? '<div style="margin-top:22px;padding:18px 20px;border-radius:12px;background:rgba(217,179,106,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3)"><div class="lb" style="color:#c4bdac">Mot de passe provisoire' + (R.pseudo ? ' · ' + esc(R.pseudo) : '') + '</div><div class="ci" style="margin-top:8px;font-size:26px;letter-spacing:.08em;color:#f0d28f;word-break:break-all">' + esc(R.mdp) + '</div><div style="margin-top:10px;font-size:13px;line-height:1.6;color:#cfc9ba">Donne-le au membre. À sa première connexion, il devra le remplacer par le sien. Ses sessions ouvertes ont été fermées.' + (R.cree ? ' Une fiche vide a été créée : pense à vérifier son année.' : '') + '</div><div style="margin-top:14px">' + stBouton(R.copie ? 'Copié ✓' : 'Copier', 'data-a="stc"', 'g') + '</div></div>' : '';
-    var q = (R.q || '').toLowerCase(), PAR = 6;
-    var lst = liste.filter(function (x) { return !q || (nomL(x) + ' ' + (x.pseudo || '') + ' ' + x.uid).toLowerCase().indexOf(q) >= 0; });
+    var flt = R.flt || 'all', q = (R.q || '').toLowerCase(), PAR = 5;
+    var nbProv = liste.filter(function (x) { return x.acces === 'provisoire'; }).length, nbAucun = liste.filter(function (x) { return x.acces === 'aucun'; }).length;
+    var lst = liste.filter(function (x) { return (flt === 'all' || (flt === 'prov' ? x.acces === 'provisoire' : x.acces === 'aucun')) && (!q || (nomL(x) + ' ' + (x.pseudo || '') + ' ' + x.uid).toLowerCase().indexOf(q) >= 0); });
     var pages = Math.max(1, Math.ceil(lst.length / PAR)); R.pg = Math.min(R.pg || 0, pages - 1);
+    var ETAT = { actif: ['ACTIF', '#5fc4a0'], provisoire: ['PROVISOIRE', '#d9b36a'], aucun: ['SANS MOT DE PASSE', '#a39d8e'] };
     var rows = lst.slice(R.pg * PAR, R.pg * PAR + PAR).map(function (x) {
-      var on = String(R.uid) === String(x.uid);
-      return '<div style="display:grid;grid-template-columns:28px 1fr 210px;align-items:center;padding:11px 14px;min-height:40px;' + (on ? 'background:linear-gradient(90deg,rgba(217,179,106,.1),rgba(0,0,0,0) 80%);box-shadow:inset 2px 0 0 #d9b36a' : '') + '"><span style="color:#d9b36a">◆</span><div style="min-width:0"><div class="ci" style="font-size:18px;color:#f4efe0">' + esc(nomL(x)) + '</div><div style="margin-top:3px;font-size:12.5px;color:#a39d8e">n° ' + esc(x.uid) + (x.pseudo && x.pseudo !== nomL(x) ? ' · ' + esc(x.pseudo) : '') + '</div></div><span style="text-align:right">' + stBouton('Mot de passe', 'data-a="stm" data-v="' + esc(x.uid) + '"', 'n') + '</span></div>';
-    }).join('') || '<p style="padding:24px 14px;color:#a39d8e;font-size:14px">' + (S.edList ? 'Aucun membre.' : 'Chargement…') + '</p>';
-    var head = stEntete(stChiffre(liste.length || '…', 'FICHES', '#f4efe0'), '<input id="rvf-stq" value="' + esc(R.q || '') + '" placeholder="Chercher un membre…" style="' + STIN + 'width:260px;font-weight:400">', deco('plume', 360, 126, 40, 'rvf-plume'));
-    return head + '<section class="rise" style="position:absolute;left:64px;top:236px;width:500px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)"><div class="ci" style="font-size:22px;color:#f4efe0">Mot de passe d’un membre</div><div style="margin-top:6px;font-size:13.5px;line-height:1.6;color:#a39d8e">Génère un mot de passe provisoire, ou choisis-le toi-même. Le membre le change à sa première connexion.</div>' +
-      '<form id="rvf-staff" style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><input name="uid" inputmode="numeric" placeholder="Numéro du membre (le N de /uN)" value="' + esc(R.uid || '') + '" style="' + CH + '"><input name="mdp" placeholder="Mot de passe de ton choix (vide = en générer un)" autocomplete="off" style="' + CH + '"><input name="presentation" placeholder="Lien de la présentation (ex. /t83-nom)" autocomplete="off" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center;width:100%;margin:0;box-sizing:border-box">Créer le mot de passe</button></form>' + res + '</section>' +
-      '<div class="rise" style="animation-delay:.2s;position:absolute;left:620px;right:64px;top:236px;border-top:1px solid rgba(255,255,255,.1)">' + rows + '</div>' + stPage(pages, R.pg || 0, 'stp');
+      var et = ETAT[x.acces] || ETAT.aucun, c = R.conf === String(x.uid), dc = x.derniere_connexion ? dateLong(x.derniere_connexion) : '';
+      var sub = 'n° ' + esc(x.uid) + (x.acces === 'aucun' ? ' · jamais connecté' : dc ? ' · dernière connexion ' + esc(dc) : x.acces === 'provisoire' ? ' · jamais connecté' : '');
+      var btn = c ? stBouton('Confirmer', 'data-a="stg" data-v="' + esc(x.uid) + '"', 'c') : stBouton(x.acces === 'aucun' ? 'Créer le mot de passe' : 'Nouveau mot de passe', 'data-a="stg" data-v="' + esc(x.uid) + '"', x.acces === 'aucun' ? 'g' : 'n');
+      return '<div style="display:grid;grid-template-columns:28px 1fr 210px 260px;align-items:center;padding:11px 18px;min-height:40px"><span style="color:' + et[1] + '">◆</span><div style="min-width:0"><div class="ci" style="font-size:19px;color:#f4efe0">' + esc(nomL(x)) + '</div><div style="margin-top:3px;font-size:13px;color:#a39d8e">' + sub + '</div></div><span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;color:' + et[1] + '">' + et[0] + '</span><span style="text-align:right">' + btn + '</span></div>';
+    }).join('') || '<p style="padding:24px 18px;color:#a39d8e;font-size:14px">' + (S.edList ? 'Aucun membre.' : 'Chargement…') + '</p>';
+    var res = R.mdp ? '<div class="rise" style="position:absolute;left:64px;bottom:24px;width:620px;padding:16px 20px;border-radius:12px;box-sizing:border-box;background:rgba(28,23,16,.96);box-shadow:inset 0 0 0 1px rgba(217,179,106,.45),0 12px 34px rgba(0,0,0,.6);z-index:4"><div class="lb" style="color:#c4bdac">Mot de passe provisoire' + (R.pseudo ? ' · ' + esc(R.pseudo) : '') + '</div><div class="ci" style="margin-top:6px;font-size:24px;letter-spacing:.08em;color:#f0d28f;word-break:break-all">' + esc(R.mdp) + '</div><div style="margin-top:8px;font-size:13px;line-height:1.5;color:#cfc9ba">Donne-le au membre : il le remplace à sa première connexion, et ses sessions ouvertes sont fermées.' + (R.cree ? ' Une fiche vide a été créée : pense à vérifier son année.' : '') + '</div><div style="margin-top:12px">' + stBouton(R.copie ? 'Copié ✓' : 'Copier', 'data-a="stc"', 'g') + '</div></div>' : '';
+    var autre = '<form id="rvf-staff" style="display:flex;align-items:center;gap:12px;padding:14px 18px"><span class="lb" style="color:#c4bdac;margin:0 6px 0 0">Autre membre</span><input name="uid" inputmode="numeric" placeholder="N° du membre (/uN)" value="' + esc(R.uid || '') + '" style="' + STIN + 'width:190px;font-weight:400"><input name="presentation" placeholder="Lien de la présentation (ex. /t83-nom)" autocomplete="off" style="' + STIN + 'width:300px;font-weight:400"><input type="hidden" name="mdp" value=""><button type="submit" class="bt" style="padding:11px 22px">Créer le mot de passe</button>' + erreur + '</form>';
+    var head = stEntete(stChiffre(liste.length || '…', 'FICHES', '#f4efe0') + stChiffre(nbProv, 'MOTS DE PASSE PROVISOIRES', '#d9b36a') + stChiffre(nbAucun, 'SANS MOT DE PASSE', '#c4bdac'),
+      '<input id="rvf-stq" value="' + esc(R.q || '') + '" placeholder="Chercher…" style="' + STIN + 'width:180px;font-weight:400">' + stPastilles([['all', 'Tous'], ['prov', 'Provisoires'], ['aucun', 'Sans mot de passe']], flt, 'stf'), deco('plume', 760, 126, 40, 'rvf-plume'));
+    return head + '<div class="rise" style="animation-delay:.2s;position:absolute;left:64px;right:64px;top:240px;border-top:1px solid rgba(255,255,255,.1)">' + autre + '<div style="border-top:1px solid rgba(255,255,255,.06)">' + rows + '</div></div>' + stPage(pages, R.pg || 0, 'stp') + res;
   }
   /* ---------- Boutique : compte à rebours avant l'ouverture du 25 décembre ---------- */
   var OUVERTURE = Date.parse('2026-12-25T00:00:00+01:00');
@@ -993,6 +997,12 @@
     var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), G = S.g;
     if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; if (v === 'edit') ouvrirEdit(); if (v === 'sorts') ouvrirSorts(); if (v === 'staff') ouvrirListe(); }
     else if (a === 'spm' || a === 'spy' || a === 'spf' || a === 'spp' || a === 'sprm' || a === 'spadd') { e.preventDefault(); actionSp(a, v); }
+    else if (a === 'stf') { e.preventDefault(); S.st = S.st || {}; S.st.flt = v; S.st.pg = 0; S.st.conf = null; }
+    else if (a === 'stg') {
+      e.preventDefault(); S.st = S.st || {};
+      if (S.st.conf !== String(v)) { S.st.conf = String(v); S.st.mdp = ''; }
+      else { var u0 = S.st.conf, k0 = { q: S.st.q, pg: S.st.pg, flt: S.st.flt }; S.st = { uid: u0, q: k0.q, pg: k0.pg, flt: k0.flt }; appel('POST', '/admin/fiches/' + u0 + '/mot-de-passe', {}).then(function (r) { S.st = { q: k0.q, pg: k0.pg, flt: k0.flt, mdp: r.mot_de_passe_temporaire, pseudo: r.pseudo, cree: r.fiche_creee }; S.edList = null; ouvrirListe(); render(); }).catch(function (er) { S.st.err = er.message; render(); }); }
+    }
     else if (a === 'stm') { e.preventDefault(); S.st = { uid: v, q: (S.st || {}).q, pg: (S.st || {}).pg }; }
     else if (a === 'stc') { e.preventDefault(); copier(S.st.mdp); S.st.copie = true; }
     else if (a === 'stp') { e.preventDefault(); S.st = S.st || {}; S.st.pg = Math.max(0, (S.st.pg || 0) + (+v)); }

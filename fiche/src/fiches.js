@@ -178,6 +178,14 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     out.inventaire = (await db.prepare('SELECT objet, qte, source FROM inventaire WHERE uid = ? ORDER BY objet').bind(uid).all())
       .results.map((r) => ({ ...r, nom: (OBJETS.get(r.objet) || {}).nom || r.objet }));
   }
+  if (niveau === 'proprietaire' || niveau === 'admin') {
+    // Jalons de la fiche (Patronus invoqué, baguette choisie), lus dans le journal.
+    const js = await db.prepare("SELECT action, details, le FROM journal WHERE cible = ? AND action IN ('fiche.patronus', 'fiche.baguette') ORDER BY id DESC").bind(uid).all();
+    out.jalons = js.results.map((j) => {
+      let d = null; try { d = j.details ? JSON.parse(j.details) : null; } catch (e) { d = null; }
+      return { type: j.action === 'fiche.patronus' ? 'patronus' : 'baguette', le: j.le, details: d };
+    });
+  }
   if (niveau === 'proprietaire') {
     // Historique de la bourse (achats + corrections du staff), sans l'auteur du mouvement.
     out.registre = (await db.prepare('SELECT id, montant, type, motif, le FROM registre WHERE uid = ? ORDER BY id DESC').bind(uid).all()).results;

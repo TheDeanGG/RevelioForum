@@ -90,6 +90,7 @@
       baguette: d.bag ? { bois: d.bag.bois, coeur: d.bag.coeur, longueur: d.bag.longueur, style: d.bag.style, variante: d.bag.variante, souplesse: d.bag.souplesse, choisie: true } : { bois: 'Vigne', coeur: 'Fibre de cœur de dragon', longueur: '10 3/4 pouces', choisie: !/[?&]choix=1/.test(location.search) },
       grimoire: d.cat.sorts.map(function (s) { return Object.assign({}, s, etat(s, d)); }),
       bourse: { points: d.points, depense: d.depense, solde: Math.max(0, d.points - d.depense) }, inventaire: [{ objet: 'plume-a-papote', qte: 1, nom: 'Plume à Papote' }, { objet: 'boursouflet', qte: 1, nom: 'Boursouflet' }, { objet: 'potion-de-sommeil-sans-reve', qte: 2, nom: 'Potion de sommeil sans rêve' }, { objet: 'polynectar', qte: 1, nom: 'Polynectar' }, { objet: 'felix-felicis', qte: 1, nom: 'Félix Felicis' }, { objet: 'veritaserum', qte: 1, nom: 'Véritaserum' }, { objet: 'amortentia', qte: 1, nom: 'Amortentia' }, { objet: 'pousse-os', qte: 3, nom: 'Pousse-Os' }, { objet: 'changement-pseudo', qte: 1, nom: 'Changement de pseudo' }], acces: 'proprietaire',
+      jalons: [{ type: 'baguette', le: '2026-12-12T10:00:00Z', details: { bois: 'Houx', coeur: 'Plume de phénix', longueur: 28, souplesse: 'souple' } }].concat(d.pat ? [{ type: 'patronus', le: d.pat.le || '2026-12-15T09:00:00Z', details: { patronus: d.pat.patronus, rarete: d.pat.rarete } }] : []),
       registre: (d.reg || []).concat([{ id: 3, montant: -120, type: 'achat', motif: 'Achat : Protego', le: '2026-12-08T18:40:00Z' }, { id: 2, montant: 100, type: 'correction', motif: 'Récompense d’intrigue : la bibliothèque interdite', le: '2026-12-05T10:12:00Z' }, { id: 1, montant: 500, type: 'correction', motif: 'Dotation de départ', le: '2026-12-01T09:00:00Z' }])
     };
   }
@@ -574,9 +575,9 @@
       .catch(function (e) { P.err = e.message; })
       .then(function () { P.envoi = false; P.phase = ''; if (!P.err) sonRevelation(); render(); });
   }
-  function dateFr(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return ''; return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function dateLong(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return ''; return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }); }
   function bbPatronus(f) {
-    var info = f.patronus_info || {}, d = dateFr(info.le || (S.pat && S.pat.le)), nom = ((f.prenom || '') + ' ' + (f.nom || '')).trim();
+    var info = f.patronus_info || {}, d = dateLong(info.le || (S.pat && S.pat.le)), nom = ((f.prenom || '') + ' ' + (f.nom || '')).trim();
     return '[quote="✦ Patronus invoqué"][b][color=#6fb0cf]' + String(f.patronus).toUpperCase() + '[/color][/b] · ' + (info.rarete || 'commun') + (info.en ? '\n[i]' + info.en + '[/i]' : '') + (d ? '\nInvoqué le ' + d : '') + '\n[size=11]Patronus de ' + nom + '[/size][/quote]';
   }
   function patronus(f) {
@@ -590,7 +591,7 @@
         '<div class="ci rise" style="position:absolute;left:0;right:0;top:230px;text-align:center;font-size:24px;letter-spacing:.3em;color:#e8f6ff;text-shadow:0 0 24px #8fd3ff">EXPECTO PATRONUM</div>';
     }
     if (info.choisi && f.patronus) {
-      var dPat = dateFr(info.le || P.le), rk = RAR[info.rarete] ? info.rarete : 'commun', r = RAR[rk], im = patImg(f), PN = { 'commun': 70, 'inhabituel': 25, 'très rare': 5 }, DEG = { 'commun': 252, 'inhabituel': 90, 'très rare': 24 }[rk];
+      var dPat = dateLong(info.le || P.le), rk = RAR[info.rarete] ? info.rarete : 'commun', r = RAR[rk], im = patImg(f), PN = { 'commun': 70, 'inhabituel': 25, 'très rare': 5 }, DEG = { 'commun': 252, 'inhabituel': 90, 'très rare': 24 }[rk];
       var imgbloc = im
         ? '<div id="rvp-img" style="position:absolute;left:1190px;top:400px;width:520px;height:520px;margin:-260px 0 0 -260px;transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform"><div class="rvp-mat" style="position:absolute;inset:0;background:none"><img src="' + im + '" alt="Patronus : ' + esc(f.patronus) + '" style="width:100%;height:100%;object-fit:contain;animation:rvp-flt 6s ease-in-out infinite"></div></div>'
         : '<div class="rvp-mat" style="position:absolute;left:1190px;top:400px;width:300px;height:300px;margin:-150px 0 0 -150px"></div>';
@@ -644,27 +645,39 @@
   }
   function deco(nom, x, y, w, cl) { return '<img src="' + BASE + 'img/deco/' + nom + '.webp" alt="" class="' + (cl || '') + '" style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;pointer-events:none;opacity:.92">'; }
   function historique(f) {
-    var H = S.h, tout = f.registre || [], PAR = 7;
-    var achats = tout.filter(function (m) { return m.type === 'achat'; }), recu = tout.filter(function (m) { return m.montant > 0; });
-    var depense = achats.reduce(function (a, m) { return a - m.montant; }, 0), gagne = recu.reduce(function (a, m) { return a + m.montant; }, 0);
-    var lst = tout.filter(function (m) { return H.f === 'all' || (H.f === 'achat' ? m.type === 'achat' : m.type !== 'achat'); });
+    var H = S.h, reg = f.registre || [], PAR = 6, MOIS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
+    var tout = reg.map(function (m) { return { k: m.type === 'achat' ? 'achat' : 'staff', le: m.le, titre: m.motif || (m.type === 'achat' ? 'Achat' : 'Correction du staff'), m: m.montant }; });
+    (f.jalons || []).forEach(function (j) {
+      var d = j.details || {};
+      if (j.type === 'patronus') tout.push({ k: 'evt', ev: 'p', le: j.le, titre: 'Patronus invoqué', sub: [d.patronus, d.rarete].filter(Boolean).join(' · '), fin: 'Définitif' });
+      else if (j.type === 'baguette') tout.push({ k: 'evt', ev: 'b', le: j.le, titre: 'Baguette choisie', sub: [d.bois, d.coeur, d.longueur ? d.longueur + ' cm' : '', d.souplesse].filter(Boolean).join(' · '), fin: 'Définitive' });
+    });
+    tout.sort(function (a, b) { return String(b.le).localeCompare(String(a.le)); });
+    var achats = tout.filter(function (m) { return m.k === 'achat'; }), evts = tout.filter(function (m) { return m.k === 'evt'; });
+    var depense = achats.reduce(function (a, m) { return a - m.m; }, 0), gagne = tout.filter(function (m) { return m.k !== 'evt' && m.m > 0; }).reduce(function (a, m) { return a + m.m; }, 0);
+    var lst = tout.filter(function (m) { return H.f === 'all' || m.k === H.f; });
     var pages = Math.max(1, Math.ceil(lst.length / PAR)); H.pg = Math.min(H.pg, pages - 1);
     var vue = lst.slice(H.pg * PAR, H.pg * PAR + PAR);
     var chiffre = function (n, lib, col) { return '<div><div class="ci" style="font-size:40px;line-height:1;color:' + col + '">' + fr(n) + '</div><div class="lb" style="margin-top:8px;color:#c4bdac">' + lib + '</div></div>'; };
     var filtre = function (k, lib) { var on = H.f === k; return '<a href="#" data-a="hf" data-v="' + k + '" style="padding:9px 18px;border-radius:999px;font:700 11px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;background:' + (on ? 'rgba(217,179,106,.16)' : 'transparent') + ';color:' + (on ? '#f0d28f' : '#a39d8e') + '">' + lib + '</a>'; };
-    var h = '<div class="rise" style="position:absolute;left:64px;top:140px;display:flex;gap:56px">' + chiffre(achats.length, 'achats', '#f4efe0') + chiffre(depense, 'gallions dépensés', '#e8788a') + chiffre(gagne, 'gallions reçus du staff', '#5fc4a0') + '</div>' +
-      '<div class="rise" style="animation-delay:.1s;position:absolute;right:64px;top:152px;display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04)">' + filtre('all', 'Tout') + filtre('achat', 'Achats') + filtre('autre', 'Staff') + '</div>';
+    var h = '<div class="rise" style="position:absolute;left:64px;top:140px;display:flex;gap:56px">' + chiffre(achats.length, 'achats', '#f4efe0') + chiffre(depense, 'gallions dépensés', '#e8788a') + chiffre(gagne, 'gallions reçus du staff', '#5fc4a0') + chiffre(evts.length, 'événements', '#6fb0cf') + '</div>' +
+      '<div class="rise" style="animation-delay:.1s;position:absolute;right:64px;top:152px;display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04)">' + filtre('all', 'Tout') + filtre('achat', 'Achats') + filtre('staff', 'Staff') + filtre('evt', 'Événements') + '</div>';
     if (!vue.length) {
-      h += '<div class="rise" style="position:absolute;left:64px;right:64px;top:300px;text-align:center;font-size:16px;color:#a39d8e">' + (tout.length ? 'Rien dans cette catégorie.' : 'Aucun mouvement pour l’instant. Tes achats et les gallions accordés par le staff apparaîtront ici.') + '</div>';
+      h += '<div class="rise" style="position:absolute;left:64px;right:64px;top:300px;text-align:center;font-size:16px;color:#a39d8e">' + (tout.length ? 'Rien dans cette catégorie.' : 'Rien pour l’instant. Tes achats, les gallions accordés par le staff, ton Patronus et ta baguette apparaîtront ici.') + '</div>';
     }
-    h += '<ul class="rise" style="animation-delay:.2s;list-style:none;margin:0;padding:0;position:absolute;left:64px;right:64px;top:240px">' + vue.map(function (m) {
-      var neg = m.montant < 0, ach = m.type === 'achat';
-      return '<li style="display:flex;align-items:center;gap:20px;height:56px;border-top:1px solid rgba(217,179,106,.16)">' +
-        '<span aria-hidden="true" style="flex:none;width:10px;height:10px;transform:rotate(45deg);' + (ach ? 'background:#d9b36a' : 'box-shadow:inset 0 0 0 2px #d9b36a') + '"></span>' +
-        '<div style="flex:1;min-width:0"><div class="gr" style="font-size:19px;color:#f4efe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(m.motif || (ach ? 'Achat' : 'Correction du staff')) + '</div></div>' +
-        '<span class="mo" style="flex:none;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#a39d8e">' + (ach ? 'ACHAT' : 'STAFF') + '</span>' +
-        '<span style="flex:none;width:170px;text-align:right;font-size:13px;color:#a39d8e">' + dateFr(m.le) + '</span>' +
-        '<span class="ci" style="flex:none;width:110px;text-align:right;font-size:22px;color:' + (neg ? '#e8788a' : '#5fc4a0') + '">' + (neg ? '−' : '+') + fr(Math.abs(m.montant)) + ' <small style="font-size:13px">G</small></span></li>';
+    var mois = '';
+    h += '<ul class="rise" style="animation-delay:.2s;list-style:none;margin:0;padding:0;position:absolute;left:64px;right:64px;top:240px;border-top:1px solid rgba(255,255,255,.1)">' + vue.map(function (m) {
+      var d = new Date(m.le), ml = isNaN(d) ? '' : MOIS[d.getMonth()] + ' ' + d.getFullYear(), tete = ml && ml !== mois ? '<li style="padding:20px 18px 6px;font:700 11px Montserrat,sans-serif;letter-spacing:.22em;color:#c4bdac">' + ml + '</li>' : '';
+      if (ml) mois = ml;
+      var ev = m.k === 'evt', col = ev ? (m.ev === 'p' ? '#6fb0cf' : '#d9b36a') : (m.k === 'achat' ? '#d9b36a' : '#a39d8e');
+      var bg = ev ? 'background:linear-gradient(90deg,' + (m.ev === 'p' ? 'rgba(111,176,207,.12)' : 'rgba(217,179,106,.13)') + ',rgba(0,0,0,0) 80%);box-shadow:inset 2px 0 0 ' + col : '';
+      var jour = isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+      var droite = ev ? '<span class="ci" style="color:' + col + '">' + m.fin + '</span>' : '<span class="ci" style="color:' + (m.m < 0 ? '#e8788a' : '#5fc4a0') + '">' + (m.m < 0 ? '−' : '+') + fr(Math.abs(m.m)) + ' <small style="font-size:13px">G</small></span>';
+      return tete + '<li style="display:grid;grid-template-columns:150px 28px 1fr 150px 150px;align-items:center;padding:12px 18px;min-height:40px;' + bg + '"><span style="font-size:13px;color:#a39d8e">' + esc(jour) + '</span>' +
+        '<span aria-hidden="true" style="color:' + col + ';font-size:15px">' + (ev && m.ev === 'p' ? '✦' : m.k === 'staff' ? '◇' : '◆') + '</span>' +
+        '<div style="min-width:0"><div class="gr" style="font-size:19px;color:#f4efe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(m.titre) + '</div>' + (m.sub ? '<div style="margin-top:3px;font-size:13px;color:#a39d8e">' + esc(m.sub) + '</div>' : '') + '</div>' +
+        '<span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;color:' + col + '">' + (ev ? 'ÉVÉNEMENT' : m.k === 'achat' ? 'ACHAT' : 'STAFF') + '</span>' +
+        '<span style="text-align:right;font-size:21px">' + droite + '</span></li>';
     }).join('') + '</ul>';
     if (pages > 1) {
       var btn = function (d, t, off) { return '<a href="#" data-a="hp" data-v="' + d + '" aria-label="' + t + '" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(217,179,106,.4);color:' + (off ? '#4d493f' : '#f0d28f') + ';pointer-events:' + (off ? 'none' : 'auto') + '">' + (d < 0 ? '‹' : '›') + '</a>'; };
@@ -787,7 +800,7 @@
     if (S.login) return connexion();
     if (!f && estStaffUi()) return '<div class="rise" style="position:absolute;left:64px;top:30px;display:flex;align-items:center;gap:18px"><span class="ci" style="font-size:26px;letter-spacing:.3em;color:#f4efe0">REVELIO</span><span class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#d9b36a">ACCÈS STAFF</span></div>' + staffPage();
     if (!f) return '<div class="rvf-msg" style="position:absolute;inset:0;padding-top:340px">' + esc(S.erreur || 'Fiche introuvable.') + '</div>';
-    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? deco('livre', 770, 118, 230) + grimoire(f) : S.page === 'historique' ? deco('plume', 740, 126, 40, 'rvf-plume') + historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'patronus' ? patronus(f) + sonBtn(f) : S.page === 'staff' ? staffPage() : S.page === 'sorts' ? sortsPage(f) : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
+    var contenu = S.page === 'identite' ? identite(f) : S.page === 'grimoire' ? deco('livre', 770, 118, 230) + grimoire(f) : S.page === 'historique' ? deco('plume', 900, 126, 40, 'rvf-plume') + historique(f) : S.page === 'inventaire' ? inventaire(f) : S.page === 'baguette' ? baguette(f) : S.page === 'patronus' ? patronus(f) + sonBtn(f) : S.page === 'staff' ? staffPage() : S.page === 'sorts' ? sortsPage(f) : S.page === 'edit' ? editPage(f) : S.page === 'boutique' && Date.now() < OUVERTURE ? boutiqueOuverture(f) : bientot(PAGES.filter(function (p) { return p[0] === S.page; })[0][1]);
     if (bgOuvert(f) && !estStaffUi()) {
       if (!S.bg) bgInit(f);
       return entete(f) + '<div class="rise" style="position:absolute;left:64px;right:64px;top:62px;padding:14px 4px;border-bottom:1px solid rgba(217,179,106,.18);font-size:14px;color:#e2dccd"><span class="mo" style="margin-right:12px;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#d9b36a">PREMIÈRE CONNEXION</span>Choisis ta baguette pour ouvrir ta fiche technique. Ce choix est définitif.</div>' + baguette(f);

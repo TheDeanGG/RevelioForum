@@ -692,27 +692,42 @@
   /* ---------- Rendu ---------- */
   var SANGS = ['Sang-pur', 'Sang-mêlé', 'Né-moldu', 'Cracmol'], KARMAS = { heroique: 'Héroïque', bon: 'Bon', neutre: 'Neutre', mauvais: 'Mauvais', chaotique: 'Chaotique' };
   /* Staff : accorder ou retirer des sorts à un membre (routes /admin/fiches/:uid/sorts). */
+  /* Gabarit commun des pages staff (même style que l'Historique) : chiffres clés, filtres à droite, filet, liste. */
+  var STIN = 'padding:9px 16px;border:0;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#f4efe0;font:600 12px Montserrat,sans-serif;letter-spacing:.06em;outline:none;';
+  function stChiffre(n, lib, col) { return '<div><div class="ci" style="font-size:40px;line-height:1;color:' + col + '">' + esc(String(n)) + '</div><div class="lb" style="margin-top:8px;color:#c4bdac">' + lib + '</div></div>'; }
+  function stPastilles(items, cur, act) { return '<div style="display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04)">' + items.map(function (it) { var on = cur === it[0]; return '<a href="#" data-a="' + act + '" data-v="' + it[0] + '" style="padding:9px 18px;border-radius:999px;font:700 11px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;background:' + (on ? 'rgba(217,179,106,.16)' : 'transparent') + ';color:' + (on ? '#f0d28f' : '#a39d8e') + '">' + it[1] + '</a>'; }).join('') + '</div>'; }
+  function stBouton(lib, data, kind) { var st = { g: 'background:#d9b36a;color:#17120a', o: 'box-shadow:inset 0 0 0 1px rgba(232,120,138,.7);color:#e8788a', n: 'box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);color:#e2dccd', c: 'background:#e8788a;color:#17120a' }[kind || 'g']; return '<a href="#" ' + data + ' style="display:inline-block;white-space:nowrap;padding:10px 20px;border-radius:999px;text-decoration:none;font:700 10.5px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;' + st + '">' + lib + '</a>'; }
+  function stEntete(chiffres, droite, deco) {
+    return '<div class="rise" style="position:absolute;left:64px;top:140px;display:flex;gap:56px;align-items:flex-start">' + chiffres + '</div>' + (deco || '') +
+      '<div class="rise" style="animation-delay:.1s;position:absolute;right:64px;top:152px;display:flex;align-items:center;gap:14px">' + droite + '</div>';
+  }
+  function stPage(p, n, act) { return p > 1 ? '<div style="position:absolute;right:64px;bottom:28px;display:flex;align-items:center;gap:14px"><span class="mo" style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#c4bdac">' + (n + 1) + ' / ' + p + '</span>' + [-1, 1].map(function (d) { var off = d < 0 ? n === 0 : n >= p - 1; return '<a href="#" data-a="' + (act || 'spp') + '" data-v="' + d + '" aria-label="' + (d < 0 ? 'Page précédente' : 'Page suivante') + '" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(217,179,106,.4);color:' + (off ? '#4d493f' : '#f0d28f') + ';pointer-events:' + (off ? 'none' : 'auto') + '">' + (d < 0 ? '‹' : '›') + '</a>'; }).join('') + '</div>' : ''; }
   function sortsPage(f0) {
     var P = S.sp || (S.sp = { uid: f0.uid, q1: '', q2: '', yr: 0, conf: null, toast: '', f: null });
     var f = P.f, nomL = function (x) { return ((x.prenom || '') + ' ' + (x.nom || '')).trim() || x.pseudo || 'Sans nom'; };
-    var FAM = { Mouvement: '#6fb0cf', Boucliers: '#5fc4a0', Attaque: '#e8788a', Métamorphose: '#c9a24f', Soin: '#d9b36a' };
-    var liste = (S.edList || []).filter(function (x) { return !P.q1 || nomL(x).toLowerCase().indexOf(P.q1.toLowerCase()) >= 0 || String(x.pseudo || '').toLowerCase().indexOf(P.q1.toLowerCase()) >= 0; });
-    var IN = 'width:100%;box-sizing:border-box;padding:11px 16px;border:0;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#f4efe0;font:400 14px Poppins,sans-serif;outline:none';
-    var CARTE = 'background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);border-radius:26px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;';
-    var mb = '<aside style="flex:none;width:330px;display:flex;flex-direction:column;gap:12px"><input id="rvf-sq1" value="' + esc(P.q1) + '" placeholder="Chercher un membre…" style="' + IN + '"><div style="flex:1;overflow-y:auto;scrollbar-width:thin">' +
-      liste.map(function (x) { var on = x.uid === P.uid; return '<a href="#" data-a="spm" data-v="' + esc(x.uid) + '" style="display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;margin-bottom:6px;padding:10px 16px;border-radius:16px;text-decoration:none;' + (on ? 'background:rgba(217,179,106,.14);box-shadow:inset 0 0 0 1px rgba(217,179,106,.5);color:#f4efe0' : 'background:rgba(255,255,255,.04);color:#d8d2c3') + '"><img src="' + CRESTS + grp(x).crest + '" alt="" style="grid-row:span 2;height:34px;width:auto"><span class="ci" style="font-size:16px">' + esc(nomL(x)) + '</span><span style="font-size:11.5px;color:#a39d8e">n° ' + esc(x.uid) + (x.pseudo && x.pseudo !== nomL(x) ? ' · ' + esc(x.pseudo) : '') + '</span></a>'; }).join('') + (liste.length ? '' : '<p style="color:#a39d8e;font-size:13px">Aucun membre.</p>') + '</div></aside>';
-    var CAD = '<div style="position:absolute;left:64px;right:64px;top:124px;bottom:26px;display:flex;gap:24px">';
-    if (!f) return CAD + mb + '<section style="' + CARTE + 'flex:1;align-items:center;justify-content:center;color:#a39d8e">' + (P.err ? esc(P.err) : 'Chargement…') + '</section></div>';
-    var mait = f.grimoire.filter(function (s) { return s.etat === 'maitrise'; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); });
-    var cat = f.grimoire.filter(function (s) { return s.etat !== 'maitrise' && (!P.q2 || s.nom.toLowerCase().indexOf(P.q2.toLowerCase()) >= 0) && (!P.yr || s.annee_min === P.yr); });
-    var ligne = function (s, droite) { return '<div style="display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid rgba(217,179,106,.14)"><span style="width:7px;height:7px;transform:rotate(45deg);background:' + (FAM[s.famille] || '#d9b36a') + '"></span><div style="flex:1;min-width:0"><div class="ci" style="font-size:15.5px;color:' + (s.etat === 'verrouille' ? '#a39d8e' : '#f4efe0') + '">' + esc(s.nom) + '</div><div style="font-size:11.5px;color:#a39d8e">' + esc(s.famille || '') + ' · ' + (s.annee_min ? s.annee_min + 'e année' : 'événement') + (s.prix != null ? ' · ' + s.prix + ' G' : '') + '</div></div>' + droite + '</div>'; };
-    var bt = 'border:0;padding:8px 15px;border-radius:999px;font:700 11.5px Poppins,sans-serif;cursor:pointer;';
-    var g1 = mait.map(function (s) { var c = P.conf === s.id; return ligne(s, '<a href="#" data-a="sprm" data-v="' + esc(s.id) + '" style="' + bt + 'text-decoration:none;' + (c ? 'background:#e8788a;color:#17120a' : 'background:rgba(255,255,255,.07);color:#e8788a;box-shadow:inset 0 0 0 1px rgba(232,120,138,.4)') + '">' + (c ? 'Confirmer le retrait' : 'Retirer') + '</a>'); }).join('') || '<p style="color:#a39d8e;font-size:13px;margin-top:14px">Aucun sort maîtrisé.</p>';
-    var g2 = cat.map(function (s) { var lock = s.etat === 'verrouille'; return ligne(s, '<a href="#" data-a="spadd" data-v="' + esc(s.id) + '" title="' + esc((s.manques || []).join(', ')) + '" style="' + bt + 'text-decoration:none;' + (lock ? 'background:rgba(224,149,90,.14);color:#e0955a;box-shadow:inset 0 0 0 1px rgba(224,149,90,.5)' : 'background:linear-gradient(135deg,#f0d28f,#d9b36a);color:#17120a') + '">' + (lock ? 'Forcer' : 'Accorder') + '</a>'); }).join('') || '<p style="color:#a39d8e;font-size:13px;margin-top:14px">Aucun sort ne correspond.</p>';
-    var ans = ['Toutes', '1re', '2e', '3e', '4e', '5e', '6e', '7e'].map(function (n, i) { return '<a href="#" data-a="spy" data-v="' + i + '" style="padding:7px 13px;border-radius:999px;text-decoration:none;font:600 12px Poppins,sans-serif;' + (P.yr === i ? 'background:linear-gradient(135deg,#f0d28f,#d9b36a);color:#17120a' : 'background:rgba(255,255,255,.07);color:#b4ad9c') + '">' + n + '</a>'; }).join('');
-    return CAD + mb +
-      '<section style="' + CARTE + 'flex:1"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="lb">Maîtrisés</div><div style="display:flex;align-items:center;gap:12px;margin-top:6px"><img src="' + CRESTS + grp(f).crest + '" alt="' + esc(f.groupe || '') + '" style="height:36px;width:auto"><span class="ci" style="font-size:24px;color:#f4efe0">' + esc(nomComplet(f)) + '</span></div></div><div style="font-size:13px;color:#a39d8e">' + mait.length + ' sorts</div></div><div style="margin-top:12px;flex:1;overflow-y:auto;scrollbar-width:thin">' + g1 + '</div></section>' +
-      '<section style="' + CARTE + 'flex:1.3"><div class="lb">Accorder un sort</div><input id="rvf-sq2" value="' + esc(P.q2) + '" placeholder="Nom du sort…" style="' + IN + ';margin-top:12px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + ans + '</div><div style="margin-top:12px;flex:1;overflow-y:auto;scrollbar-width:thin">' + g2 + '</div></section></div>' +
+    var liste = S.edList || [];
+    var pick = '<select id="rvf-spk" style="' + STIN + 'max-width:330px">' + (liste.some(function (x) { return x.uid === P.uid; }) ? '' : '<option value="' + esc(P.uid) + '" selected>' + esc(f ? nomL(f) : 'Membre') + ' · n° ' + esc(P.uid) + '</option>') +
+      liste.map(function (x) { return '<option value="' + esc(x.uid) + '"' + (x.uid === P.uid ? ' selected' : '') + '>' + esc(nomL(x)) + ' · n° ' + esc(x.uid) + '</option>'; }).join('') + '</select>';
+    var plume = deco('plume', 660, 126, 40, 'rvf-plume');
+    if (!f) return stEntete(stChiffre('…', 'SORTS MAÎTRISÉS', '#f4efe0'), pick) + '<div style="position:absolute;left:64px;right:64px;top:300px;text-align:center;color:#a39d8e">' + (P.err ? esc(P.err) : 'Chargement…') + '</div>';
+    var PAR = 6, flt = P.flt || 'all', q = (P.q2 || '').toLowerCase();
+    var G = f.grimoire.slice().sort(function (a, b) { return (a.etat === 'maitrise' ? 0 : 1) - (b.etat === 'maitrise' ? 0 : 1) || (a.annee_min || 9) - (b.annee_min || 9) || a.nom.localeCompare(b.nom, 'fr'); });
+    var mait = G.filter(function (x) { return x.etat === 'maitrise'; }).length, acc = G.filter(function (x) { return x.etat !== 'verrouille'; }).length;
+    var lst = G.filter(function (x) { return (flt === 'all' || (flt === 'own' ? x.etat === 'maitrise' : flt === 'lock' ? x.etat === 'verrouille' : x.etat !== 'maitrise' && x.etat !== 'verrouille')) && (!q || x.nom.toLowerCase().indexOf(q) >= 0) && (!P.yr || x.annee_min === P.yr); });
+    var pages = Math.max(1, Math.ceil(lst.length / PAR)); P.pg = Math.min(P.pg || 0, pages - 1);
+    var vue = lst.slice(P.pg * PAR, P.pg * PAR + PAR);
+    var an = f.annee ? f.annee + 'e année' : 'hors cursus';
+    var head = stEntete(stChiffre(mait, 'SORTS MAÎTRISÉS', '#f4efe0') + stChiffre(acc, 'ACCESSIBLES · ' + an.toUpperCase(), '#5fc4a0') + stChiffre(G.length, 'AU TOTAL', '#c4bdac'),
+      stPastilles([['all', 'Tous'], ['own', 'Maîtrisés'], ['avail', 'Disponibles'], ['lock', 'Verrouillés']], flt, 'spf') + pick, plume);
+    var barre = '<div style="position:absolute;left:64px;right:64px;top:240px;height:50px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:20px"><input id="rvf-sq2" value="' + esc(P.q2 || '') + '" placeholder="Chercher un sort…" style="' + STIN + 'width:260px;font-weight:400"><div style="display:flex;gap:6px">' +
+      ['Toutes', '1re', '2e', '3e', '4e', '5e', '6e', '7e'].map(function (n, i) { return '<a href="#" data-a="spy" data-v="' + i + '" style="padding:6px 12px;border-radius:999px;text-decoration:none;font:600 12px Poppins,sans-serif;' + (P.yr === i ? 'background:rgba(217,179,106,.16);color:#f0d28f' : 'color:#a39d8e') + '">' + n + '</a>'; }).join('') + '</div></div>';
+    var rows = vue.map(function (x) {
+      var own = x.etat === 'maitrise', lock = x.etat === 'verrouille', tc = own ? '#d9b36a' : lock ? '#a39d8e' : '#5fc4a0', c = P.conf === x.id;
+      var btn = own ? stBouton(c ? 'Confirmer le retrait' : 'Retirer', 'data-a="sprm" data-v="' + esc(x.id) + '"', c ? 'c' : 'o') : stBouton(lock ? 'Forcer' : 'Accorder', 'data-a="spadd" data-v="' + esc(x.id) + '" title="' + esc((x.manques || []).join(', ')) + '"', lock ? 'n' : 'g');
+      return '<div style="display:grid;grid-template-columns:28px 1fr 190px 220px;align-items:center;padding:11px 18px;min-height:40px;' + (own ? 'background:linear-gradient(90deg,rgba(217,179,106,.1),rgba(0,0,0,0) 80%);box-shadow:inset 2px 0 0 #d9b36a' : '') + '"><span style="color:' + tc + '">' + (own ? '◆' : '◇') + '</span><div style="min-width:0"><div class="ci" style="font-size:19px;color:' + (lock ? '#a39d8e' : '#f4efe0') + '">' + esc(x.nom) + '</div><div style="margin-top:3px;font-size:13px;color:#a39d8e">' + esc(x.famille || '') + ' · ' + (x.annee_min ? x.annee_min + 'e année' : 'événement') + (x.prix != null ? ' · ' + x.prix + ' G' : '') + '</div></div>' +
+        '<span class="mo" style="font-size:10.5px;font-weight:700;letter-spacing:.16em;color:' + tc + '">' + (own ? 'MAÎTRISÉ' : lock ? 'VERROUILLÉ' : 'DISPONIBLE') + '</span><span style="text-align:right">' + btn + '</span></div>';
+    }).join('') || '<p style="padding:30px 18px;color:#a39d8e;font-size:14px">Aucun sort ne correspond.</p>';
+    return head + barre + '<div class="rise" style="animation-delay:.2s;position:absolute;left:64px;right:64px;top:296px;border-top:1px solid rgba(255,255,255,.06)">' + rows + '</div>' + stPage(pages, P.pg, 'spp') +
       (P.toast ? '<div class="rise" style="position:absolute;left:50%;bottom:40px;margin-left:-230px;width:460px;padding:14px 20px;border-radius:16px;box-sizing:border-box;background:rgba(28,23,16,.95);box-shadow:inset 0 0 0 1px rgba(217,179,106,.6),0 12px 34px rgba(0,0,0,.6);font-size:14px;color:' + (P.toastErr ? '#e8788a' : '#f0d28f') + ';text-align:center;z-index:9">' + esc(P.toast) + '</div>' : '');
   }
   function chargerSp(uid) {
@@ -729,7 +744,9 @@
     var fin = function (msg, err) { P.toast = msg; P.toastErr = !!err; render(); clearTimeout(P.t); P.t = setTimeout(function () { P.toast = ''; render(); }, 3000); };
     var rafraichir = function () { return appel('GET', '/fiche?uid=' + encodeURIComponent(P.uid)).then(function (nf) { P.f = nf; if (S.fiche && nf.uid === S.fiche.uid) S.fiche = nf; }); };
     if (a === 'spm') { P.conf = null; chargerSp(+v); return; }
-    if (a === 'spy') { P.yr = +v; render(); return; }
+    if (a === 'spy') { P.yr = +v; P.pg = 0; render(); return; }
+    if (a === 'spf') { P.flt = v; P.pg = 0; P.conf = null; render(); return; }
+    if (a === 'spp') { P.pg = Math.max(0, (P.pg || 0) + (+v)); render(); return; }
     if (!f) return;
     var s = f.grimoire.filter(function (x) { return x.id === v; })[0]; if (!s) return;
     if (a === 'sprm') {
@@ -743,29 +760,42 @@
   function editPage(f0) {
     var f = S.edF || f0, E = S.ed || {}, v = function (k) { var x = /^baguette_/.test(k) ? (f.baguette || {})[k.slice(9)] : f[k]; return x == null ? '' : x; };
     var liste0 = S.edList || [], nomL = function (x) { return ((x.prenom || '') + ' ' + (x.nom || '')).trim() || x.pseudo || 'Sans nom'; };
-    var selecteur = '<label style="display:flex;align-items:center;gap:12px"><span class="lb" style="color:#c4bdac">Fiche à modifier</span><select id="rvf-pick" style="' + CH + ';width:340px;padding:8px 14px">' +
+    var selecteur = '<select id="rvf-pick" style="' + STIN + 'max-width:330px">' +
       (liste0.some(function (x) { return x.uid === f.uid; }) ? '' : '<option value="' + esc(f.uid) + '" selected>' + esc(nomL(f)) + ' · n° ' + esc(f.uid) + '</option>') +
-      liste0.map(function (x) { return '<option value="' + esc(x.uid) + '"' + (x.uid === f.uid ? ' selected' : '') + '>' + esc(nomL(x)) + (x.pseudo && x.pseudo !== nomL(x) ? ' (' + esc(x.pseudo) + ')' : '') + ' · n° ' + esc(x.uid) + '</option>'; }).join('') + '</select></label>';
+      liste0.map(function (x) { return '<option value="' + esc(x.uid) + '"' + (x.uid === f.uid ? ' selected' : '') + '>' + esc(nomL(x)) + (x.pseudo && x.pseudo !== nomL(x) ? ' (' + esc(x.pseudo) + ')' : '') + ' · n° ' + esc(x.uid) + '</option>'; }).join('') + '</select>';
     var champ = function (k, lib, w, ph) { return '<label style="grid-column:span ' + (w || 1) + '"><span class="lb" style="display:block;margin-bottom:6px;color:#c4bdac">' + lib + '</span><input name="' + k + '" value="' + esc(v(k)) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' style="' + CH + ';padding:10px 14px"></label>'; };
     var liste = function (k, lib, opts, vide) { return '<label><span class="lb" style="display:block;margin-bottom:6px;color:#c4bdac">' + lib + '</span><select name="' + k + '" style="' + CH + ';padding:10px 14px">' + (vide ? '<option value="">—</option>' : '') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[2] ? ' style="color:' + o[2] + ';background:#17140e"' : '') + (String(v(k)) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
     var zone = function (k, lib, h) { return '<label style="grid-column:span 2"><span class="lb" style="display:block;margin-bottom:6px;color:#c4bdac">' + lib + '</span><textarea name="' + k + '" style="' + CH + ';padding:10px 14px;height:' + h + 'px;resize:none">' + esc(v(k)) + '</textarea></label>'; };
     var an = [[0, 'Hors cursus']].concat(ANNEES.map(function (a, i) { return [i + 1, a + ' année']; }));
     var fn = Object.keys(FONCTIONS).map(function (k) { return [k, k === 'aucun' ? 'Aucune' : FONCTIONS[k]]; });
-    return '<section class="rise" style="position:absolute;left:64px;right:64px;top:124px"><div style="display:flex;align-items:center;justify-content:space-between"><div class="gr" style="font-size:24px;color:#f4efe0">Modifier la fiche de ' + esc(nomComplet(f)) + '</div>' + selecteur + '</div>' +
-      '<form id="rvf-edit" style="margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px">' +
+    var g = grp(f), ann = f.annee ? f.annee + 'e' : 'Hors cursus';
+    var crest = '<img src="' + CRESTS + g.crest + '" alt="' + esc(f.groupe || '') + '" style="height:84px;width:auto;margin:-6px 0 0 -24px">';
+    var head = stEntete(stChiffre('n° ' + f.uid, 'MEMBRE', '#f4efe0') + stChiffre(ann, 'ANNÉE', '#c4bdac') + stChiffre(f.groupe || '—', 'MAISON', g.c || '#e8788a') + crest, selecteur + '<button type="submit" form="rvf-edit" class="bt">Enregistrer</button>');
+    return head + '<section class="rise" style="position:absolute;left:64px;right:64px;top:236px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px">' +
+      '<form id="rvf-edit" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px 18px">' +
       champ('prenom', 'Prénom') + champ('nom', 'Nom') + champ('alias', 'Pseudo / nom d’usage') + champ('age', 'Âge') +
       liste('groupe', 'Maison / faction', Object.keys(GROUPES).map(function (k) { return [k, k]; }), true) + liste('sang', 'Sang', SANGS.map(function (k) { return [k, k]; }), true) + liste('fonction', 'Fonction', fn) + liste('annee', 'Année', an) +
       liste('karma', 'Karma', Object.keys(KARMAS).map(function (k) { return [k, KARMAS[k]]; }), true) + champ('allegeance', 'Allégeance') + champ('origine', 'Origine') + liste('patronus', 'Patronus', PATLIST(v('patronus')), true) +
       champ('baguette_bois', 'Baguette : bois') + champ('baguette_coeur', 'Baguette : cœur') + champ('baguette_longueur', 'Baguette : pouces') + champ('avatar_url', 'Avatar (lien)') + champ('presentation', 'Présentation (lien du sujet)') +
-      '<div style="grid-column:span 4;display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:10px;background:rgba(111,176,207,.08);box-shadow:inset 0 0 0 1px rgba(111,176,207,.25)"><span style="flex:1;font-size:14px;color:#c9d6df">Tirage du Patronus : ' + ((f.patronus_info || {}).choisi ? 'déjà fait (' + esc(f.patronus || '') + ')' : 'pas encore fait') + '</span>' + ((f.patronus_info || {}).choisi ? '<button type="button" class="bt" data-a="patrouvre" style="padding:10px 18px">' + (S.ed && S.ed.rc ? 'CONFIRMER : ROUVRIR LE TIRAGE' : 'Rouvrir le tirage') + '</button>' : '') + '</div>' +
-      champ('motivation', 'Motivation', 4) + zone('resume', 'Résumé', 78) + zone('citation', 'Citation', 78) +
-      '<div style="grid-column:span 4;display:flex;gap:16px;align-items:center">' + (E.err ? '<span role="alert" style="font-size:13px;color:#e8788a">' + esc(E.err) + '</span>' : E.ok ? '<span style="font-size:13px;color:#5fc4a0">Fiche enregistrée.</span>' : '') + '<span style="flex:1"></span><button type="submit" class="bt">Enregistrer</button></div></form></section>';
+      '<div style="grid-column:span 3;display:flex;align-items:center;gap:16px;padding:8px 16px;border-radius:10px;background:rgba(111,176,207,.08);box-shadow:inset 0 0 0 1px rgba(111,176,207,.25)"><span style="flex:1;font-size:14px;color:#c9d6df">Tirage du Patronus : ' + ((f.patronus_info || {}).choisi ? 'déjà fait (' + esc(f.patronus || '') + ')' : 'pas encore fait') + '</span>' + ((f.patronus_info || {}).choisi ? stBouton(S.ed && S.ed.rc ? 'Confirmer : rouvrir' : 'Rouvrir le tirage', 'data-a="patrouvre"', 'o') : '') + '</div>' +
+      champ('motivation', 'Motivation', 4) + zone('resume', 'Résumé', 66) + zone('citation', 'Citation', 66) +
+      '<div style="grid-column:span 4;display:flex;gap:16px;align-items:center">' + (E.err ? '<span role="alert" style="font-size:13px;color:#e8788a">' + esc(E.err) + '</span>' : E.ok ? '<span style="font-size:13px;color:#5fc4a0">Fiche enregistrée.</span>' : '') + '</div></form></section>';
   }
   function staffPage() {
     var R = S.st || {}, erreur = R.err ? '<div role="alert" style="font-size:13px;color:#e8788a">' + esc(R.err) + '</div>' : '';
-    var res = R.mdp ? '<div style="margin-top:26px;padding:18px 20px;border-radius:12px;background:rgba(217,179,106,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3)"><div class="lb" style="color:#c4bdac">Mot de passe provisoire' + (R.pseudo ? ' · ' + esc(R.pseudo) : '') + '</div><div class="ci" style="margin-top:8px;font-size:26px;letter-spacing:.08em;color:#f0d28f;word-break:break-all">' + esc(R.mdp) + '</div><div style="margin-top:10px;font-size:13px;line-height:1.6;color:#cfc9ba">Donne-le au membre. À sa première connexion, il devra le remplacer par le sien. Ses sessions ouvertes ont été fermées.' + (R.cree ? ' Une fiche vide a été créée : pense à vérifier son année.' : '') + '</div><button type="button" class="bt" data-a="stc" style="margin-top:14px">' + (R.copie ? 'Copié ✓' : 'Copier') + '</button></div>' : '';
-    return '<section class="rise" style="position:absolute;left:64px;top:150px;width:520px"><div class="gr" style="font-size:26px;color:#f4efe0">Mots de passe des membres</div><div style="margin-top:8px;font-size:14px;line-height:1.6;color:#a39d8e">Génère un mot de passe provisoire pour un membre, ou choisis-le toi-même. Le membre le change à sa première connexion.</div>' +
-      '<form id="rvf-staff" style="margin-top:24px;display:flex;flex-direction:column;gap:12px"><input name="uid" inputmode="numeric" placeholder="Numéro du membre (le N de /uN)" value="' + esc(R.uid || '') + '" style="' + CH + '"><input name="mdp" placeholder="Mot de passe de ton choix (laisse vide pour en générer un)" autocomplete="off" style="' + CH + '"><input name="presentation" placeholder="Lien de la fiche de présentation (ex. /t83-nom-du-personnage)" autocomplete="off" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Créer le mot de passe</button></form>' + res + '</section>';
+    var liste = S.edList || [], nomL = function (x) { return ((x.prenom || '') + ' ' + (x.nom || '')).trim() || x.pseudo || 'Sans nom'; };
+    var res = R.mdp ? '<div style="margin-top:22px;padding:18px 20px;border-radius:12px;background:rgba(217,179,106,.07);box-shadow:inset 0 0 0 1px rgba(217,179,106,.3)"><div class="lb" style="color:#c4bdac">Mot de passe provisoire' + (R.pseudo ? ' · ' + esc(R.pseudo) : '') + '</div><div class="ci" style="margin-top:8px;font-size:26px;letter-spacing:.08em;color:#f0d28f;word-break:break-all">' + esc(R.mdp) + '</div><div style="margin-top:10px;font-size:13px;line-height:1.6;color:#cfc9ba">Donne-le au membre. À sa première connexion, il devra le remplacer par le sien. Ses sessions ouvertes ont été fermées.' + (R.cree ? ' Une fiche vide a été créée : pense à vérifier son année.' : '') + '</div><div style="margin-top:14px">' + stBouton(R.copie ? 'Copié ✓' : 'Copier', 'data-a="stc"', 'g') + '</div></div>' : '';
+    var q = (R.q || '').toLowerCase(), PAR = 6;
+    var lst = liste.filter(function (x) { return !q || (nomL(x) + ' ' + (x.pseudo || '') + ' ' + x.uid).toLowerCase().indexOf(q) >= 0; });
+    var pages = Math.max(1, Math.ceil(lst.length / PAR)); R.pg = Math.min(R.pg || 0, pages - 1);
+    var rows = lst.slice(R.pg * PAR, R.pg * PAR + PAR).map(function (x) {
+      var on = String(R.uid) === String(x.uid);
+      return '<div style="display:grid;grid-template-columns:28px 1fr 210px;align-items:center;padding:11px 14px;min-height:40px;' + (on ? 'background:linear-gradient(90deg,rgba(217,179,106,.1),rgba(0,0,0,0) 80%);box-shadow:inset 2px 0 0 #d9b36a' : '') + '"><span style="color:#d9b36a">◆</span><div style="min-width:0"><div class="ci" style="font-size:18px;color:#f4efe0">' + esc(nomL(x)) + '</div><div style="margin-top:3px;font-size:12.5px;color:#a39d8e">n° ' + esc(x.uid) + (x.pseudo && x.pseudo !== nomL(x) ? ' · ' + esc(x.pseudo) : '') + '</div></div><span style="text-align:right">' + stBouton('Mot de passe', 'data-a="stm" data-v="' + esc(x.uid) + '"', 'n') + '</span></div>';
+    }).join('') || '<p style="padding:24px 14px;color:#a39d8e;font-size:14px">' + (S.edList ? 'Aucun membre.' : 'Chargement…') + '</p>';
+    var head = stEntete(stChiffre(liste.length || '…', 'FICHES', '#f4efe0'), '<input id="rvf-stq" value="' + esc(R.q || '') + '" placeholder="Chercher un membre…" style="' + STIN + 'width:260px;font-weight:400">', deco('plume', 360, 126, 40, 'rvf-plume'));
+    return head + '<section class="rise" style="position:absolute;left:64px;top:236px;width:500px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)"><div class="ci" style="font-size:22px;color:#f4efe0">Mot de passe d’un membre</div><div style="margin-top:6px;font-size:13.5px;line-height:1.6;color:#a39d8e">Génère un mot de passe provisoire, ou choisis-le toi-même. Le membre le change à sa première connexion.</div>' +
+      '<form id="rvf-staff" style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><input name="uid" inputmode="numeric" placeholder="Numéro du membre (le N de /uN)" value="' + esc(R.uid || '') + '" style="' + CH + '"><input name="mdp" placeholder="Mot de passe de ton choix (vide = en générer un)" autocomplete="off" style="' + CH + '"><input name="presentation" placeholder="Lien de la présentation (ex. /t83-nom)" autocomplete="off" style="' + CH + '">' + erreur + '<button type="submit" class="bt" style="justify-content:center">Créer le mot de passe</button></form>' + res + '</section>' +
+      '<div class="rise" style="animation-delay:.2s;position:absolute;left:620px;right:64px;top:236px;border-top:1px solid rgba(255,255,255,.1)">' + rows + '</div>' + stPage(pages, R.pg || 0, 'stp');
   }
   /* ---------- Boutique : compte à rebours avant l'ouverture du 25 décembre ---------- */
   var OUVERTURE = Date.parse('2026-12-25T00:00:00+01:00');
@@ -961,9 +991,11 @@
   function clic(e) {
     var el = e.target.closest && e.target.closest('[data-a]'); if (!el || !stage.contains(el)) return;
     var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), G = S.g;
-    if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; if (v === 'edit') ouvrirEdit(); if (v === 'sorts') ouvrirSorts(); }
-    else if (a === 'spm' || a === 'spy' || a === 'sprm' || a === 'spadd') { e.preventDefault(); actionSp(a, v); }
-    else if (a === 'stc') { copier(S.st.mdp); S.st.copie = true; }
+    if (a === 'page') { e.preventDefault(); S.page = v; S.yearPop = 0; G.dt = null; if (v === 'edit') ouvrirEdit(); if (v === 'sorts') ouvrirSorts(); if (v === 'staff') ouvrirListe(); }
+    else if (a === 'spm' || a === 'spy' || a === 'spf' || a === 'spp' || a === 'sprm' || a === 'spadd') { e.preventDefault(); actionSp(a, v); }
+    else if (a === 'stm') { e.preventDefault(); S.st = { uid: v, q: (S.st || {}).q, pg: (S.st || {}).pg }; }
+    else if (a === 'stc') { e.preventDefault(); copier(S.st.mdp); S.st.copie = true; }
+    else if (a === 'stp') { e.preventDefault(); S.st = S.st || {}; S.st.pg = Math.max(0, (S.st.pg || 0) + (+v)); }
     else if (a === 'lm') { S.mode = v; S.erreur = ''; }
     else if (a === 'year') S.yearPop = +v;
     else if (a === 'res') { e.preventDefault(); S.resOpen = !S.resOpen; }
@@ -1015,17 +1047,22 @@
     else if (a === 'gb') { if (!el.disabled) { acheter(); return; } }
     render();
   }
+  function ouvrirListe() {
+    if (S.edList) return;
+    appel('GET', '/admin/fiches').then(function (r) { S.edList = (r.fiches || []).sort(function (a, b) { return String((a.prenom || '') + (a.nom || '') + (a.pseudo || '')).localeCompare(String((b.prenom || '') + (b.nom || '') + (b.pseudo || '')), 'fr'); }); render(); }).catch(function () { /* liste facultative */ });
+  }
   function ouvrirEdit() {
     S.ed = {}; if (!S.edF) S.edF = S.fiche;
     if (S.edList) return;
     appel('GET', '/admin/fiches').then(function (r) { S.edList = (r.fiches || []).sort(function (a, b) { return String((a.prenom || '') + (a.nom || '') + (a.pseudo || '')).localeCompare(String((b.prenom || '') + (b.nom || '') + (b.pseudo || '')), 'fr'); }); render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
   }
   function choisir(e) {
+    if (e.target.id === 'rvf-spk') { S.sp.conf = null; S.sp.pg = 0; chargerSp(+e.target.value); return; }
     if (e.target.id !== 'rvf-pick') return;
     var u = e.target.value; S.ed = {};
     appel('GET', '/fiche?uid=' + encodeURIComponent(u)).then(function (nf) { S.edF = nf; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); });
   }
-  function saisie(e) { if (e.target.id === 'rvf-sq1' || e.target.id === 'rvf-sq2') { S.sp[e.target.id === 'rvf-sq1' ? 'q1' : 'q2'] = e.target.value; render(); return; } if (e.target.id === 'rvf-q') { if (S.page === 'inventaire') { S.iv.q = e.target.value; S.iv.pg = 0; } else { S.g.q = e.target.value; S.g.pg = 0; } render(); } }
+  function saisie(e) { if (e.target.id === 'rvf-sq1' || e.target.id === 'rvf-sq2') { S.sp[e.target.id === 'rvf-sq1' ? 'q1' : 'q2'] = e.target.value; S.sp.pg = 0; render(); var q = root.querySelector('#rvf-sq2'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } return; } if (e.target.id === 'rvf-stq') { S.st = S.st || {}; S.st.q = e.target.value; S.st.pg = 0; render(); var z = root.querySelector('#rvf-stq'); if (z) { z.focus(); z.setSelectionRange(z.value.length, z.value.length); } return; } if (e.target.id === 'rvf-q') { if (S.page === 'inventaire') { S.iv.q = e.target.value; S.iv.pg = 0; } else { S.g.q = e.target.value; S.g.pg = 0; } render(); } }
   function echec(er) { S.erreur = er.message; render(); }
   function envoi(e) {
     var id = e.target.id;

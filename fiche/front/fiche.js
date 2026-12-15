@@ -82,7 +82,7 @@
   function demoFiche(d) {
     return {
       uid: 3, prenom: 'Hermione', nom: 'Granger', alias: 'Hermione Granger', age: 21, groupe: 'Gryffondor', sang: 'Né-moldu', fonction: 'eleve', annee: d.annee,
-      karma: 'bon', allegeance: 'Réformiste', origine: 'Londres', patronus: d.pat ? d.pat.patronus : '', patronus_info: d.pat ? { choisi: true, rarete: d.pat.rarete, en: d.pat.en } : { choisi: false },
+      karma: 'bon', allegeance: 'Réformiste', origine: 'Londres', patronus: d.pat ? d.pat.patronus : '', patronus_info: d.pat ? { choisi: true, rarete: d.pat.rarete, en: d.pat.en, le: d.pat.le } : { choisi: false },
       motivation: 'Changer les choses de l’intérieur.',
       resume: 'Née de parents moldus, entrée à Poudlard à dix-huit ans après son Année de Service. Elle passe ses soirées à la bibliothèque et ne laisse aucune règle sans l’avoir lue. Son plan : entrer au Ministère et y faire bouger les lignes, un dossier à la fois.',
       citation: 'Maintenant, je vais me coucher ! Avant que l’un de vous ait une brillante idée pour nous faire tuer…',
@@ -116,7 +116,7 @@
       if (chemin === '/moi/patronus') {
         if (d.pat) throw Object.assign(new Error('Ton Patronus est déjà révélé. Demande au staff de rouvrir le tirage.'), { statut: 409 });
         var L = [['Loutre', 'Otter', 'commun'], ['Chat calico', 'Calico Cat', 'commun'], ['Biche / Cerf', 'Doe/Stag', 'inhabituel'], ['Harfang des neiges', 'Snowy Owl', 'inhabituel'], ['Licorne', 'Unicorn', 'très rare']];
-        var x = L[Math.floor(Math.random() * L.length)]; d.pat = { patronus: x[0], en: x[1], rarete: x[2] }; return { ok: true, patronus: x[0], en: x[1], rarete: x[2] };
+        var x = L[Math.floor(Math.random() * L.length)]; d.pat = { patronus: x[0], en: x[1], rarete: x[2], le: new Date().toISOString() }; return { ok: true, patronus: x[0], en: x[1], rarete: x[2] };
       }
       if (chemin === '/moi') return { uid: 3, pseudo: 'Hermione', staff: false, temporaire: false };
       if (chemin.indexOf('/fiche') === 0) return demoFiche(d);
@@ -569,10 +569,15 @@
     P.envoi = true; P.err = ''; P.phase = 'anim'; P.pw = 0; sonExplosion(); render();
     var t0 = Date.now();
     appel('POST', '/moi/patronus', {})
-      .then(function () { return appel('GET', '/fiche?uid=' + S.fiche.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }); })
+      .then(function () { P.le = new Date().toISOString(); P.copied = false; return appel('GET', '/fiche?uid=' + S.fiche.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }); })
       .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.max(0, 1800 - (Date.now() - t0))); }); })
       .catch(function (e) { P.err = e.message; })
       .then(function () { P.envoi = false; P.phase = ''; if (!P.err) sonRevelation(); render(); });
+  }
+  function dateFr(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return ''; return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function bbPatronus(f) {
+    var info = f.patronus_info || {}, d = dateFr(info.le || (S.pat && S.pat.le)), nom = ((f.prenom || '') + ' ' + (f.nom || '')).trim();
+    return '[quote="✦ Patronus invoqué"][b][color=#6fb0cf]' + String(f.patronus).toUpperCase() + '[/color][/b] · ' + (info.rarete || 'commun') + (info.en ? '\n[i]' + info.en + '[/i]' : '') + (d ? '\nInvoqué le ' + d : '') + '\n[size=11]Patronus de ' + nom + '[/size][/quote]';
   }
   function patronus(f) {
     if (patBloque(f)) return patronusVerrouille(f);
@@ -585,7 +590,7 @@
         '<div class="ci rise" style="position:absolute;left:0;right:0;top:230px;text-align:center;font-size:24px;letter-spacing:.3em;color:#e8f6ff;text-shadow:0 0 24px #8fd3ff">EXPECTO PATRONUM</div>';
     }
     if (info.choisi && f.patronus) {
-      var rk = RAR[info.rarete] ? info.rarete : 'commun', r = RAR[rk], im = patImg(f), PN = { 'commun': 70, 'inhabituel': 25, 'très rare': 5 }, DEG = { 'commun': 252, 'inhabituel': 90, 'très rare': 24 }[rk];
+      var dPat = dateFr(info.le || P.le), rk = RAR[info.rarete] ? info.rarete : 'commun', r = RAR[rk], im = patImg(f), PN = { 'commun': 70, 'inhabituel': 25, 'très rare': 5 }, DEG = { 'commun': 252, 'inhabituel': 90, 'très rare': 24 }[rk];
       var imgbloc = im
         ? '<div id="rvp-img" style="position:absolute;left:1190px;top:400px;width:520px;height:520px;margin:-260px 0 0 -260px;transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform"><div class="rvp-mat" style="position:absolute;inset:0;background:none"><img src="' + im + '" alt="Patronus : ' + esc(f.patronus) + '" style="width:100%;height:100%;object-fit:contain;animation:rvp-flt 6s ease-in-out infinite"></div></div>'
         : '<div class="rvp-mat" style="position:absolute;left:1190px;top:400px;width:300px;height:300px;margin:-150px 0 0 -150px"></div>';
@@ -596,8 +601,8 @@
         '<div class="rise" style="animation-delay:1.3s;margin-top:24px;display:flex;align-items:center;gap:18px"><div style="flex:0 0 auto;width:78px;height:78px;border-radius:50%;box-sizing:border-box;padding:5px;background:conic-gradient(' + r[1] + ' 0deg ' + DEG + 'deg,rgba(255,255,255,.09) ' + DEG + 'deg 360deg);box-shadow:0 0 30px ' + r[1] + '33"><div class="ci" style="width:100%;height:100%;border-radius:50%;background:#0b1520;display:flex;align-items:center;justify-content:center;font-size:25px;color:#f4efe0">' + PN[rk] + '<span style="margin-left:1px;font-size:13px;opacity:.75">%</span></div></div>' +
         '<div><div class="ci" style="font-size:26px;letter-spacing:.14em;line-height:1;color:' + r[1] + ';text-shadow:0 0 22px ' + r[1] + '66">' + r[0] + '</div><div class="mo" style="margin-top:7px;font-size:10.5px;font-weight:600;letter-spacing:.2em;color:#7f9fb4">DES TIRAGES</div></div></div>' +
         '<p class="gr rise" style="animation-delay:1.5s;margin:24px 0 0;max-width:600px;font-size:20px;line-height:1.55;color:#e2ecf3">' + r[2] + '</p>' +
-        '<div class="rise" style="animation-delay:1.7s;margin-top:26px;display:flex;gap:40px"><div><div class="lb" style="color:#6f8ea3">Sort</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">Spero Patronum</div></div><div><div class="lb" style="color:#6f8ea3">Statut</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">Définitif</div></div></div>' +
-        '<div class="rise" style="animation-delay:1.9s;margin-top:28px"><a href="#" class="bt" data-a="page" data-v="identite" style="background:transparent;color:#f4efe0;box-shadow:inset 0 0 0 1px rgba(143,211,255,.55)">Voir sur mon Identité</a></div></section>';
+        '<div class="rise" style="animation-delay:1.7s;margin-top:26px;display:flex;gap:40px"><div><div class="lb" style="color:#6f8ea3">Sort</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">Spero Patronum</div></div>' + (dPat ? '<div><div class="lb" style="color:#6f8ea3">Invoqué le</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">' + esc(dPat) + '</div></div>' : '') + '<div><div class="lb" style="color:#6f8ea3">Statut</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">Définitif</div></div></div>' +
+        '<div class="rise" style="animation-delay:1.9s;margin-top:28px;display:flex;gap:14px;flex-wrap:wrap"><button type="button" class="bt" data-a="patcopy">' + (P.copied ? '✓ Copié, à coller dans ton RP' : 'Copier pour un RP') + '</button><a href="#" class="bt" data-a="page" data-v="identite" style="background:transparent;color:#f4efe0;box-shadow:inset 0 0 0 1px rgba(143,211,255,.55)">Voir sur mon Identité</a></div></section>';
     }
     return '<div style="' + fond + '"></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
       '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">SPERO PATRONUM</div>' +
@@ -968,6 +973,7 @@
       else { S.ed = {}; appel('PUT', '/admin/fiches/' + fe.uid, { patronus_choisi: 0 }).then(function () { return appel('GET', '/fiche?uid=' + fe.uid); }).then(function (nf) { S.edF = nf; if (nf.uid === S.fiche.uid) S.fiche = nf; S.ed = { ok: true }; render(); }).catch(function (er) { S.ed = { err: er.message }; render(); }); }
     }
     else if (a === 'patson') { e.preventDefault(); muet = !muet; try { localStorage.setItem('rvf_son', muet ? '0' : '1'); } catch (x) {} if (MG) MG.gain.value = muet ? 0 : 0.55; else if (!muet) aud(); }
+    else if (a === 'patcopy') { e.preventDefault(); copier(bbPatronus(S.fiche)); (S.pat = S.pat || {}).copied = true; }
     else if (a === 'patinv') { e.preventDefault(); invoquerPatronus(); }
     else if (a === 'patkey') { if (e.detail === 0) invoquerPatronus(); }
     else if (a === 'bgok') { e.preventDefault(); validerBaguette(); }

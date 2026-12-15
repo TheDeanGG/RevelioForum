@@ -164,10 +164,11 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     if ((niveau === 'allie' || niveau === 'public') && e.etat !== 'maitrise') continue;
     grimoire.push({ ...s, ...e });
   }
+  const jp = f.patronus_choisi ? await db.prepare("SELECT le FROM journal WHERE cible = ? AND action = 'fiche.patronus' ORDER BY id DESC LIMIT 1").bind(uid).first() : null;
   const out = {
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
     fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
-    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null }, avatar_url: f.avatar_url, presentation: f.presentation,
+    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null, le: jp ? jp.le : null }, avatar_url: f.avatar_url, presentation: f.presentation,
     baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur, style: f.baguette_style, variante: f.baguette_variante, souplesse: f.baguette_souplesse, choisie: !!f.baguette_choisie },
     grimoire, allies: allies.results, acces: niveau,
   };

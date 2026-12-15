@@ -62,3 +62,7 @@
 @media (prefers-reduced-motion:reduce){.rvp-orbit,.rvp-flash,.rvp-shock,.rvp-burst,.rvp-ltr,.rvp-mat,.rvp-halo{animation:none}}
 
 @keyframes rvp-flt{50%{transform:translateY(-10px)}}
+
+@keyframes rvf-sab{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}@keyframes rvf-pl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.rvf .rvf-sab{animation:rvf-sab 4s ease-in-out infinite}.rvf .rvf-plume{transform-origin:50% 100%;animation:rvf-pl 4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.rvf .rvf-sab,.rvf .rvf-plume{animation:none}}

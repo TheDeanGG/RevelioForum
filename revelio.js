@@ -2210,17 +2210,25 @@ function rvHibouxSlide(R) {
 			function bx(lbl, img, name) { return '<div class="chx-box"><small>' + lbl + '</small>' + (img ? '<img src="' + img + '" alt="">' : '') + '<div>' + esc(name) + '</div></div>'; }
 			var cmpH = (H[wm] ? '<div class="chx-cmp">' + bx('Maison demandée', hImg(wm), H[wm].n) + '<span class="ar">→</span>' + bx('Maison proposée', H[hk] ? hImg(hk) : '', H[hk] ? H[hk].n : d.maison_proposee) + '</div>' : '') +
 				(!d.etudiant && d.souhait_faction && norm(d.souhait_faction) !== 'aucune' ? '<div class="chx-cmp">' + bx('Faction demandée', wf ? QB + 'img/ecussons/' + wf.i : '', d.souhait_faction) + '<span class="ar">→</span>' + bx('Faction proposée', fa ? QB + 'img/ecussons/' + fa.i : '', fa ? fa.n : d.faction) + '</div>' : '');
-			var wish = (cmpH || avis) ? '<div class="chx-wish"><div class="chx-wl"><div class="chx-eye">Souhait du joueur</div>' + (cmpH || '<p class="chx-none">Aucun souhait exprimé.</p>') + '</div>' + (avis ? '<div class="chx-parch"><div class="lb">Avis du Choixpeau</div><p>' + esc(avis) + '</p><img src="' + QB + 'img/cire.png" alt=""></div>' : '') + '</div>' : '';
+			var wish = (cmpH || avis) ? '<div class="chx-wish"><div class="chx-wl"><div class="chx-eye">Souhait du joueur</div>' + (cmpH || '<p class="chx-none">Aucun souhait exprimé.</p>') + '</div>' + (avis ? '<div class="chx-parch"><div class="lb">Avis du Choixpeau</div><p class="chx-avis" contenteditable="true" spellcheck="false">' + esc(avis) + '</p><img src="' + QB + 'img/cire.png" alt=""></div>' : '') + '</div>' : '';
 			var opts = KEYS.map(function (k) { return '<option value="' + k + '"' + (k === hk ? ' selected' : '') + '>' + H[k].n + '</option>'; }).join('');
 			var fopts = '<option value="">aucune</option>' + FA.map(function (f) { return '<option value="' + esc(f.n) + '"' + (fa && fa.n === f.n ? ' selected' : '') + '>' + esc(f.n) + '</option>'; }).join('');
 			var act = '<div class="chx-act"><div class="chx-val"><label>Élève<input type="text" class="chx-n" value="' + esc(nm) + '"></label><label>Maison<select class="chx-h">' + opts + '</select></label><label>Faction<select class="chx-f">' + fopts + '</select></label></div>' +
-				'<div class="chx-btns"><button type="button" class="chx-bb">Copier le BBCode de répartition</button><button type="button" class="chx-again">Relancer l’analyse</button><button type="button" class="chx-reset">Changer le code staff</button></div>' +
+				'<div class="chx-btns"><button type="button" class="chx-bb">Copier le BBCode de répartition</button>' + (avis ? '<button type="button" class="chx-av">Copier l’avis du Choixpeau</button>' : '') + '<button type="button" class="chx-again">Relancer l’analyse</button><button type="button" class="chx-reset">Changer le code staff</button></div>' +
 				'<p class="chx-note">Colle le BBCode en réponse à la fiche : la cérémonie se jouera pour le membre. Tu peux corriger l’élève, la maison et la faction avant de copier.</p></div>';
 			box.innerHTML = HD + '<div class="chx-top">' + hero + rk + '</div>' + cols + wish + act;
 			box.querySelector('.chx-bb').onclick = function () {
 				var f = box.querySelector('.chx-f').value, t = '[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : ' + box.querySelector('.chx-n').value + '\nMaison : ' + H[box.querySelector('.chx-h').value].n + (f ? '\nFaction : ' + f : ''), ta = document.createElement('textarea'), bb = this;
 				ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); bb.textContent = 'Copié !'; } catch (e) { } document.body.removeChild(ta);
 			};
+			var avBtn = box.querySelector('.chx-av');
+			if (avBtn) {
+				avBtn.onclick = function () {
+					var tx = box.querySelector('.chx-avis').textContent.replace(/\s+/g, ' ').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\[/g, '&#91;').replace(/@/g, '&#64;');
+					var html = '<div style="position:relative;max-width:640px;margin:10px auto 34px;padding:24px 34px 40px;border-radius:6px;color:#2b2013;background:radial-gradient(ellipse at 16% 6%,#f7edd1,#e8d7ab 60%,#d3bc89);box-shadow:inset 0 0 60px rgba(125,84,30,.38),inset 0 0 0 1px rgba(110,76,30,.35)"><div style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#6b4f24">Avis du Choixpeau</div><p style="margin:12px 0 0;font-family:\'IM Fell English\',Georgia,serif;font-style:italic;font-size:17px;line-height:1.6;color:#2b2013;text-transform:none;letter-spacing:normal;text-align:left">' + tx + '</p><img src="' + QB + 'img/cire.png" alt="" style="position:absolute;right:18px;bottom:-30px;width:76px;height:auto"></div>';
+					var ta = document.createElement('textarea'); ta.value = html; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); avBtn.textContent = 'Copié !'; } catch (e) { } document.body.removeChild(ta);
+				};
+			}
 			box.querySelector('.chx-again').onclick = go;
 			box.querySelector('.chx-reset').onclick = function () { try { localStorage.removeItem('rv_chx_staff'); } catch (e) { } code = ''; intro(); };
 		}

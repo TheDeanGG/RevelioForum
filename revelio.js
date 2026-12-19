@@ -3354,7 +3354,7 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	}
 	var SUBS = [['Contexte', '/h10-guidebook-le-contexte-et-la-chronologie'], ['Monde', '/h11-guidebook-le-monde-de-gellert'], ['Grandir', '/h12-guidebook-grandir-et-etudier'], ['Personnage', '/h13-guidebook-creer-son-personnage'], ['Sorts', '/h6-guidebook-sorts-et-sortileges'], ['Potions', '/h16-test-guidebook-potions-et-philtres'], ['FAQ', '/h14-guidebook-questions-frequentes']];
 	var GR = [
-		['Jouer', [[href(by.accueil, '/'), 'Accueil', 'Les nouvelles du forum'], ['/h2-modele-de-presentation', 'Nouvelle présentation', 'Le gabarit pour créer ton personnage'], ['/h3-modele-de-journal', 'Mon journal', 'Ton carnet de personnage'], ['/t14-listing-des-avatars', 'Bottin des avatars', 'Les visages déjà pris'], ['/h8-absences-pauses', 'Absences & pauses', 'Prévenir avant de t’éclipser']]],
+		['Jouer', [[href(by.accueil, '/'), 'Accueil', 'Les nouvelles du forum'], ['/h2-modele-de-presentation', 'Nouvelle présentation', 'Le gabarit pour créer ton personnage'], ['/h3-modele-de-journal', 'Mon journal', 'Ton carnet de personnage'], ['/h17-fiche-technique-test-staff', 'Fiche technique', 'Tes sorts, ta baguette, tes gallions', null, false, true], ['/t14-listing-des-avatars', 'Bottin des avatars', 'Les visages déjà pris'], ['/h8-absences-pauses', 'Absences & pauses', 'Prévenir avant de t’éclipser']]],
 		['Découvrir', [['/h5-guidebook', 'Guide du sorcier', 'Univers, maisons, sorts, potions', SUBS], ['/h1-hauts-faits', 'Hauts-faits', 'Les distinctions à décrocher'], ['/h7-la-gazette-du-sorcier', 'Gazette', 'La presse sorcière de Revelio']]],
 		['Communauté', [[href(by.membres, '/memberlist'), 'Membres', 'La liste des sorciers inscrits'], [href(by.groupes, '/groups'), 'Groupes', 'Maisons, Ministère, clubs'], ['https://discord.gg/Hr24pPb9GU', 'Discord', 'Rejoindre le serveur ↗', null, true]]]
 	];
@@ -3366,6 +3366,7 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 		var t = el('div', 'rv-mt'); t.textContent = g[0]; mb.appendChild(t);
 		g[1].forEach(function (it) {
 			var a = item(it[0], it[1], it[2], it[4]);
+			if (it[5]) { var nb = a.querySelector('b'); if (nb) { var nw = el('span', 'rv-new'); nw.textContent = 'Nouveau'; nb.appendChild(nw); } }
 			if (it[3]) { it[3].forEach(function (s) { if (isCur(s[1])) { a.className = 'rv-cur'; } }); }
 			mb.appendChild(a);
 			if (it[3]) { var sw = el('div', 'rv-subs'); it[3].forEach(function (s) { var sa = el('a', isCur(s[1]) ? 'rv-cur' : ''); sa.href = s[1]; sa.textContent = s[0]; sw.appendChild(sa); }); mb.appendChild(sw); }

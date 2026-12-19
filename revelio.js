@@ -434,6 +434,7 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 			'le chaudron baveur': 'img/lieux/chaudron-baveur.jpg', "king's cross, voie 9¾": 'img/lieux/kings-cross.jpg', 'le chemin de traverse': ([11,12,1,2,3].indexOf(new Date().getMonth() + 1) > -1 ? 'img/lieux/chemin-de-traverse.jpg' : 'img/lieux/chemin-de-traverse-ete.jpg'), "l'allee des embrumes": 'img/lieux/allee-des-embrumes.jpg',
 			'salle commune de gryffondor': 'img/lieux/salle-commune-gryffondor.jpg', 'dortoirs de gryffondor': 'img/lieux/dortoirs-gryffondor.jpg',
 			'salle commune de serdaigle': 'img/lieux/salle-commune-serdaigle.jpg',
+			'dortoirs de serdaigle': 'img/lieux/dortoirs-serdaigle.jpg',
 			'salle commune de serpentard': 'img/lieux/salle-commune-serpentard.jpg', 'dortoirs de serpentard': 'img/lieux/dortoirs-serpentard.jpg'
 		};
 		var DESC = {

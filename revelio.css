@@ -3666,3 +3666,6 @@ form:has(input[name="confirm"]) p.center br { display: none; }
 form:has(input[name="confirm"]) p.center input.button2[name="cancel"] { background: transparent !important; color: var(--rv-gold) !important; border: 1px solid var(--rv-line-strong) !important; }
 form:has(input[name="confirm"]) p.center input.button2[name="cancel"]:hover { background: rgba(217,179,106,.12) !important; }
 form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: auto; }
+
+/* menu : pastille « Nouveau » (fiche technique) */
+.rv-menu .rv-new{display:inline-block;margin-left:8px;padding:1px 6px;border:1px solid #d9b36a;border-radius:8px;color:#d9b36a;font-size:9px;font-weight:700;letter-spacing:.2em;vertical-align:middle}

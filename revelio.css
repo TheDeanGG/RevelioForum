@@ -3655,3 +3655,6 @@ form:has(input[name="confirm"]) input[type="checkbox"]:focus-visible { outline: 
 form:has(input[name="confirm"]) .topic-actions p { font-size: 0; line-height: 1.6; }
 form:has(input[name="confirm"]) .topic-actions p a { font-size: 13px; }
 form:has(input[name="confirm"]) .topic-actions p a:not(:last-child)::after { content: "›"; display: inline-block; margin: 0 .6em; color: var(--rv-gold); font-size: 13px; }
+/* Pages « Confirmer » : libellé « Déplacer vers le forum » sur une seule ligne */
+form:has(input[name="confirm"]) fieldset dt { width: 190px !important; flex: none; }
+form:has(input[name="confirm"]) fieldset dt label { white-space: nowrap; width: auto !important; }

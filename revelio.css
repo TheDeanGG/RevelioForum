@@ -3632,3 +3632,29 @@ html.rvz-lock{overflow:hidden}
 
 /* Pages catégorie (/cN) : le carrousel de l'accueil n'a rien à faire là */
 .rv-cat .rvc{display:none !important}
+
+/* Pages « Confirmer » (déplacer un sujet, etc.) : textes lisibles, case et titre aux couleurs du forum */
+form:has(input[name="confirm"]) .topic-actions,
+form:has(input[name="confirm"]) .topic-actions a { color: var(--rv-muted); }
+form:has(input[name="confirm"]) .topic-actions a:hover { color: var(--rv-gold); }
+form:has(input[name="confirm"]) h1.page-title { border-bottom-color: var(--rv-line-strong); }
+form:has(input[name="confirm"]) fieldset dt,
+form:has(input[name="confirm"]) fieldset dt label,
+form:has(input[name="confirm"]) fieldset dd label { color: var(--rv-text); font-family: var(--rv-font-body); }
+form:has(input[name="confirm"]) fieldset dd label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+form:has(input[name="confirm"]) input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; flex: none; margin: 0;
+  border: 1px solid var(--rv-line-strong); border-radius: 4px; background: rgba(255,255,255,.05); cursor: pointer; position: relative;
+}
+form:has(input[name="confirm"]) input[type="checkbox"]:checked { background: var(--rv-gold); border-color: var(--rv-gold); }
+form:has(input[name="confirm"]) input[type="checkbox"]:checked::after {
+  content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #1a1408; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+form:has(input[name="confirm"]) input[type="checkbox"]:focus-visible { outline: 2px solid var(--rv-gold); outline-offset: 2px; }
+/* Pages « Confirmer » : un seul séparateur (›) dans le fil d'Ariane au lieu de « :: » */
+form:has(input[name="confirm"]) .topic-actions p { font-size: 0; line-height: 1.6; }
+form:has(input[name="confirm"]) .topic-actions p a { font-size: 13px; }
+form:has(input[name="confirm"]) .topic-actions p a:not(:last-child)::after { content: "›"; display: inline-block; margin: 0 .6em; color: var(--rv-gold); font-size: 13px; }
+/* Pages « Confirmer » : libellé « Déplacer vers le forum » sur une seule ligne */
+form:has(input[name="confirm"]) fieldset dt { width: 190px !important; flex: none; }
+form:has(input[name="confirm"]) fieldset dt label { white-space: nowrap; width: auto !important; }

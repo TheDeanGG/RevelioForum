@@ -433,6 +433,7 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 			"l'infirmerie": 'img/lieux/infirmerie.jpg', 'le bureau du directeur': 'img/lieux/bureau-directeur.jpg',
 			'le chaudron baveur': 'img/lieux/chaudron-baveur.jpg', "king's cross, voie 9¾": 'img/lieux/kings-cross.jpg', 'le chemin de traverse': ([11,12,1,2,3].indexOf(new Date().getMonth() + 1) > -1 ? 'img/lieux/chemin-de-traverse.jpg' : 'img/lieux/chemin-de-traverse-ete.jpg'), "l'allee des embrumes": 'img/lieux/allee-des-embrumes.jpg',
 			'salle commune de gryffondor': 'img/lieux/salle-commune-gryffondor.jpg', 'dortoirs de gryffondor': 'img/lieux/dortoirs-gryffondor.jpg',
+			'salle commune de serdaigle': 'img/lieux/salle-commune-serdaigle.jpg',
 			'salle commune de serpentard': 'img/lieux/salle-commune-serpentard.jpg', 'dortoirs de serpentard': 'img/lieux/dortoirs-serpentard.jpg'
 		};
 		var DESC = {
@@ -1263,7 +1264,7 @@ function rvHibouxSlide(R) {
   for (var i = 0; i < all.length; i++) { all[i].setAttribute('aria-label', (i + 1) + ' sur ' + all.length); var em = allT[i].querySelector('em'); if (em) { em.textContent = (i < 9 ? '0' : '') + (i + 1); } if (i) { allT[i].setAttribute('aria-label', 'Diapositive ' + (i + 1) + ' : ' + allT[i].querySelector('span').textContent); } }
   tabs.style.gridTemplateColumns = 'repeat(' + all.length + ',minmax(0,1fr))';
   var hd = sl.querySelector('.rvh-hd'), card = sl.querySelector('.rvh-card'), cnt = sl.querySelector('.rvh-cnt'), list = sl.querySelector('.rvh-list'), cur = sl.querySelector('.rvh-cur'), ft = sl.querySelector('.rvh-ft');
-  var LIEUX = [[/grand hall/i, 'grand-hall'], [/biblioth/i, 'bibliotheque'], [/infirmerie/i, 'infirmerie'], [/for[êe]t/i, 'foret-interdite'], [/lac/i, 'lac-noir'], [/quidditch/i, 'terrain-quidditch'], [/cours/i, 'salles-de-cours'], [/couloir/i, 'couloirs'], [/bureau/i, 'bureau-directeur'], [/gryffondor/i, 'salle-commune-gryffondor'], [/serpentard/i, 'salle-commune-serpentard'], [/express|quai/i, 'poudlard-nuit']];
+  var LIEUX = [[/grand hall/i, 'grand-hall'], [/biblioth/i, 'bibliotheque'], [/infirmerie/i, 'infirmerie'], [/for[êe]t/i, 'foret-interdite'], [/lac/i, 'lac-noir'], [/quidditch/i, 'terrain-quidditch'], [/cours/i, 'salles-de-cours'], [/couloir/i, 'couloirs'], [/bureau/i, 'bureau-directeur'], [/gryffondor/i, 'salle-commune-gryffondor'], [/serdaigle/i, 'salle-commune-serdaigle'], [/serpentard/i, 'salle-commune-serpentard'], [/express|quai/i, 'poudlard-nuit']];
   var MAISON = { 4: ['Gryffondor', '#e8806a'], 5: ['Serpentard', '#6fbf8a'], 6: ['Serdaigle', '#6fb0cf'], 7: ['Poufsouffle', '#e0c15a'], 8: ['Poudlard-4-maisons', '#c98a52'], 9: ['Ministere-de-la-Magie', '#d9b36a'], 10: ['sor', '#8fb0d8'], 11: ['mol', '#c9a24f'], 12: ['mag', '#aeb6c2'] };
   var HRP = /gazette|tableau|guide|magenmagot|r[èe]glement|annonce/i, FICHE = /pr[ée]sentation|fiche|portrait|h[ée]ritier|lien/i;
   function cat(f) { return FICHE.test(f) ? 'fiche' : (HRP.test(f) ? 'hrp' : 'rp'); }

@@ -3651,3 +3651,7 @@ form:has(input[name="confirm"]) input[type="checkbox"]:checked::after {
   content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #1a1408; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 form:has(input[name="confirm"]) input[type="checkbox"]:focus-visible { outline: 2px solid var(--rv-gold); outline-offset: 2px; }
+/* Pages « Confirmer » : un seul séparateur (›) dans le fil d'Ariane au lieu de « :: » */
+form:has(input[name="confirm"]) .topic-actions p { font-size: 0; line-height: 1.6; }
+form:has(input[name="confirm"]) .topic-actions p a { font-size: 13px; }
+form:has(input[name="confirm"]) .topic-actions p a:not(:last-child)::after { content: "›"; display: inline-block; margin: 0 .6em; color: var(--rv-gold); font-size: 13px; }

@@ -435,6 +435,7 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 			'salle commune de gryffondor': 'img/lieux/salle-commune-gryffondor.jpg', 'dortoirs de gryffondor': 'img/lieux/dortoirs-gryffondor.jpg',
 			'salle commune de serdaigle': 'img/lieux/salle-commune-serdaigle.jpg',
 			'dortoirs de serdaigle': 'img/lieux/dortoirs-serdaigle.jpg',
+			'salle commune de poufsouffle': 'img/lieux/salle-commune-poufsouffle.jpg', 'dortoirs de poufsouffle': 'img/lieux/dortoirs-poufsouffle.jpg',
 			'salle commune de serpentard': 'img/lieux/salle-commune-serpentard.jpg', 'dortoirs de serpentard': 'img/lieux/dortoirs-serpentard.jpg'
 		};
 		var DESC = {

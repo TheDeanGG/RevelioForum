@@ -3871,3 +3871,18 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	});
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
+
+/* ===== REVELIO : page « Confirmer » (déplacer un sujet) : liste de forums sans le préfixe « | |-- », indentation propre ===== */
+(function () {
+	function go() { try {
+		var sel = document.querySelector('form select[name="new_forum"]');
+		if (!sel) { return; }
+		Array.prototype.forEach.call(sel.options, function (o) {
+			var m = o.text.match(/^[\s\u00a0|\-]*/)[0];
+			var depth = (m.match(/\|/g) || []).length;
+			var clean = o.text.slice(m.length);
+			if (clean) { o.text = new Array(Math.max(depth - 1, 0) + 1).join('\u00a0\u00a0\u00a0') + clean; }
+		});
+	} catch (e) { } }
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+})();

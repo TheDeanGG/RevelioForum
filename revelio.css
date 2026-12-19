@@ -3656,5 +3656,13 @@ form:has(input[name="confirm"]) .topic-actions p { font-size: 0; line-height: 1.
 form:has(input[name="confirm"]) .topic-actions p a { font-size: 13px; }
 form:has(input[name="confirm"]) .topic-actions p a:not(:last-child)::after { content: "›"; display: inline-block; margin: 0 .6em; color: var(--rv-gold); font-size: 13px; }
 /* Pages « Confirmer » : libellé « Déplacer vers le forum » sur une seule ligne */
-form:has(input[name="confirm"]) fieldset dt { width: 190px !important; flex: none; }
+form:has(input[name="confirm"]) fieldset dt { width: 235px !important; flex: none; }
 form:has(input[name="confirm"]) fieldset dt label { white-space: nowrap; width: auto !important; }
+/* Pages « Confirmer » v2 : étiquette dorée, pied d'action (question à gauche, boutons à droite), NON discret */
+form:has(input[name="confirm"]) fieldset dt label { font-family: var(--rv-font-label); font-weight: 600; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--rv-gold); }
+form:has(input[name="confirm"]) select[name="new_forum"] { min-width: 320px; max-width: 100%; }
+form:has(input[name="confirm"]) p.center { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--rv-line); text-align: left; }
+form:has(input[name="confirm"]) p.center br { display: none; }
+form:has(input[name="confirm"]) p.center input.button2[name="cancel"] { background: transparent !important; color: var(--rv-gold) !important; border: 1px solid var(--rv-line-strong) !important; }
+form:has(input[name="confirm"]) p.center input.button2[name="cancel"]:hover { background: rgba(217,179,106,.12) !important; }
+form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: auto; }

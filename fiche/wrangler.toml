@@ -13,8 +13,8 @@ LIBELLE_ANNEE = "Année scolaire"
 LIBELLE_CODE = ""
 # Année utilisée pour les personnages sans cursus (factions). HYPOTHÈSE à valider : 7 = tous les sorts d'année.
 ANNEE_SANS_CURSUS = "7"
-# Numéros de membre (uid Forumactif) ayant la vue modération, séparés par des virgules : u1 Gellert Grindelwald (Rhodes), u3 Scorpius H. Malefoy. (u2 La Mort retiré le 2026-12-19, ouverture de la fiche à tous.) Ajouter un numéro ici donne tous les pouvoirs de modération.
-STAFF_UIDS = "1,3"
+# Numéros de membre (uid Forumactif) ayant la vue modération, séparés par des virgules : u1 Gellert Grindelwald, u2 La Mort, u9 Elijah Gaunt (les 3 comptes de Rhodes), u3 Scorpius H. Malefoy. Ajouter un numéro ici donne tous les pouvoirs de modération.
+STAFF_UIDS = "1,2,3,9"
 # "1" : tout le monde voit l'identité et les sorts maîtrisés d'une fiche. "0" : seulement le propriétaire, ses alliés et le staff (comme le banc d'essai).
 FICHE_PUBLIQUE = "0"
 

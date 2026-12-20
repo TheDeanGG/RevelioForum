@@ -1355,8 +1355,8 @@ function rvHibouxSlide(R) {
     var pl = rp ? '<div class="rvh-pl">' + [r.p.date, r.p.moment, r.p.meteo].filter(Boolean).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' : '';
     card.innerHTML = '<img class="rvh-cbg" src="' + esc(portrait ? r.av : lieuImg(r.f)) + '" alt="" style="object-position:50% ' + (portrait ? '20' : '40') + '%;opacity:' + (portrait ? '.45' : '.7') + ';filter:' + (portrait ? 'grayscale(.3) blur(1px)' : 'none') + '"><div class="rvh-csh"></div>' +
       '<div class="rvh-top"><span class="rvh-kind">' + esc(KIND[r.cat]) + '</span><span class="rvh-lieu">' + esc(r.f) + '</span></div>' +
-      '<div class="rvh-bot"><div class="rvh-when">' + esc(longWhen(r.d)) + '</div><h3>' + esc(r.p.title) + '</h3>' + pl + '<p class="rvh-ex">' + esc(r.ex ? '« ' + r.ex + ' »' : '') + '</p>' +
-      '<div class="rvh-by"><span class="rvh-av">' + avatar(r, 34, hs[1], '') + '</span><div class="rvh-bn">Dernier hibou de <b style="color:' + hs[1] + '">' + esc(r.by) + '</b></div><span class="rvh-n">' + esc(r.cnt || '') + '<span>HIBOUX</span></span><a class="rvh-lire" href="' + esc(r.hl || r.h) + '">LIRE</a></div></div>';
+      '<div class="rvh-bot"><div class="rvh-when">' + esc(longWhen(r.d)) + '</div><h3><a class="rvh-tl" href="' + esc(r.hl || r.h) + '">' + esc(r.p.title) + '</a></h3>' + pl + '<p class="rvh-ex">' + esc(r.ex ? '« ' + r.ex + ' »' : '') + '</p>' +
+      '<div class="rvh-by"><span class="rvh-av">' + avatar(r, 34, hs[1], '') + '</span><div class="rvh-bn">Dernier hibou de ' + (r.pu ? '<a class="rvh-au" href="' + esc(r.pu) + '" style="color:' + hs[1] + ';font-weight:700">' + esc(r.by) + '</a>' : '<b style="color:' + hs[1] + '">' + esc(r.by) + '</b>') + '</div><span class="rvh-n">' + esc(r.cnt || '') + '<span>HIBOUX</span></span><a class="rvh-lire" href="' + esc(r.hl || r.h) + '">LIRE</a></div></div>';
   }
   function render() {
     var V = vis(); if (sel >= V.length) { sel = 0; }
@@ -1366,11 +1366,12 @@ function rvHibouxSlide(R) {
     cnt.innerHTML = '<span class="rvh-pt"></span>' + (logged ? (nu ? nu + ' nouveau' + (nu > 1 ? 'x' : '') + ' depuis ta dernière visite' : 'Tu es à jour') : 'Connecte-toi pour suivre les nouveaux hiboux');
     cur.style.top = (sel * 54 + 16) + 'px';
     list.innerHTML = V.map(function (r, i) { var hs = houseOf(r), on = i === sel;
-      return '<button type="button" role="listitem" class="rvh-row' + (on ? ' on' : '') + '" data-i="' + i + '"><span class="rvh-nd"><i' + (on ? ' style="opacity:0"' : '') + '></i></span><span class="rvh-av">' + avatar(r, 38, hs[1], hs[0]) + '</span><span class="rvh-t"><b>' + esc(r.p.title) + '</b><small><u style="color:' + hs[1] + '">' + esc(r.by) + '</u> · ' + esc(r.f) + '</small></span><span class="rvh-ag">' + esc(ago(r.d)) + '<i' + (r.unread ? ' class="un"' : '') + '></i></span></button>'; }).join('');
+      return '<div role="listitem" class="rvh-row' + (on ? ' on' : '') + '" data-i="' + i + '"><span class="rvh-nd"><i' + (on ? ' style="opacity:0"' : '') + '></i></span><span class="rvh-av">' + avatar(r, 38, hs[1], hs[0]) + '</span><span class="rvh-t"><a class="rvh-lk" href="' + esc(r.hl || r.h) + '"><b>' + esc(r.p.title) + '</b></a><small>' + (r.pu ? '<a class="rvh-au" href="' + esc(r.pu) + '" style="color:' + hs[1] + '">' + esc(r.by) + '</a>' : '<u style="color:' + hs[1] + '">' + esc(r.by) + '</u>') + ' · ' + esc(r.f) + '</small></span><span class="rvh-ag">' + esc(ago(r.d)) + '<i' + (r.unread ? ' class="un"' : '') + '></i></span></div>'; }).join('');
     ft.innerHTML = '<span>' + (TOTAL ? esc(TOTAL) + ' hiboux envoyés depuis l’ouverture' : '') + '</span><a href="/search?search_id=unanswered">SANS RÉPONSE →</a>';
     renderCard(V[sel]);
   }
   sl.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button[data-f]') : null; if (b) { filt = b.getAttribute('data-f'); sel = 0; render(); return; } b = e.target.closest ? e.target.closest('.rvh-row') : null; if (b) { sel = +b.getAttribute('data-i'); render(); } });
+  if (window.matchMedia && matchMedia('(hover:hover)').matches) { sl.addEventListener('mouseover', function (e) { var b = e.target.closest ? e.target.closest('.rvh-row') : null; if (b && +b.getAttribute('data-i') !== sel) { sel = +b.getAttribute('data-i'); render(); } }); }
   function txt(h) { return new DOMParser().parseFromString(h || '', 'text/html').body.textContent.replace(/\[\/?[a-z]+(=[^\]]*)?\]/gi, ' ').replace(/\s+/g, ' ').replace(/[«»"“”]/g, '').trim(); }
   function topic(r, done) {
     var x = new XMLHttpRequest(); x.open('GET', r.h); x.onload = function () {
@@ -1378,7 +1379,7 @@ function rvHibouxSlide(R) {
         var d = new DOMParser().parseFromString(x.responseText, 'text/html'), P = d.querySelectorAll('.post');
         if (P.length) {
           var last = P[P.length - 1], pr = last.querySelector('.postprofile') || last, who = null, LA = pr.querySelectorAll('a[href^="/u"]'); for (var j = 0; j < LA.length; j++) { if (LA[j].textContent.trim()) { who = LA[j]; break; } }
-          if (who) { r.by = who.textContent.trim(); }
+          if (who) { r.by = who.textContent.trim(); r.pu = who.getAttribute('href') || ''; }
           var im = pr.querySelectorAll('img'); for (var i = 0; i < im.length; i++) { var s = im[i].getAttribute('src') || ''; if (/^https?:|^\/\//.test(s) && !/jsdelivr|forumactif|illiweb|\/fa\/|icon/i.test(s)) { r.av = s; break; } }
           var m = (last.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \w+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i); if (m) { r.d = parseWhen(m[0]); }
           r.cnt = P.length;

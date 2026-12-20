@@ -1443,7 +1443,7 @@ function rvHibouxSlide(R) {
           var fa = L[k].querySelector('.topic-author a[href^="/f"]'), lp = L[k].querySelector('dd.lastpost'), np = L[k].querySelector('dd.posts'), who = null, LA = lp ? lp.querySelectorAll('a[href^="/u"]') : [];
           for (var j = 0; j < LA.length; j++) { if (LA[j].textContent.trim()) { who = LA[j]; break; } }
           var wm = lp ? (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \w+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i) : null, fn = fa ? fa.textContent.trim() : '', dp = L[k].querySelector('.topic-author a[href^="/u"]');
-          var lk = lp ? lp.querySelector('a[href*="#"]') : null; ROWS.push({ h: a.getAttribute('href').replace(/[#?].*$/, ''), hl: lk ? lk.getAttribute('href').replace(/^https?:\/\/[^\/]+/, '') : '', p: pills(a.textContent), by: who ? who.textContent.trim() : (dp ? dp.textContent.trim() : ''), f: fn, cat: cat(fn), ex: '', av: '', d: wm ? parseWhen(wm[0]) : null, cnt: (parseInt(np ? np.textContent : '0', 10) || 0) + 1, unread: false });
+          var lk = lp ? lp.querySelector('a[href*="#"]') : null; ROWS.push({ pu: (who ? (who.getAttribute('href') || '') : (dp ? (dp.getAttribute('href') || '') : '')).replace(/[#?].*$/, ''), h: a.getAttribute('href').replace(/[#?].*$/, ''), hl: lk ? lk.getAttribute('href').replace(/^https?:\/\/[^\/]+/, '') : '', p: pills(a.textContent), by: who ? who.textContent.trim() : (dp ? dp.textContent.trim() : ''), f: fn, cat: cat(fn), ex: '', av: '', d: wm ? parseWhen(wm[0]) : null, cnt: (parseInt(np ? np.textContent : '0', 10) || 0) + 1, unread: false });
         }
         if (!ROWS.length) { loadRss(); return; }
         render();

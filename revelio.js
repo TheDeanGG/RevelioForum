@@ -3891,3 +3891,38 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 	} catch (e) { } }
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
 })();
+
+/* REVELIO : page « Contacter le staff » (/contact) : raisons en boutons, encarts d'aide. */
+(function () {
+	function go() { try {
+		var f = document.getElementById('form_contact'); if (!f || /rv-ct/.test(document.documentElement.className)) { return; }
+		document.documentElement.className += ' rv-ct';
+		var panel = f.closest ? f.closest('.panel') : f.parentNode.parentNode;
+		var h1 = document.querySelector('h1.page-title'); if (h1) { h1.textContent = 'Contacter le staff'; }
+		var sub = document.getElementById('subject'); var msg = document.getElementById('message');
+		var intro = document.createElement('p'); intro.className = 'rv-ct-intro';
+		intro.textContent = 'Une question, un souci technique, une image à retirer ? Écris-nous un hibou : le staff te répondra par message privé ou par mail.';
+		if (h1 && h1.parentNode) { h1.parentNode.insertBefore(intro, h1.nextSibling); }
+		var tp = [['Question sur le jeu', 'Question sur le jeu'], ['Problème technique', 'Problème technique'], ['Retrait de contenu', 'Retrait de contenu'], ['Candidature ou partenariat', 'Candidature ou partenariat'], ['Autre', '']];
+		var box = document.createElement('div'); box.className = 'rv-ct-top';
+		box.innerHTML = '<div class="rv-ct-lab">DE QUOI S’AGIT-IL ?</div><div class="rv-ct-chips"></div>';
+		var chips = box.lastChild;
+		tp.forEach(function (t) {
+			var b = document.createElement('button'); b.type = 'button'; b.className = 'rv-ct-chip'; b.textContent = t[0];
+			b.onclick = function () {
+				Array.prototype.forEach.call(chips.children, function (c) { c.className = 'rv-ct-chip'; });
+				b.className = 'rv-ct-chip on'; if (sub) { sub.value = t[1]; sub.focus(); }
+			};
+			chips.appendChild(b);
+		});
+		f.insertBefore(box, f.firstChild);
+		if (msg) { msg.setAttribute('placeholder', 'Explique-nous la situation. Pour un souci technique, indique la page et l’appareil (PC ou téléphone).'); }
+		var side = document.createElement('div'); side.className = 'rv-ct-side';
+		side.innerHTML = '<div class="rv-ct-card"><b>Avant d’écrire</b><p>La plupart des réponses sont dans le <a href="/h5-guidebook">Guide du jeune sorcier</a>, le <a href="/t15-reglement-interieur">règlement</a> et la FAQ.</p></div>' +
+			'<div class="rv-ct-card"><b>Retrait d’un contenu</b><p>Image, texte ou personnage à retirer (droit d’auteur) : choisis « Retrait de contenu » et indique le lien exact de la page.</p></div>' +
+			'<div class="rv-ct-card"><b>Plus rapide ?</b><p>Le staff est aussi sur le Discord de Revelio, pour les questions courtes.</p></div>';
+		var wrap = document.createElement('div'); wrap.className = 'rv-ct-wrap';
+		panel.parentNode.insertBefore(wrap, panel); wrap.appendChild(panel); wrap.appendChild(side);
+	} catch (e) { } }
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+})();

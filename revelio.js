@@ -3900,6 +3900,7 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 		var panel = f.closest ? f.closest('.panel') : f.parentNode.parentNode;
 		var h1 = document.querySelector('h1.page-title'); if (h1) { h1.textContent = 'Contacter le staff'; }
 		var sub = document.getElementById('subject'); var msg = document.getElementById('message');
+		if (h1 && h1.parentNode) { var eb = document.createElement('div'); eb.className = 'rv-ct-eb'; eb.textContent = 'REVELIO · LE STAFF'; h1.parentNode.insertBefore(eb, h1); }
 		var intro = document.createElement('p'); intro.className = 'rv-ct-intro';
 		intro.textContent = 'Une question, un souci technique, une image à retirer ? Écris-nous un hibou : le staff te répondra par message privé ou par mail.';
 		if (h1 && h1.parentNode) { h1.parentNode.insertBefore(intro, h1.nextSibling); }

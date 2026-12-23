@@ -3713,3 +3713,6 @@ form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: au
 /* /contact : sans titre « Formulaire », mention des champs obligatoires à droite */
 .rv-ct .rv-ct-wrap>.panel h2.h3{display:none}
 .rv-ct .rv-ct-wrap>.panel p.italic{text-align:right;margin:0 0 6px;font:400 13px 'Poppins',sans-serif;color:#a79f8c}
+/* /contact : libellés comme la maquette (Poppins, astérisque rose, sans « : ») */
+.rv-ct #form_contact label{font-family:'Poppins',sans-serif !important}
+.rv-ct #form_contact label .obligatory{color:#ff8f8f !important;margin-left:2px}

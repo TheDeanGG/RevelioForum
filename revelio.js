@@ -3919,6 +3919,7 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 		f.insertBefore(box, f.firstChild);
 		if (msg) { msg.setAttribute('placeholder', 'Explique-nous la situation. Pour un souci technique, indique la page et l’appareil (PC ou téléphone).'); }
 		if (msg && msg.parentNode) { var nt = document.createElement('p'); nt.className = 'rv-ct-note'; nt.textContent = 'Un compte est nécessaire pour recevoir la réponse en message privé. Sinon, laisse un moyen de te joindre dans ton message.'; msg.parentNode.appendChild(nt); }
+		Array.prototype.forEach.call(f.querySelectorAll('label'), function (lb) { var n = lb.lastChild; if (n && n.nodeType === 3) { n.nodeValue = n.nodeValue.replace(/\s*:\s*$/, ''); } });
 		var side = document.createElement('div'); side.className = 'rv-ct-side';
 		side.innerHTML = '<div class="rv-ct-card"><b>Avant d’écrire</b><p>La plupart des réponses sont dans le <a href="/h5-guidebook">Guide du jeune sorcier</a>, le <a href="/t15-reglement-interieur">règlement</a> et la FAQ.</p></div>' +
 			'<div class="rv-ct-card"><b>Retrait d’un contenu</b><p>Image, texte ou personnage à retirer (droit d’auteur) : choisis « Retrait de contenu » et indique le lien exact de la page.</p></div>' +

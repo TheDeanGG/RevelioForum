@@ -3710,3 +3710,6 @@ form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: au
 @media(max-width:700px){.rv-ct h1.page-title{font-size:32px}}
 /* /contact : on masque la ligne date/heure et dernière visite */
 .rv-ct #main-content>p.rightside,.rv-ct #main-content>p.rightside+p{display:none}
+/* /contact : sans titre « Formulaire », mention des champs obligatoires à droite */
+.rv-ct .rv-ct-wrap>.panel h2.h3{display:none}
+.rv-ct .rv-ct-wrap>.panel p.italic{text-align:right;margin:0 0 6px;font:400 13px 'Poppins',sans-serif;color:#a79f8c}

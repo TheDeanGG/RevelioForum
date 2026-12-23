@@ -3708,3 +3708,5 @@ form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: au
 .rv-ct .rv-ct-eb{font:600 12px 'Montserrat',sans-serif;letter-spacing:.22em;color:#c9a45c;margin:6px 0 10px}
 .rv-ct h1.page-title{font-size:44px;line-height:1.1;margin-top:0}
 @media(max-width:700px){.rv-ct h1.page-title{font-size:32px}}
+/* /contact : on masque la ligne date/heure et dernière visite */
+.rv-ct #main-content>p.rightside,.rv-ct #main-content>p.rightside+p{display:none}

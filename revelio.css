@@ -3704,3 +3704,4 @@ form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: au
 .rv-ct #form_contact .inputbox{width:100%}
 .rv-ct #form_contact fieldset.submit-buttons{display:flex;justify-content:flex-end;margin-top:16px}
 .rv-ct #form_contact .cf-turnstile{margin:6px 0 0}
+.rv-ct .rv-ct-note{margin:8px 0 0;font:400 13px/1.5 'Poppins',sans-serif;color:#a79f8c}

@@ -3920,10 +3920,12 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 		if (msg) { msg.setAttribute('placeholder', 'Explique-nous la situation. Pour un souci technique, indique la page et l’appareil (PC ou téléphone).'); }
 		if (msg && msg.parentNode) { var nt = document.createElement('p'); nt.className = 'rv-ct-note'; nt.textContent = 'Un compte est nécessaire pour recevoir la réponse en message privé. Sinon, laisse un moyen de te joindre dans ton message.'; msg.parentNode.appendChild(nt); }
 		Array.prototype.forEach.call(f.querySelectorAll('label'), function (lb) { var n = lb.lastChild; if (n && n.nodeType === 3) { n.nodeValue = n.nodeValue.replace(/\s*:\s*$/, ''); } });
+		var ts = f.querySelector('.cf-turnstile'), sb = f.querySelector('fieldset.submit-buttons');
+		if (ts && sb) { var ft = document.createElement('div'); ft.className = 'rv-ct-foot'; f.insertBefore(ft, ts); ft.appendChild(ts); ft.appendChild(sb); }
 		var side = document.createElement('div'); side.className = 'rv-ct-side';
 		side.innerHTML = '<div class="rv-ct-card"><b>Avant d’écrire</b><p>La plupart des réponses sont dans le <a href="/h5-guidebook">Guide du jeune sorcier</a>, le <a href="/t15-reglement-interieur">règlement</a> et la FAQ.</p></div>' +
 			'<div class="rv-ct-card"><b>Retrait d’un contenu</b><p>Image, texte ou personnage à retirer (droit d’auteur) : choisis « Retrait de contenu » et indique le lien exact de la page.</p></div>' +
-			'<div class="rv-ct-card"><b>Plus rapide ?</b><p>Le staff est aussi sur le Discord de Revelio, pour les questions courtes.</p></div>';
+			'<div class="rv-ct-card"><b>Plus rapide ?</b><p>Le staff est aussi sur le <a href="https://discord.gg/Hr24pPb9GU" target="_blank" rel="noopener">Discord de Revelio</a>, pour les questions courtes.</p></div>';
 		var wrap = document.createElement('div'); wrap.className = 'rv-ct-wrap';
 		panel.parentNode.insertBefore(wrap, panel); wrap.appendChild(panel); wrap.appendChild(side);
 	} catch (e) { } }

@@ -3724,3 +3724,7 @@ form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: au
 .rv-ct #form_contact dd{margin:0}
 .rv-ct #form_contact .inputbox{display:block}
 .rv-ct #form_contact .rv-ct-note{margin:6px 0 0}
+/* /contact : CAPTCHA et bouton Envoyer sur une même ligne, rapprochés */
+.rv-ct #form_contact .rv-ct-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;margin-top:14px}
+.rv-ct #form_contact .rv-ct-foot .cf-turnstile{margin:0}
+.rv-ct #form_contact .rv-ct-foot fieldset.submit-buttons{margin:0;display:block}

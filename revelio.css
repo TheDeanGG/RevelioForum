@@ -3697,3 +3697,10 @@ form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: au
 .rv-ct #form_contact .inputbox{background:#161513;border:1px solid #4a4333;border-radius:10px;color:#f4efe4;font:400 15px 'Poppins',sans-serif;padding:13px 14px;box-sizing:border-box}
 .rv-ct #form_contact .inputbox:focus{outline:2px solid #c9a45c;outline-offset:1px}
 @media(max-width:700px){.rv-ct .rv-ct-wrap{gap:18px}}
+/* /contact : alignement sur la maquette (boutons en casse normale, champs pleine largeur, envoi à droite) */
+.rv-ct .rv-ct-chip{text-transform:none;letter-spacing:0}
+.rv-ct #form_contact dl{display:block;margin:0 0 18px}
+.rv-ct #form_contact dt,.rv-ct #form_contact dd{display:block;width:100%;float:none;margin:0 0 8px;padding:0}
+.rv-ct #form_contact .inputbox{width:100%}
+.rv-ct #form_contact fieldset.submit-buttons{display:flex;justify-content:flex-end;margin-top:16px}
+.rv-ct #form_contact .cf-turnstile{margin:6px 0 0}

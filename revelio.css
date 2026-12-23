@@ -3716,3 +3716,11 @@ form:has(input[name="confirm"]) p.center input[name="confirm"] { margin-left: au
 /* /contact : libellés comme la maquette (Poppins, astérisque rose, sans « : ») */
 .rv-ct #form_contact label{font-family:'Poppins',sans-serif !important}
 .rv-ct #form_contact label .obligatory{color:#ff8f8f !important;margin-left:2px}
+/* /contact : espacement resserré entre les champs */
+.rv-ct #form_contact fieldset{margin:0 0 14px;padding:0}
+.rv-ct #form_contact fieldset.submit-buttons{margin:14px 0 0}
+.rv-ct #form_contact dl{margin:0;padding:0}
+.rv-ct #form_contact dt{margin:0 0 6px}
+.rv-ct #form_contact dd{margin:0}
+.rv-ct #form_contact .inputbox{display:block}
+.rv-ct #form_contact .rv-ct-note{margin:6px 0 0}

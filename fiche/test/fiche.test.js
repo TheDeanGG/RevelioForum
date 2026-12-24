@@ -302,7 +302,7 @@ test('patronus : tirage unique, réservé à qui maîtrise Spero Patronum, le st
   const a = await appel('POST', '/achat', { type: 'sort', id: 'sort-spero-patronum-patronus' }, j);
   assert.equal(a.statut, 200, a.erreur);
   const r = await appel('POST', '/moi/patronus', null, j);
-  assert.equal(r.statut, 200); assert.ok(r.patronus && ['commun', 'inhabituel', 'très rare', 'exceptionnel'].includes(r.rarete));
+  assert.equal(r.statut, 200); assert.ok(r.patronus && ['commun', 'inhabituel', 'très rare'].includes(r.rarete));
   const f = await appel('GET', '/fiche?uid=2', null, j);
   assert.equal(f.patronus, r.patronus); assert.equal(f.patronus_info.choisi, true); assert.equal(f.patronus_info.rarete, r.rarete);
   assert.equal((await appel('POST', '/moi/patronus', null, j)).statut, 409);

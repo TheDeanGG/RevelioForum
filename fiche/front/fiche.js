@@ -116,8 +116,9 @@
       if (chemin === '/moi/baguette') { if (d.bag) throw Object.assign(new Error('Ta baguette est déjà choisie. Demande au staff de la modifier.'), { statut: 409 }); d.bag = corps; return { ok: true }; }
       if (chemin === '/moi/patronus') {
         if (d.pat) throw Object.assign(new Error('Ton Patronus est déjà révélé. Demande au staff de rouvrir le tirage.'), { statut: 409 });
-        var L = [['Loutre', 'Otter', 'commun'], ['Chat calico', 'Calico Cat', 'commun'], ['Biche / Cerf', 'Doe/Stag', 'inhabituel'], ['Harfang des neiges', 'Snowy Owl', 'inhabituel'], ['Licorne', 'Unicorn', 'très rare']];
-        var x = L[Math.floor(Math.random() * L.length)]; d.pat = { patronus: x[0], en: x[1], rarete: x[2], le: new Date().toISOString() }; return { ok: true, patronus: x[0], en: x[1], rarete: x[2] };
+        var x = tirageDemo(Math.random);
+        d.pat = { patronus:x.fr, en:x.en, rarete:x.rarete, le:new Date().toISOString() };
+        return {ok:true, patronus:x.fr, en:x.en, rarete:x.rarete};
       }
       if (chemin === '/moi') return { uid: 3, pseudo: 'Hermione', staff: false, temporaire: false };
       if (chemin.indexOf('/fiche') === 0) return demoFiche(d);
@@ -513,24 +514,1229 @@
   }
 
   var RAR = { 'commun': ['COMMUN', '#a39d8e', 'Un Patronus que l’on rencontre souvent : fidèle, discret, il veille sans bruit.'], 'inhabituel': ['INHABITUEL', '#5fc4a0', 'Un Patronus que peu de sorciers voient apparaître au bout de leur baguette.'], 'très rare': ['TRÈS RARE', '#f0d28f', 'Un Patronus d’une grande rareté : on n’en croise qu’une poignée au cours d’une vie.'] };
-  /* Images de Patronus (PNG/WebP transparents, img/patronus/) : par nom français du tirage. */
-  /* Liste des Patronus pour « Modifier la fiche » (nom, C = commun, I = inhabituel, T = très rare). */
-  var PATLIST_DATA = [["Aigle", "C"],["Autour des palombes", "C"],["Balbuzard pêcheur", "C"],["Barzoï", "C"],["Basset hound", "C"],["Beagle", "C"],["Belette", "C"],["Biche / Cerf", "I"],["Blaireau", "C"],["Buffle", "I"],["Busard des roseaux", "C"],["Buse", "C"],["Campagnol", "C"],["Chat bleu russe", "C"],["Chat calico", "C"],["Chat de l'île de Man", "C"],["Chat nebelung", "C"],["Chat noir et blanc", "C"],["Chat ragdoll", "C"],["Chat roux", "C"],["Chat sauvage", "C"],["Chat sibérien", "C"],["Chat sphynx", "C"],["Chat tonkinois", "C"],["Chat écaille de tortue", "C"],["Chauve-souris", "I"],["Cheval ailé abraxan", "T"],["Cheval ailé granian", "T"],["Chevêche", "I"],["Chien bâtard", "C"],["Chien de Saint-Hubert", "C"],["Chouette hulotte", "I"],["Chouette lapone", "I"],["Chow-chow", "C"],["Cobra royal", "I"],["Colibri", "C"],["Corneille", "C"],["Couleuvre", "C"],["Cygne blanc", "C"],["Cygne noir", "C"],["Dauphin", "C"],["Dragon", "T"],["Engoulevent", "C"],["Faisan", "C"],["Faucon", "C"],["Fox-terrier", "C"],["Grand corbeau", "I"],["Grand-duc", "I"],["Guépard / Python", "I"],["Harfang des neiges", "I"],["Hermine", "C"],["Hippogriffe", "T"],["Hirondelle", "C"],["Husky", "C"],["Hyène", "I"],["Hérisson", "C"],["Héron", "C"],["Impala / Vautour", "I"],["Jument / Étalon alezan", "C"],["Jument / Étalon bai", "C"],["Jument / Étalon blanc", "C"],["Jument / Étalon gris pommelé", "C"],["Jument / Étalon isabelle", "C"],["Jument / Étalon noir", "C"],["Jument / Étalon pie", "C"],["Lapin de garenne", "C"],["Libellule", "C"],["Licorne", "T"],["Lion / Lionne / Phoque", "I"],["Lièvre brun", "C"],["Lièvre variable", "C"],["Loup", "C"],["Loutre", "C"],["Lynx", "I"],["Léopard / Requin", "I"],["Lévrier", "C"],["Lévrier irlandais", "C"],["Lévrier écossais", "C"],["Mamba noir", "C"],["Martin-pêcheur", "C"],["Martinet", "C"],["Martre", "C"],["Mastiff", "C"],["Merle", "C"],["Moineau", "C"],["Mulot", "C"],["Mulot sylvestre", "C"],["Musaraigne", "C"],["Occamy", "T"],["Ocicat", "C"],["Orang-outan", "C"],["Orque", "I"],["Oryctérope", "C"],["Oryx", "I"],["Ours brun", "C"],["Ours noir / Rhinocéros", "I"],["Paon", "I"],["Petit-duc", "I"],["Pie", "C"],["Podenco d'Ibiza", "C"],["Putois", "C"],["Rat", "C"],["Renard", "C"],["Rottweiler", "C"],["Rouge-gorge", "C"],["Runespoor", "T"],["Saint-bernard", "C"],["Salamandre des flammes", "T"],["Sanglier", "C"],["Saumon", "C"],["Serpent à sonnette", "C"],["Singe capucin", "C"],["Sombral", "T"],["Taupe", "C"],["Terre-neuve", "C"],["Tigre / Tigresse", "I"],["Vipère", "C"],["Vison", "C"],["West Highland terrier", "C"],["Écureuil gris", "C"],["Écureuil roux", "C"],["Éléphant / Ours polaire", "I"],["Épervier", "C"],["Éruptif", "T"]];
+  RAR.exceptionnel = ['EXCEPTIONNEL', '#dab4ff', 'Une présence exceptionnelle.'];
+  var PN = {commun:75, inhabituel:20, 'très rare':4, exceptionnel:1};
+  // Copie autonome pour le mode démo. Le test vérifie la parité avec src/patronus.json.
+  var FORMES = [
+  {
+    "id": "eagle",
+    "fr": "Aigle",
+    "en": "Eagle",
+    "rarete": "commun",
+    "image": "eagle.webp",
+    "description": "De là-haut, l’aigle voit les deux rives du précipice. Il incline une aile et tu aperçois enfin le pont."
+  },
+  {
+    "id": "goshawk",
+    "fr": "Autour des palombes",
+    "en": "Goshawk",
+    "rarete": "commun",
+    "image": "goshawk.webp",
+    "description": "Entre les troncs serrés, l’autour replie une aile au dernier instant. Tu te souviens du jour où tu as osé changer de voie en pleine course."
+  },
+  {
+    "id": "osprey",
+    "fr": "Balbuzard pêcheur",
+    "en": "Osprey",
+    "rarete": "commun",
+    "image": "balbuzard.webp",
+    "description": "Ses serres plongent dans l’eau noire. Quand il remonte, le reflet du soleil frémit entre ses serres."
+  },
+  {
+    "id": "borzoi",
+    "fr": "Barzoï",
+    "en": "Borzoi",
+    "rarete": "commun",
+    "image": "borzoi.webp",
+    "description": "Le barzoï court à longues foulées, puis revient poser son museau dans ta paume. De toutes les directions possibles, il a choisi le chemin du retour."
+  },
+  {
+    "id": "bassett-hound",
+    "fr": "Basset hound",
+    "en": "Bassett Hound",
+    "rarete": "commun",
+    "image": "basset-hound.webp",
+    "description": "Ses oreilles balaient la poussière du couloir. À force de suivre une piste que tous croyaient froide, il retrouve le seuil de ta première maison."
+  },
+  {
+    "id": "beagle",
+    "fr": "Beagle",
+    "en": "Beagle",
+    "rarete": "commun",
+    "image": "beagle.webp",
+    "description": "Un aboiement en appelle un autre au fond de ta mémoire. Tu avais oublié comme il était bon de courir en bande."
+  },
+  {
+    "id": "weasel",
+    "fr": "Belette",
+    "en": "Weasel",
+    "rarete": "commun",
+    "image": "belette.webp",
+    "description": "La belette se glisse sous la porte condamnée. Un instant plus tard, une clé d’argent tourne de l’autre côté."
+  },
+  {
+    "id": "badger",
+    "fr": "Blaireau",
+    "en": "Badger",
+    "rarete": "commun",
+    "image": "badger.webp",
+    "description": "Un blaireau campe devant l’entrée du terrier. Derrière son dos massif, les petits peuvent dormir encore un peu."
+  },
+  {
+    "id": "marsh-harrier",
+    "fr": "Busard des roseaux",
+    "en": "Marsh Harrier",
+    "rarete": "commun",
+    "image": "marsh-harrier.webp",
+    "description": "Au ras des roseaux, ses ailes dessinent un V pâle. Il connaît le chemin de terre ferme à travers les marais de ton enfance."
+  },
+  {
+    "id": "buzzard",
+    "fr": "Buse",
+    "en": "Buzzard",
+    "rarete": "commun",
+    "image": "buzzard.webp",
+    "description": "La buse ouvre les ailes et se laisse porter. Le vent qui te coupait le souffle vous soulève tous les deux."
+  },
+  {
+    "id": "vole",
+    "fr": "Campagnol",
+    "en": "Vole",
+    "rarete": "commun",
+    "image": "vole.webp",
+    "description": "Une galerie de lumière court sous la neige. Au bout, le campagnol a gardé assez de graines pour deux."
+  },
+  {
+    "id": "russian-blue-cat",
+    "fr": "Chat bleu russe",
+    "en": "Russian Blue Cat",
+    "rarete": "commun",
+    "image": "chat-bleu-russe.webp",
+    "description": "Il cligne lentement des yeux depuis le rebord de la fenêtre. Tu lui réponds de la même façon, dans cette langue que vous aviez inventée pour les jours difficiles."
+  },
+  {
+    "id": "calico-cat",
+    "fr": "Chat calico",
+    "en": "Calico Cat",
+    "rarete": "commun",
+    "image": "chat-calico.webp",
+    "description": "Trois nuances d’argent dansent sur son pelage. Chacune te rappelle une maison différente où quelqu’un t’a gardé une place."
+  },
+  {
+    "id": "manx-cat",
+    "fr": "Chat de l'île de Man",
+    "en": "Manx Cat",
+    "rarete": "commun",
+    "image": "manx-cat.webp",
+    "description": "D’un bond, le chat de Man rejoint le muret battu par les embruns. Tu retrouves le goût du sel sur tes lèvres et l’envie de prendre le large."
+  },
+  {
+    "id": "tortoiseshell-cat",
+    "fr": "Chat écaille de tortue",
+    "en": "Tortoiseshell Cat",
+    "rarete": "commun",
+    "image": "chat-tortue.webp",
+    "description": "Les éclats de sa robe semblent cousus de lumière. Tu reconnais le motif de cette couverture rapiécée sous laquelle rien ne pouvait t’atteindre."
+  },
+  {
+    "id": "nebelung-cat",
+    "fr": "Chat nebelung",
+    "en": "Nebelung Cat",
+    "rarete": "commun",
+    "image": "nebelung-cat.webp",
+    "description": "Ses longs poils se confondent avec la brume. Un ronronnement contre ta cheville te révèle à quel point il était proche."
+  },
+  {
+    "id": "black-and-white-cat",
+    "fr": "Chat noir et blanc",
+    "en": "Black and White Cat",
+    "rarete": "commun",
+    "image": "black-and-white-cat.webp",
+    "description": "Une patte blanche s’avance sur le carrelage noir. À ta grande surprise, tu te rappelles les règles du jeu et la voix qui comptait les cases."
+  },
+  {
+    "id": "ragdoll-cat",
+    "fr": "Chat ragdoll",
+    "en": "Ragdoll Cat",
+    "rarete": "commun",
+    "image": "ragdoll-cat.webp",
+    "description": "Il s’abandonne dans le creux de tes bras. Pour la première fois depuis longtemps, tes épaules se détendent aussi."
+  },
+  {
+    "id": "ginger-cat",
+    "fr": "Chat roux",
+    "en": "Ginger Cat",
+    "rarete": "commun",
+    "image": "ginger-cat.webp",
+    "description": "Une queue en point d’interrogation dépasse du fauteuil interdit. Le chat te regarde et tu éclates de rire avant même de pouvoir le gronder."
+  },
+  {
+    "id": "wildcat",
+    "fr": "Chat sauvage",
+    "en": "Wildcat",
+    "rarete": "commun",
+    "image": "chat-sauvage.webp",
+    "description": "Deux yeux brillent entre les fougères. Tu attends sans tendre la main et, de son plein gré, le chat sauvage vient s’asseoir près de toi."
+  },
+  {
+    "id": "siberian-cat",
+    "fr": "Chat sibérien",
+    "en": "Siberian Cat",
+    "rarete": "commun",
+    "image": "chat-siberien.webp",
+    "description": "Sa queue touffue effleure ta joue. Tu sens la chaleur du premier feu que tu aies allumé sans baguette."
+  },
+  {
+    "id": "sphynx-cat",
+    "fr": "Chat sphynx",
+    "en": "Sphynx Cat",
+    "rarete": "commun",
+    "image": "sphynx.webp",
+    "description": "Chaque pli de sa peau capte la lumière. Il se blottit contre ton cœur, là où tu avais pris l’habitude de croiser les bras."
+  },
+  {
+    "id": "tonkinese-cat",
+    "fr": "Chat tonkinois",
+    "en": "Tonkinese Cat",
+    "rarete": "commun",
+    "image": "tonkinese-cat.webp",
+    "description": "Il pousse un petit cri interrogateur, attend ta réponse et recommence. Tu finis par lui raconter ce que tu n’osais dire à personne."
+  },
+  {
+    "id": "mongrel-dog",
+    "fr": "Chien bâtard",
+    "en": "Mongrel Dog",
+    "rarete": "commun",
+    "image": "mongrel-dog.webp",
+    "description": "Une oreille dressée, l’autre rabattue, il te rapporte un vieux bout de bois. De votre première rencontre, il a gardé ce qui comptait."
+  },
+  {
+    "id": "bloodhound",
+    "fr": "Chien de Saint-Hubert",
+    "en": "Bloodhound",
+    "rarete": "commun",
+    "image": "bloodhound.webp",
+    "description": "Le museau au sol, il traverse des années de silence. Sa piste s’achève sur une écharpe qui sent encore le savon et la fumée de cheminée."
+  },
+  {
+    "id": "chow-dog",
+    "fr": "Chow-chow",
+    "en": "Chow Dog",
+    "rarete": "commun",
+    "image": "chow-dog.webp",
+    "description": "Immobile au pied de l’escalier, il monte la garde avec la gravité d’un roi. Pour toi seul, sa queue se met à battre."
+  },
+  {
+    "id": "hummingbird",
+    "fr": "Colibri",
+    "en": "Hummingbird",
+    "rarete": "commun",
+    "image": "hummingbird.webp",
+    "description": "Le colibri suspend son vol au-dessus de ta baguette. Dans cet instant minuscule tient tout un après-midi de soleil."
+  },
+  {
+    "id": "crow",
+    "fr": "Corneille",
+    "en": "Crow",
+    "rarete": "commun",
+    "image": "crow.webp",
+    "description": "Elle imite à la perfection le grincement du vieux portail. Tu attends presque le bruit familier des pas sur le gravier."
+  },
+  {
+    "id": "grass-snake",
+    "fr": "Couleuvre",
+    "en": "Grass Snake",
+    "rarete": "commun",
+    "image": "grass-snake.webp",
+    "description": "Une couleuvre glisse hors d’une peau de verre. Tu regardes cette ancienne enveloppe se dissoudre et tu respires plus librement."
+  },
+  {
+    "id": "white-swan",
+    "fr": "Cygne blanc",
+    "en": "White Swan",
+    "rarete": "commun",
+    "image": "cygne-blanc.webp",
+    "description": "Il fend le lac sans troubler les étoiles. Dans son sillage, l’eau reprend doucement la couleur de l’aube."
+  },
+  {
+    "id": "black-swan",
+    "fr": "Cygne noir",
+    "en": "Black Swan",
+    "rarete": "commun",
+    "image": "black-swan.webp",
+    "description": "Ses ailes s’ouvrent sur le lac gelé. Une à une, les fissures s’illuminent sous ses pieds comme les lignes d’une partition."
+  },
+  {
+    "id": "dolphin",
+    "fr": "Dauphin",
+    "en": "Dolphin",
+    "rarete": "commun",
+    "image": "dolphin.webp",
+    "description": "Un sifflement traverse l’eau et le dauphin te pousse vers la surface. Tu retrouves en même temps l’air et le rire."
+  },
+  {
+    "id": "grey-squirrel",
+    "fr": "Écureuil gris",
+    "en": "Grey Squirrel",
+    "rarete": "commun",
+    "image": "grey-squirrel.webp",
+    "description": "Il déterre une noisette au pied du vieux chêne. Quelque part en toi, une précaution prise autrefois vient de porter ses fruits."
+  },
+  {
+    "id": "red-squirrel",
+    "fr": "Écureuil roux",
+    "en": "Red Squirrel",
+    "rarete": "commun",
+    "image": "ecureuil-roux.webp",
+    "description": "Une branche plie sous ses pattes, puis le propulse jusqu’à la suivante. Tu connais cette seconde d’hésitation juste avant le saut."
+  },
+  {
+    "id": "nightjar",
+    "fr": "Engoulevent",
+    "en": "Nightjar",
+    "rarete": "commun",
+    "image": "engoulevent.webp",
+    "description": "Au crépuscule, un roulement doux monte des ajoncs. L’engoulevent chante à l’heure où, autrefois, on te racontait des histoires."
+  },
+  {
+    "id": "sparrowhawk",
+    "fr": "Épervier",
+    "en": "Sparrowhawk",
+    "rarete": "commun",
+    "image": "epervier.webp",
+    "description": "L’épervier traverse la haie dans un éclair. Il a saisi au vol la seconde précise où ta peur a desserré les griffes."
+  },
+  {
+    "id": "chestnut-stallion",
+    "fr": "Étalon alezan",
+    "en": "Chestnut Stallion",
+    "rarete": "commun",
+    "image": "chestnut-stallion.webp",
+    "description": "Ses sabots frappent la terre à la cadence de ton cœur. Pour une fois, tu lui laisses prendre toute la vitesse qu’il réclame."
+  },
+  {
+    "id": "bay-stallion",
+    "fr": "Étalon bai",
+    "en": "Bay Stallion",
+    "rarete": "commun",
+    "image": "bay-stallion.webp",
+    "description": "Il ralentit de lui-même au passage du gué. Tu reconnais la patience de celui qui t’a appris à tenir les rênes."
+  },
+  {
+    "id": "white-stallion",
+    "fr": "Étalon blanc",
+    "en": "White Stallion",
+    "rarete": "commun",
+    "image": "white-stallion.webp",
+    "description": "Un cheval blanc sort du brouillard, la crinière pleine d’étoiles. Tu montes à cru comme dans ce rêve que tu faisais à dix ans."
+  },
+  {
+    "id": "dapple-grey-stallion",
+    "fr": "Étalon gris pommelé",
+    "en": "Dapple Grey Stallion",
+    "rarete": "commun",
+    "image": "dapple-grey-stallion.webp",
+    "description": "Chaque pommelure s’allume au rythme du galop. Tu y retrouves les constellations apprises un soir sur la tour d’astronomie."
+  },
+  {
+    "id": "dun-stallion",
+    "fr": "Étalon isabelle",
+    "en": "Dun Stallion",
+    "rarete": "commun",
+    "image": "dun-stallion.webp",
+    "description": "Le vent rabat sa crinière sombre sur tes doigts. Devant vous, la lande s’étend jusqu’à la mer et personne ne vous attend pour dîner."
+  },
+  {
+    "id": "black-stallion",
+    "fr": "Étalon noir",
+    "en": "Black Stallion",
+    "rarete": "commun",
+    "image": "black-stallion.webp",
+    "description": "Il se cabre au bord du ravin. Tu comprends enfin pourquoi, cette nuit-là, il fallait savoir dire non."
+  },
+  {
+    "id": "piebald-stallion",
+    "fr": "Étalon pie",
+    "en": "Piebald Stallion",
+    "rarete": "commun",
+    "image": "piebald-stallion.webp",
+    "description": "Il franchit la clôture dans un éclat de lumière tachetée. De l’autre côté commence le champ où vous avez passé l’été à refaire le monde."
+  },
+  {
+    "id": "pheasant",
+    "fr": "Faisan",
+    "en": "Pheasant",
+    "rarete": "commun",
+    "image": "faisan.webp",
+    "description": "Un fracas d’ailes éclate dans les herbes. La peur sursaute elle aussi, et le faisan t’ouvre un passage."
+  },
+  {
+    "id": "falcon",
+    "fr": "Faucon",
+    "en": "Falcon",
+    "rarete": "commun",
+    "image": "falcon.webp",
+    "description": "Très haut, le faucon s’immobilise avant de piquer. Tout le vacarme du monde se réduit à un seul point clair."
+  },
+  {
+    "id": "fox-terrier",
+    "fr": "Fox-terrier",
+    "en": "Fox Terrier",
+    "rarete": "commun",
+    "image": "fox-terrier.webp",
+    "description": "Il gratte avec acharnement une dalle du château. Dessous résonnent encore les rires de votre cachette secrète."
+  },
+  {
+    "id": "hedgehog",
+    "fr": "Hérisson",
+    "en": "Hedgehog",
+    "rarete": "commun",
+    "image": "hedgehog.webp",
+    "description": "Au creux de tes mains, les piquants se déplient un à un. Un petit museau curieux vient vérifier si le danger est passé."
+  },
+  {
+    "id": "stoat",
+    "fr": "Hermine",
+    "en": "Stoat",
+    "rarete": "commun",
+    "image": "hermine.webp",
+    "description": "Sur la neige, seul le bout sombre de sa queue trahit sa course. Tu la suis jusqu’à la fenêtre éclairée du dortoir."
+  },
+  {
+    "id": "heron",
+    "fr": "Héron",
+    "en": "Heron",
+    "rarete": "commun",
+    "image": "heron.webp",
+    "description": "Le héron attend, une patte levée. L’eau finit par s’apaiser assez pour que tu voies le fond."
+  },
+  {
+    "id": "swallow",
+    "fr": "Hirondelle",
+    "en": "Swallow",
+    "rarete": "commun",
+    "image": "swallow.webp",
+    "description": "Elle revient sous la même corniche après un voyage immense. Quelques brins de paille dépassent encore du nid que tu croyais perdu."
+  },
+  {
+    "id": "husky",
+    "fr": "Husky",
+    "en": "Husky",
+    "rarete": "commun",
+    "image": "husky.webp",
+    "description": "Le husky lève la tête et chante. Très loin dans la neige, une voix lui répond, puis dix autres prennent le relais."
+  },
+  {
+    "id": "chestnut-mare",
+    "fr": "Jument alezane",
+    "en": "Chestnut Mare",
+    "rarete": "commun",
+    "image": "chestnut-mare.webp",
+    "description": "Sa crinière a la couleur du feu dans ton souvenir. Quand tu y enfouis le visage, l’écurie sent de nouveau le foin coupé."
+  },
+  {
+    "id": "bay-mare",
+    "fr": "Jument baie",
+    "en": "Bay Mare",
+    "rarete": "commun",
+    "image": "bay-mare.webp",
+    "description": "Tu sens son souffle chaud dans ta nuque. Elle attend que tu poses le pied à l’étrier, aussi longtemps qu’il le faudra."
+  },
+  {
+    "id": "white-mare",
+    "fr": "Jument blanche",
+    "en": "White Mare",
+    "rarete": "commun",
+    "image": "cheval-blanc.webp",
+    "description": "La jument traverse la cour déserte, une fleur pâle prise dans sa bride. Tu te rappelles qui l’y avait glissée le matin du départ."
+  },
+  {
+    "id": "dapple-grey-mare",
+    "fr": "Jument grise pommelée",
+    "en": "Dapple Grey Mare",
+    "rarete": "commun",
+    "image": "dapple-grey-mare.webp",
+    "description": "Des gouttes de lune roulent sur sa croupe. Vous reprenez ensemble la route que la pluie avait effacée."
+  },
+  {
+    "id": "dun-mare",
+    "fr": "Jument isabelle",
+    "en": "Dun Mare",
+    "rarete": "commun",
+    "image": "dun-mare.webp",
+    "description": "D’un coup de tête, elle ouvre la barrière du pré. Tu avais oublié ce petit tour qu’elle réservait aux jours de fête."
+  },
+  {
+    "id": "black-mare",
+    "fr": "Jument noire",
+    "en": "Black Mare",
+    "rarete": "commun",
+    "image": "black-mare.webp",
+    "description": "Dans le tunnel, tu ne vois d’abord que la buée de ses naseaux. Puis son front vient doucement se poser contre le tien."
+  },
+  {
+    "id": "piebald-mare",
+    "fr": "Jument pie",
+    "en": "Piebald Mare",
+    "rarete": "commun",
+    "image": "cheval-pie.webp",
+    "description": "Elle contourne l’obstacle et t’emmène droit dans la rivière. Une éclaboussure plus tard, ton plus beau fou rire revient tout entier."
+  },
+  {
+    "id": "wild-rabbit",
+    "fr": "Lapin de garenne",
+    "en": "Wild Rabbit",
+    "rarete": "commun",
+    "image": "wild-rabbit.webp",
+    "description": "Un lapin frappe le sol du pied. Sous la colline, toute une famille vient de recevoir l’avertissement à temps."
+  },
+  {
+    "id": "greyhound",
+    "fr": "Lévrier",
+    "en": "Greyhound",
+    "rarete": "commun",
+    "image": "greyhound.webp",
+    "description": "Il file à travers la plaine en longues courbes d’argent. À chacun de ses bonds, le sol te semble un peu moins lourd."
+  },
+  {
+    "id": "deerhound",
+    "fr": "Lévrier écossais",
+    "en": "Deerhound",
+    "rarete": "commun",
+    "image": "deerhound.webp",
+    "description": "Le vent des Highlands ébouriffe son poil rêche. Du haut de la crête, il te montre la première cheminée qui fume dans la vallée."
+  },
+  {
+    "id": "irish-wolfhound",
+    "fr": "Lévrier irlandais",
+    "en": "Irish Wolfhound",
+    "rarete": "commun",
+    "image": "irish-wolfhound.webp",
+    "description": "Sa tête immense vient se glisser sous ta main. Tu retrouves la sensation étrange et douce de pouvoir consoler plus grand que toi."
+  },
+  {
+    "id": "dragonfly",
+    "fr": "Libellule",
+    "en": "Dragonfly",
+    "rarete": "commun",
+    "image": "dragonfly.webp",
+    "description": "Quatre ailes vibrent au-dessus de l’étang. Le temps d’un battement, tu revois vos pieds nus au bout du ponton."
+  },
+  {
+    "id": "brown-hare",
+    "fr": "Lièvre brun",
+    "en": "Brown Hare",
+    "rarete": "commun",
+    "image": "brown-hare.webp",
+    "description": "Le lièvre vire brusquement entre deux sillons. Ce détour imprévisible vous fait gagner la lisière avant que l’ombre ne vous rattrape."
+  },
+  {
+    "id": "mountain-hare",
+    "fr": "Lièvre variable",
+    "en": "Mountain Hare",
+    "rarete": "commun",
+    "image": "lievre-variable.webp",
+    "description": "L’hiver lui a donné un manteau de neige. Sous la première éclaircie, tu distingues déjà la ligne brune du printemps."
+  },
+  {
+    "id": "wolf",
+    "fr": "Loup",
+    "en": "Wolf",
+    "rarete": "commun",
+    "image": "wolf.webp",
+    "description": "Son hurlement traverse la forêt. Tu reconnais dans le chœur qui lui répond toutes les voix qui t’ont un jour appelé par ton prénom."
+  },
+  {
+    "id": "otter",
+    "fr": "Loutre",
+    "en": "Otter",
+    "rarete": "commun",
+    "image": "loutre.webp",
+    "description": "Elle remonte à la surface, un galet au creux des pattes. C’est celui que tu avais lancé en faisant un vœu."
+  },
+  {
+    "id": "black-mamba",
+    "fr": "Mamba noir",
+    "en": "Black Mamba",
+    "rarete": "commun",
+    "image": "black-mamba.webp",
+    "description": "Le mamba relève la tête et entrouvre sa gueule d’encre. L’ombre qui avançait vers toi s’arrête net."
+  },
+  {
+    "id": "kingfisher",
+    "fr": "Martin-pêcheur",
+    "en": "Kingfisher",
+    "rarete": "commun",
+    "image": "kingfisher.webp",
+    "description": "Un trait de lumière plonge sous la rivière. À son retour, le martin-pêcheur emporte au bec une étincelle de ce matin de juillet."
+  },
+  {
+    "id": "swift",
+    "fr": "Martinet",
+    "en": "Swift",
+    "rarete": "commun",
+    "image": "swift.webp",
+    "description": "Il dort peut-être là-haut, porté par le vent. À le voir tourner dans le soir, tu t’accordes enfin un peu de repos."
+  },
+  {
+    "id": "pine-marten",
+    "fr": "Martre",
+    "en": "Pine Marten",
+    "rarete": "commun",
+    "image": "martre.webp",
+    "description": "La martre traverse les cimes à pas de velours. Sous elle, le chemin du retour se dessine de branche en branche."
+  },
+  {
+    "id": "mastiff",
+    "fr": "Mastiff",
+    "en": "Mastiff",
+    "rarete": "commun",
+    "image": "mastiff.webp",
+    "description": "Il s’étend en travers du seuil, le menton posé sur ses pattes. Tu peux fermer les yeux, il a pris le premier tour de garde."
+  },
+  {
+    "id": "blackbird",
+    "fr": "Merle",
+    "en": "Blackbird",
+    "rarete": "commun",
+    "image": "blackbird.webp",
+    "description": "Le merle siffle les trois premières notes d’un air familier. À ta surprise, tu sais encore chanter la suite."
+  },
+  {
+    "id": "sparrow",
+    "fr": "Moineau",
+    "en": "Sparrow",
+    "rarete": "commun",
+    "image": "moineau.webp",
+    "description": "Il se pose au milieu des miettes. En un instant, la grande table vide se remplit du bruit joyeux d’un petit déjeuner partagé."
+  },
+  {
+    "id": "field-mouse",
+    "fr": "Mulot",
+    "en": "Field Mouse",
+    "rarete": "commun",
+    "image": "mulot.webp",
+    "description": "Un mulot tire sur le lacet de ta chaussure. À ses pieds brille le bouton perdu du manteau que tu aimais tant."
+  },
+  {
+    "id": "wood-mouse",
+    "fr": "Mulot sylvestre",
+    "en": "Wood Mouse",
+    "rarete": "commun",
+    "image": "wood-mouse.webp",
+    "description": "Deux oreilles dépassent d’une coque de noix. Le mulot sylvestre t’invite à regarder de plus près les merveilles du sous-bois."
+  },
+  {
+    "id": "shrew",
+    "fr": "Musaraigne",
+    "en": "Shrew",
+    "rarete": "commun",
+    "image": "musaraigne.webp",
+    "description": "Un cœur minuscule bat à toute allure au creux de ta manche. Malgré le froid, il tient bon, et le tien prend le relais."
+  },
+  {
+    "id": "ocicat",
+    "fr": "Ocicat",
+    "en": "Ocicat",
+    "rarete": "commun",
+    "image": "ocicat.webp",
+    "description": "Il bondit sur la tache de lumière que dessine ta baguette. Depuis quand n’avais-tu pas joué sans te soucier de gagner ?"
+  },
+  {
+    "id": "orangutan",
+    "fr": "Orang-outan",
+    "en": "Orangutan",
+    "rarete": "commun",
+    "image": "orang-outan.webp",
+    "description": "Une longue main plie une feuille au-dessus de ta tête. Sous ce toit de fortune, vous écoutez tomber la pluie."
+  },
+  {
+    "id": "aardvark",
+    "fr": "Oryctérope",
+    "en": "Aardvark",
+    "rarete": "commun",
+    "image": "aardvark.webp",
+    "description": "Ses griffes ouvrent la terre sèche. Dans la fraîcheur du refuge qu’il creuse, il restera de la place pour ceux qui viendront après toi."
+  },
+  {
+    "id": "brown-bear",
+    "fr": "Ours brun",
+    "en": "Brown Bear",
+    "rarete": "commun",
+    "image": "brown-bear.webp",
+    "description": "L’ours brun émerge du sommeil et secoue la neige de ses épaules. Tu sens la terre dégeler sous tes semelles."
+  },
+  {
+    "id": "magpie",
+    "fr": "Pie",
+    "en": "Magpie",
+    "rarete": "commun",
+    "image": "magpie.webp",
+    "description": "Elle dépose dans ta paume un éclat de miroir. Le visage qui s’y reflète est celui que tu avais le jour de ta plus grande fierté."
+  },
+  {
+    "id": "ibizan-hound",
+    "fr": "Podenco d'Ibiza",
+    "en": "Ibizan Hound",
+    "rarete": "commun",
+    "image": "ibizan-hound.webp",
+    "description": "Ses oreilles pivotent vers un bruit imperceptible. Un instant plus tard, tu entends à ton tour la barque heurter doucement le quai."
+  },
+  {
+    "id": "polecat",
+    "fr": "Putois",
+    "en": "Polecat",
+    "rarete": "commun",
+    "image": "putois.webp",
+    "description": "Le putois dresse la queue et l’ombre recule de trois pas. Tu souris en imaginant la tête de ton professeur de défense."
+  },
+  {
+    "id": "rat",
+    "fr": "Rat",
+    "en": "Rat",
+    "rarete": "commun",
+    "image": "rat.webp",
+    "description": "Ses incisives entament la corde qui te retient. Brin après brin, une liberté que tu croyais hors de portée devient possible."
+  },
+  {
+    "id": "fox",
+    "fr": "Renard",
+    "en": "Fox",
+    "rarete": "commun",
+    "image": "fox.webp",
+    "description": "Le renard regarde derrière lui avant de disparaître dans la haie. À l’endroit exact où sa queue s’efface, tu découvres un passage."
+  },
+  {
+    "id": "rottweiler",
+    "fr": "Rottweiler",
+    "en": "Rottweiler",
+    "rarete": "commun",
+    "image": "rottweiler.webp",
+    "description": "Il se place entre toi et la porte, les pattes bien ancrées. À ton premier mot, il recule juste assez pour te laisser décider qui peut entrer."
+  },
+  {
+    "id": "robin",
+    "fr": "Rouge-gorge",
+    "en": "Robin",
+    "rarete": "commun",
+    "image": "rouge-gorge.webp",
+    "description": "Il se pose sur le manche de la bêche en plein hiver. Tu te souviens des mains qui plantaient déjà les fleurs du printemps."
+  },
+  {
+    "id": "st-bernard",
+    "fr": "Saint-bernard",
+    "en": "St. Bernard",
+    "rarete": "commun",
+    "image": "saint-bernard.webp",
+    "description": "Dans la neige épaisse, un museau humide vient toucher ta joue. Quelqu’un a continué à te chercher après la tombée du jour."
+  },
+  {
+    "id": "wild-boar",
+    "fr": "Sanglier",
+    "en": "Wild Boar",
+    "rarete": "commun",
+    "image": "sanglier.webp",
+    "description": "Il charge le mur de ronces qui barrait la route. Sur ses soies argentées brillent quelques mûres intactes."
+  },
+  {
+    "id": "salmon",
+    "fr": "Saumon",
+    "en": "Salmon",
+    "rarete": "commun",
+    "image": "saumon.webp",
+    "description": "Il bondit au-dessus de la cascade. Dans le fracas de l’eau, tu reconnais le ruisseau où tout a commencé."
+  },
+  {
+    "id": "rattlesnake",
+    "fr": "Serpent à sonnette",
+    "en": "Rattlesnake",
+    "rarete": "commun",
+    "image": "serpent-sonnette.webp",
+    "description": "Sa queue vibre et trace un cercle dans la poussière. Pour la première fois, la limite que tu as posée devient visible."
+  },
+  {
+    "id": "capuchin-monkey",
+    "fr": "Singe capucin",
+    "en": "Capuchin Monkey",
+    "rarete": "commun",
+    "image": "capuchin-monkey.webp",
+    "description": "De ses doigts agiles, il défait le nœud du vieux paquet. Un parfum de papier et de sucre s’en échappe."
+  },
+  {
+    "id": "mole",
+    "fr": "Taupe",
+    "en": "Mole",
+    "rarete": "commun",
+    "image": "mole.webp",
+    "description": "La taupe pousse une motte de terre à tes pieds. Dans le noir, elle a retrouvé son chemin au simple toucher des racines."
+  },
+  {
+    "id": "newfoundland",
+    "fr": "Terre-neuve",
+    "en": "Newfoundland",
+    "rarete": "commun",
+    "image": "terre-neuve.webp",
+    "description": "Une gueule puissante saisit ta manche avec une infinie douceur. Le courant peut tirer aussi fort qu’il veut, la rive se rapproche."
+  },
+  {
+    "id": "adder",
+    "fr": "Vipère",
+    "en": "Adder",
+    "rarete": "commun",
+    "image": "adder.webp",
+    "description": "Lovée sur une pierre, la vipère recueille les derniers rayons du soir. Elle en a gardé assez pour réchauffer ta main."
+  },
+  {
+    "id": "mink",
+    "fr": "Vison",
+    "en": "Mink",
+    "rarete": "commun",
+    "image": "mink.webp",
+    "description": "Le vison disparaît sous la glace. Tu retiens ton souffle jusqu’à ce qu’un museau luisant surgisse sur la rive opposée."
+  },
+  {
+    "id": "west-highland-terrier",
+    "fr": "West Highland terrier",
+    "en": "West Highland Terrier",
+    "rarete": "commun",
+    "image": "westie.webp",
+    "description": "Il aboie au pied de la plus haute armure du château. Le heaume bascule, et la chose qui s’y cachait prend la fuite."
+  },
+  {
+    "id": "doe",
+    "fr": "Biche",
+    "en": "Doe",
+    "rarete": "inhabituel",
+    "image": "biche.webp",
+    "description": "La biche s’arrête au bord du sentier et se retourne. Elle attend que tu la reconnaisses avant de faire un pas de plus."
+  },
+  {
+    "id": "buffalo",
+    "fr": "Buffle",
+    "en": "Buffalo",
+    "rarete": "inhabituel",
+    "image": "buffalo.webp",
+    "description": "Le buffle baisse ses cornes. Autour de lui, la poussière dessine les silhouettes serrées de tous ceux qui ont un jour fait bloc avec toi."
+  },
+  {
+    "id": "stag",
+    "fr": "Cerf",
+    "en": "Stag",
+    "rarete": "inhabituel",
+    "image": "cerf.webp",
+    "description": "Le cerf se dresse entre le lac et toi. Dans les branches de sa ramure, la lune se partage en cent éclats d’argent."
+  },
+  {
+    "id": "bat",
+    "fr": "Chauve-souris",
+    "en": "Bat",
+    "rarete": "inhabituel",
+    "image": "bat.webp",
+    "description": "Elle lance un cri que tu ne peux entendre. En retour, les voûtes du souterrain se dessinent dans les airs, jusqu’à la sortie."
+  },
+  {
+    "id": "little-owl",
+    "fr": "Chevêche",
+    "en": "Little Owl",
+    "rarete": "inhabituel",
+    "image": "little-owl.webp",
+    "description": "Depuis son muret, la chevêche te dévisage avec un sérieux désarmant. Tu songes à votre premier secret, confié sous serment à un oiseau."
+  },
+  {
+    "id": "brown-owl",
+    "fr": "Chouette hulotte",
+    "en": "Brown Owl",
+    "rarete": "inhabituel",
+    "image": "brown-owl.webp",
+    "description": "Un appel descend du clocher et une réponse monte du parc. Tu te rappelles les nuits où vous communiquiez ainsi après le couvre-feu."
+  },
+  {
+    "id": "great-grey-owl",
+    "fr": "Chouette lapone",
+    "en": "Great Grey Owl",
+    "rarete": "inhabituel",
+    "image": "great-grey-owl.webp",
+    "description": "Son grand visage rond s’incline vers la neige. Sous l’épaisseur du silence, elle a entendu la vie remuer."
+  },
+  {
+    "id": "king-cobra",
+    "fr": "Cobra royal",
+    "en": "King Cobra",
+    "rarete": "inhabituel",
+    "image": "king-cobra.webp",
+    "description": "Le cobra déploie son capuchon, lentement, à hauteur de tes yeux. Ta voix retrouve la fermeté nécessaire pour prononcer un seul mot. Assez."
+  },
+  {
+    "id": "elephant",
+    "fr": "Éléphant",
+    "en": "Elephant",
+    "rarete": "inhabituel",
+    "image": "elephant.webp",
+    "description": "Sa trompe explore doucement les lignes de ta paume. Tu as grandi, changé de voix, changé de visage. Il t’a reconnu au premier souffle."
+  },
+  {
+    "id": "raven",
+    "fr": "Grand corbeau",
+    "en": "Raven",
+    "rarete": "inhabituel",
+    "image": "raven.webp",
+    "description": "Dans le bec du grand corbeau, un morceau de parchemin plié en quatre. Tu reconnais ton écriture avant même de lire la promesse."
+  },
+  {
+    "id": "eagle-owl",
+    "fr": "Grand-duc",
+    "en": "Eagle Owl",
+    "rarete": "inhabituel",
+    "image": "eagle-owl.webp",
+    "description": "Deux aigrettes se découpent sur la lune. Du haut de la tour, le grand-duc ouvre les yeux et toutes les ombres de la cour se font petites."
+  },
+  {
+    "id": "cheetah",
+    "fr": "Guépard",
+    "en": "Cheetah",
+    "rarete": "inhabituel",
+    "image": "cheetah.webp",
+    "description": "Le guépard s’élance. Entre le moment où tu prononces ton vœu et celui où tu te décides à le suivre, il a déjà traversé la plaine."
+  },
+  {
+    "id": "snowy-owl",
+    "fr": "Harfang des neiges",
+    "en": "Snowy Owl",
+    "rarete": "inhabituel",
+    "image": "snowy-owl.webp",
+    "description": "À travers la bourrasque, le harfang arrive les serres vides. Cette fois, la seule nouvelle que tu attendais était son retour."
+  },
+  {
+    "id": "hyena",
+    "fr": "Hyène",
+    "en": "Hyena",
+    "rarete": "inhabituel",
+    "image": "hyena.webp",
+    "description": "Un rire rauque fend le silence solennel. C’est exactement ce qu’il te fallait pour briser la terreur qui te tenait immobile."
+  },
+  {
+    "id": "impala",
+    "fr": "Impala",
+    "en": "Impala",
+    "rarete": "inhabituel",
+    "image": "impala.webp",
+    "description": "L’impala s’élève au-dessus des hautes herbes. Tout là-haut, l’espace d’un bond, tu vois combien l’horizon est vaste."
+  },
+  {
+    "id": "leopard",
+    "fr": "Léopard",
+    "en": "Leopard",
+    "rarete": "inhabituel",
+    "image": "leopard.webp",
+    "description": "Une patte pend au-dessus de ta tête. Sur la branche où personne n’avait pensé à regarder, le léopard veillait depuis le début."
+  },
+  {
+    "id": "lion",
+    "fr": "Lion",
+    "en": "Lion",
+    "rarete": "inhabituel",
+    "image": "lion.webp",
+    "description": "Le lion inspire et tu sens la vibration dans tes côtes avant d’entendre son rugissement. Ta propre voix s’y mêle sans trembler."
+  },
+  {
+    "id": "lioness",
+    "fr": "Lionne",
+    "en": "Lioness",
+    "rarete": "inhabituel",
+    "image": "lioness.webp",
+    "description": "D’un mouvement d’épaule, la lionne ramène les plus jeunes derrière elle. Tu reconnais ce geste pour l’avoir reçu, puis appris."
+  },
+  {
+    "id": "lynx",
+    "fr": "Lynx",
+    "en": "Lynx",
+    "rarete": "inhabituel",
+    "image": "lynx.webp",
+    "description": "Le lynx tourne une oreille vers le bois. Entre deux arbres, tu distingues enfin la silhouette de la personne qui n’osait pas vous rejoindre."
+  },
+  {
+    "id": "orca",
+    "fr": "Orque",
+    "en": "Orca",
+    "rarete": "inhabituel",
+    "image": "orca.webp",
+    "description": "Une nageoire fend la mer sombre. L’orque reprend le court appel que vous êtes seuls à connaître et les profondeurs te répondent."
+  },
+  {
+    "id": "oryx",
+    "fr": "Oryx",
+    "en": "Oryx",
+    "rarete": "inhabituel",
+    "image": "oryx.webp",
+    "description": "Ses longues cornes tracent deux lignes parallèles dans l’air brûlant. Tu les suis jusqu’à l’endroit où la pierre garde encore un peu de fraîcheur."
+  },
+  {
+    "id": "black-bear",
+    "fr": "Ours noir",
+    "en": "Black Bear",
+    "rarete": "inhabituel",
+    "image": "black-bear.webp",
+    "description": "L’ours noir grimpe à l’arbre avec une facilité surprenante. Sur la plus grosse branche, il te réserve la place d’où l’on voit le mieux les étoiles."
+  },
+  {
+    "id": "polar-bear",
+    "fr": "Ours polaire",
+    "en": "Polar Bear",
+    "rarete": "inhabituel",
+    "image": "polar-bear.webp",
+    "description": "La glace cède sous ses pattes. Sans perdre son élan, l’ours polaire se met à nager et t’apprend une autre façon d’avancer."
+  },
+  {
+    "id": "peacock",
+    "fr": "Paon",
+    "en": "Peacock",
+    "rarete": "inhabituel",
+    "image": "paon.webp",
+    "description": "Il ouvre sa roue et cent yeux de lumière s’allument. Tu fais un pas au centre de la pièce et, pour une fois, tu apprécies qu’on te regarde."
+  },
+  {
+    "id": "scops-owl",
+    "fr": "Petit-duc",
+    "en": "Scops Owl",
+    "rarete": "inhabituel",
+    "image": "scops-owl.webp",
+    "description": "Un sifflement bref revient à intervalles réguliers. Dans le noir, tu règles tes pas sur ce petit appel qui ne t’abandonne jamais."
+  },
+  {
+    "id": "seal",
+    "fr": "Phoque",
+    "en": "Seal",
+    "rarete": "inhabituel",
+    "image": "seal.webp",
+    "description": "Une tête ronde émerge entre les vagues. Le phoque roule sur le dos et tu te souviens du jour où tu as appris à faire la planche."
+  },
+  {
+    "id": "python",
+    "fr": "Python",
+    "en": "Python",
+    "rarete": "inhabituel",
+    "image": "python.webp",
+    "description": "Le python enroule ses anneaux autour d’une poutre qui menace de céder. Chacun a le temps de passer avant qu’il ne desserre son étreinte."
+  },
+  {
+    "id": "shark",
+    "fr": "Requin",
+    "en": "Shark",
+    "rarete": "inhabituel",
+    "image": "shark.webp",
+    "description": "Sous la surface calme, le requin change brusquement de cap. Il a perçu le frémissement de ta peur et vient se placer entre elle et toi."
+  },
+  {
+    "id": "rhinoceros",
+    "fr": "Rhinocéros",
+    "en": "Rhinoceros",
+    "rarete": "inhabituel",
+    "image": "rhinoceros.webp",
+    "description": "Sa corne fend la brume tandis qu’un petit oiseau accompagne sa marche. Tu te souviens de la première fois où quelqu’un de bien plus fort a ralenti pour toi."
+  },
+  {
+    "id": "tiger",
+    "fr": "Tigre",
+    "en": "Tiger",
+    "rarete": "inhabituel",
+    "image": "tiger.webp",
+    "description": "Les rayures du tigre se détachent une à une des barreaux de l’ombre. Quand il avance, la cage disparaît."
+  },
+  {
+    "id": "tigress",
+    "fr": "Tigresse",
+    "en": "Tigress",
+    "rarete": "inhabituel",
+    "image": "tigress.webp",
+    "description": "La tigresse traverse la rivière sans quitter des yeux la rive où tu l’attends. À peine sortie de l’eau, elle te couvre d’une pluie d’étincelles."
+  },
+  {
+    "id": "vulture",
+    "fr": "Vautour",
+    "en": "Vulture",
+    "rarete": "inhabituel",
+    "image": "vulture.webp",
+    "description": "Il tourne longuement au-dessus des ruines avant de gagner les hauteurs. De là, tu aperçois les premières pousses entre les pierres."
+  },
+  {
+    "id": "augurey",
+    "fr": "Augurey",
+    "en": "Augurey",
+    "rarete": "très rare",
+    "image": "augurey.webp",
+    "description": "L’Augurey pousse une plainte grave. Tu lèves le visage et les premières gouttes tombent enfin sur le jardin desséché."
+  },
+  {
+    "id": "bowtruckle",
+    "fr": "Botruc",
+    "en": "Bowtruckle",
+    "rarete": "très rare",
+    "image": "bowtruckle.webp",
+    "description": "Le Botruc enlace ta baguette de ses longs doigts. Contre ta paume, le bois taillé depuis des années frémit comme une branche au printemps."
+  },
+  {
+    "id": "abraxan-winged-horse",
+    "fr": "Cheval ailé abraxan",
+    "en": "Abraxan Winged Horse",
+    "rarete": "très rare",
+    "image": "cheval-aile.webp",
+    "description": "L’Abraxan déploie ses ailes immenses au-dessus de la cour. Une seule plume suffit à abriter de la pluie deux enfants serrés l’un contre l’autre."
+  },
+  {
+    "id": "granian-winged-horse",
+    "fr": "Cheval ailé granian",
+    "en": "Granian Winged Horse",
+    "rarete": "très rare",
+    "image": "granian-winged-horse.webp",
+    "description": "Le Granian bat des ailes et le château disparaît sous les nuages. Tu retrouves le vertige délicieux de ton premier décollage."
+  },
+  {
+    "id": "demiguise",
+    "fr": "Demiguise",
+    "en": "Demiguise",
+    "rarete": "très rare",
+    "image": "demiguise.webp",
+    "description": "Deux mains soyeuses apparaissent dans le vide, déjà prêtes à te rattraper. La Demiguise avait vu venir ta chute avant même ton premier faux pas."
+  },
+  {
+    "id": "dragon",
+    "fr": "Dragon",
+    "en": "Dragon",
+    "rarete": "très rare",
+    "image": "dragon.webp",
+    "description": "Le dragon entrouvre ses ailes sur un trésor jalousement gardé. Au milieu des pièces d’argent repose un objet sans valeur dont toi seul connais l’histoire."
+  },
+  {
+    "id": "erumpent",
+    "fr": "Éruptif",
+    "en": "Erumpent",
+    "rarete": "très rare",
+    "image": "eruptif.webp",
+    "description": "Une étincelle court le long de sa corne. L’Éruptif baisse la tête et, avec une délicatesse invraisemblable, pousse ta baguette jusqu’à tes doigts."
+  },
+  {
+    "id": "hippogriff",
+    "fr": "Hippogriffe",
+    "en": "Hippogriff",
+    "rarete": "très rare",
+    "image": "hippogriffe.webp",
+    "description": "Tu t’inclines devant l’Hippogriffe. Le temps s’étire jusqu’à ce qu’à son tour il courbe la nuque, et tu sens ce que vaut une confiance librement accordée."
+  },
+  {
+    "id": "kelpie",
+    "fr": "Kelpy",
+    "en": "Kelpie",
+    "rarete": "très rare",
+    "image": "kelpie.webp",
+    "description": "Une crinière d’algues remonte du fond du loch. À ton appel, le Kelpy abandonne le large et vient briser le reflet qui te retenait au bord de l’eau."
+  },
+  {
+    "id": "unicorn",
+    "fr": "Licorne",
+    "en": "Unicorn",
+    "rarete": "très rare",
+    "image": "licorne.webp",
+    "description": "Sa corne effleure le givre qui gagne ta manche. Dans le silence de la clairière, tu entends distinctement le premier battement de ton cœur apaisé."
+  },
+  {
+    "id": "niffler",
+    "fr": "Niffleur",
+    "en": "Niffler",
+    "rarete": "très rare",
+    "image": "niffler.webp",
+    "description": "Le Niffleur fouille sa poche et en sort une petite pièce cabossée. Tu l’avais gardée du premier salaire avec lequel tu avais pu faire un cadeau."
+  },
+  {
+    "id": "occamy",
+    "fr": "Occamy",
+    "en": "Occamy",
+    "rarete": "très rare",
+    "image": "occamy.webp",
+    "description": "L’Occamy tient d’abord dans le creux de ta main. Quand tu ouvres les doigts, il grandit jusqu’à remplir de ses ailes la salle où tu te sentais si petit."
+  },
+  {
+    "id": "runespoor",
+    "fr": "Runespoor",
+    "en": "Runespoor",
+    "rarete": "très rare",
+    "image": "runespoor.webp",
+    "description": "Trois têtes se penchent sur ton souvenir. L’une observe ce qui s’est passé, l’autre ce qui aurait pu être. La dernière te regarde, toi, aujourd’hui."
+  },
+  {
+    "id": "fire-dwelling-salamander",
+    "fr": "Salamandre des flammes",
+    "en": "Fire-dwelling Salamander",
+    "rarete": "très rare",
+    "image": "fire-dwelling-salamander.webp",
+    "description": "Une salamandre danse parmi les braises de la cheminée éteinte. Tu souffles sur elle et le feu reprend, avec toutes les voix qui l’entouraient jadis."
+  },
+  {
+    "id": "thestral",
+    "fr": "Sombral",
+    "en": "Thestral",
+    "rarete": "très rare",
+    "image": "sombral.webp",
+    "description": "Le Sombral plie ses ailes et s’agenouille à tes côtés. Tu prononces un nom que tu évitais depuis longtemps. Cette fois, le souvenir qui vient est heureux."
+  },
+  {
+    "id": "thunderbird",
+    "fr": "Oiseau-Tonnerre",
+    "en": "Thunderbird",
+    "rarete": "exceptionnel",
+    "image": "thunderbird.webp",
+    "description": "Un éclair découpe le ciel au-dessus des tours. Dans le battement des ailes de l’Oiseau-Tonnerre, tu retrouves le bruit de vos courses sous l’orage et cette main qui refusait de lâcher la tienne."
+  },
+  {
+    "id": "phoenix",
+    "fr": "Phénix",
+    "en": "Phoenix",
+    "rarete": "exceptionnel",
+    "image": "phoenix.webp",
+    "description": "Une braise roule hors des cendres. Tu tends la main pour l’abriter du vent. Lorsque le Phénix ouvre les ailes, c’est toi qui te trouves à l’abri."
+  },
+  {
+    "id": "qilin",
+    "fr": "Qilin",
+    "en": "Qilin",
+    "rarete": "exceptionnel",
+    "image": "qilin.webp",
+    "description": "Le Qilin s’approche à petits pas. Son regard s’attarde sur un souvenir que tu jugeais insignifiant, le jour où tu as fait preuve de bonté sans que personne ne le sache."
+  },
+  {
+    "id": "horned-serpent",
+    "fr": "Serpent cornu",
+    "en": "Horned Serpent",
+    "rarete": "exceptionnel",
+    "image": "horned-serpent.webp",
+    "description": "Sous les eaux du lac, une pierre s’allume au front du Serpent cornu. Tu lui confies tout bas la question qui te hante. Dans sa lumière, tu trouves enfin le courage d’écouter la réponse."
+  },
+  {
+    "id": "zouwu",
+    "fr": "Zouwu",
+    "en": "Zouwu",
+    "rarete": "exceptionnel",
+    "image": "zouwu.webp",
+    "description": "Le Zouwu bondit et l’espace se plisse sous ses pattes. Un seul pas te sépare désormais de la cuisine où quelqu’un vient de rire. Tu avais traversé des années pour retrouver cette seconde."
+  }
+];
+  function tirageDemo(rng) {
+    var p = rng() * 100;
+    var k = p < 75 ? 'commun' : p < 95 ? 'inhabituel' : p < 99 ? 'très rare' : 'exceptionnel';
+    var liste = FORMES.filter(function (x) { return x.rarete === k; });
+    return liste[Math.floor(rng() * liste.length)];
+  }
   function PATLIST(actuel) {
-    var R = { C: 'commun', I: 'inhabituel', T: 'très rare' }, CO = { I: '#5fc4a0', T: '#f0d28f' }, o = PATLIST_DATA.map(function (x) { return [x[0], x[0] + ' (' + R[x[1]] + ')', CO[x[1]] || '']; });
+    var o = FORMES.map(function (x) { return [x.fr, x.fr + ' (' + x.rarete + ')', RAR[x.rarete][1]]; });
+    o.sort(function(a,b){return a[0].localeCompare(b[0], 'fr');});
     if (actuel && !o.some(function (x) { return x[0] === actuel; })) o.unshift([actuel, actuel + ' (valeur actuelle)']);
     return o;
   }
-  var PATIMG = { 'Cheval ailé abraxan': 'cheval-aile', 'Cheval ailé granian': 'cheval-aile', 'Dragon': 'dragon', 'Éruptif': 'eruptif', 'Hippogriffe': 'hippogriffe', 'Sombral': 'sombral', 'Licorne': 'licorne', 'Lion / Lionne / Phoque': 'lion', 'Basset hound': 'basset-hound', 'Paon': 'paon', 'Guépard / Python': 'python', 'Loup': 'wolf', 'Biche / Cerf': ['biche', 'cerf'], 'Sanglier': 'sanglier', 'Mulot': 'mulot', 'Mulot sylvestre': 'mulot', 'Moineau': 'moineau', 'Belette': 'belette', 'Hermine': 'hermine', 'Cygne blanc': 'cygne-blanc', 'West Highland terrier': 'westie', 'Lièvre variable': 'lievre-variable', 'Saint-bernard': 'saint-bernard', 'Musaraigne': 'musaraigne', 'Chat sphynx': 'sphynx', 'Épervier': 'epervier', 'Jument / Étalon blanc': 'cheval-blanc', 'Chat écaille de tortue': 'chat-tortue', 'Chat calico': 'chat-calico', 'Chat sauvage': 'chat-sauvage', 'Saumon': 'saumon', 'Martre': 'martre', 'Putois': 'putois', 'Chat sibérien': 'chat-siberien', 'Rat': 'rat', 'Serpent à sonnette': 'serpent-sonnette', 'Écureuil roux': 'ecureuil-roux', 'Rouge-gorge': 'rouge-gorge', 'Rottweiler': 'rottweiler', 'Chat bleu russe': 'chat-bleu-russe', 'Jument / Étalon pie': 'cheval-pie', 'Faisan': 'faisan', 'Loutre': 'loutre', 'Balbuzard pêcheur': 'balbuzard', 'Orang-outan': 'orang-outan', 'Ocicat': 'ocicat', 'Engoulevent': 'engoulevent', 'Terre-neuve': 'terre-neuve' };
+  function formeDe(f) {
+    return FORMES.find(function(x){ return x.fr === f.patronus; });
+  }
   function patImg(f) {
-    var nom = String(f.patronus || ''), v = PATIMG[nom];
-    if (!v) { /* le serveur peut ne garder qu'un nom d'une paire (« Cerf » pour « Biche / Cerf ») */
-      var bas = nom.toLowerCase();
-      Object.keys(PATIMG).some(function (k) { return k.split(' / ').some(function (part, i) { if (part.toLowerCase() !== bas) return false; v = PATIMG[k]; if (v.push) v = v[i]; return true; }); });
-    }
-    if (!v) return '';
-    if (v.push) v = v[(f.uid || 0) % 2];
-    return BASE + 'img/patronus/' + v + '.webp';
+    var x = formeDe(f);
+    return x ? BASE + 'img/patronus/' + x.image : '';
   }
   /* Son du Patronus (synthétisé dans le navigateur) et traînée de particules bleues. */
   var AC = null, MG = null, SCH = null, muet = false;
@@ -568,17 +1774,18 @@
   function invoquerPatronus() {
     var P = S.pat; if (P.envoi) return;
     P.envoi = true; P.err = ''; P.phase = 'anim'; P.pw = 0; sonExplosion(); render();
-    var t0 = Date.now();
-    appel('POST', '/moi/patronus', {})
-      .then(function () { P.le = new Date().toISOString(); P.copied = false; return appel('GET', '/fiche?uid=' + S.fiche.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }); })
-      .then(function () { return new Promise(function (ok) { setTimeout(ok, Math.max(0, 1800 - (Date.now() - t0))); }); })
+    var t0 = Date.now(), reel = S.fiche.patronus_info && S.fiche.patronus_info.choisi;
+    var attente = new Promise(function(ok){ P.passer = ok; });
+    (reel ? Promise.resolve() : appel('POST', '/moi/patronus', {})
+      .then(function () { P.le = new Date().toISOString(); P.copied = false; return appel('GET', '/fiche?uid=' + S.fiche.uid).then(avecAdjectifs).then(function (nf) { S.fiche = nf; }); }))
+      .then(function () { return Promise.race([attente,new Promise(function(ok){setTimeout(ok,Math.max(0,15000-(Date.now()-t0)));})]); })
       .catch(function (e) { P.err = e.message; })
-      .then(function () { P.envoi = false; P.phase = ''; if (!P.err) sonRevelation(); render(); });
+      .then(function () { P.passer = null; P.envoi = false; P.phase = ''; if (!P.err) sonRevelation(); render(); });
   }
   function dateLong(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return ''; return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }); }
   function bbPatronus(f) {
     var info = f.patronus_info || {}, d = dateLong(info.le || (S.pat && S.pat.le)), nom = ((f.prenom || '') + ' ' + (f.nom || '')).trim();
-    return '[quote="✦ Patronus invoqué"][b][color=#6fb0cf]' + String(f.patronus).toUpperCase() + '[/color][/b] · ' + (info.rarete || 'commun') + (info.en ? '\n[i]' + info.en + '[/i]' : '') + (d ? '\nInvoqué le ' + d : '') + '\n[size=11]Patronus de ' + nom + '[/size][/quote]';
+    return '[quote="✦ Patronus invoqué"][b][color=#6fb0cf]' + String(f.patronus).toUpperCase() + '[/color][/b] · ' + (info.rarete || 'commun') + (info.en ? '\n[i]' + info.en + '[/i]' : '') + (formeDe(f) ? '\n' + formeDe(f).description : '') + (d ? '\nInvoqué le ' + d : '') + '\n[size=11]Patronus de ' + nom + '[/size][/quote]';
   }
   function patronus(f) {
     if (patBloque(f)) return patronusVerrouille(f);
@@ -588,28 +1795,32 @@
       var bu = '', n = 28, i;
       for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2, R = 260 + (i % 4) * 90; bu += '<span class="rvp-burst" style="--x:' + Math.round(Math.cos(a) * R) + 'px;--y:' + Math.round(Math.sin(a) * R) + 'px;animation-delay:' + ((i % 5) * 0.05).toFixed(2) + 's"></span>'; }
       return '<div style="' + fond + '"></div><div class="rvp-flash"></div><div class="rvp-shock"></div><div class="rvp-shock" style="animation-delay:.2s"></div><div class="rvp-shock" style="animation-delay:.4s"></div>' + bu +
-        '<div class="ci rise" style="position:absolute;left:0;right:0;top:230px;text-align:center;font-size:24px;letter-spacing:.3em;color:#e8f6ff;text-shadow:0 0 24px #8fd3ff">EXPECTO PATRONUM</div>';
+        '<div class="ci rise" style="position:absolute;left:0;right:0;top:230px;text-align:center;font-size:24px;letter-spacing:.3em;color:#e8f6ff;text-shadow:0 0 24px #8fd3ff">EXPECTO PATRONUM</div>' +
+        '<div style="position:absolute;top:420px;left:300px;right:300px;text-align:center;font:italic 30px Georgia;color:#ddf3ff">' +
+        ['Sur la rive du lac, un cerf d’argent traverse la nuit.', 'Dans les bois, une biche lumineuse attend que tu la suives.', 'À Poudlard, le fauteuil est vide. Une plume rouge et or frémit.', 'Garde ce souvenir encore un instant. Quelque chose approche.'].map(function(t,i){
+          return '<div style="position:absolute;width:100%;opacity:0;animation:rvp-vers 3.75s '+(i*3.75)+'s both">'+t+'</div>';
+        }).join('') + '</div><button class="bt" data-a="patskip" style="position:absolute;top:635px;left:50%;transform:translateX(-50%)">Passer</button>';
     }
     if (info.choisi && f.patronus) {
-      var dPat = dateLong(info.le || P.le), rk = RAR[info.rarete] ? info.rarete : 'commun', r = RAR[rk], im = patImg(f), PN = { 'commun': 70, 'inhabituel': 25, 'très rare': 5 }, DEG = { 'commun': 252, 'inhabituel': 90, 'très rare': 24 }[rk];
+      var dPat = dateLong(info.le || P.le), rk = RAR[info.rarete] ? info.rarete : 'commun', r = RAR[rk], im = patImg(f), forme = formeDe(f), DEG = PN[rk] * 3.6;
       var imgbloc = im
-        ? '<div id="rvp-img" style="position:absolute;left:1190px;top:400px;width:520px;height:520px;margin:-260px 0 0 -260px;transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform"><div class="rvp-mat" style="position:absolute;inset:0;background:none"><img src="' + im + '" alt="Patronus : ' + esc(f.patronus) + '" style="width:100%;height:100%;object-fit:contain;animation:rvp-flt 6s ease-in-out infinite"></div></div>'
+        ? '<div id="rvp-img" style="position:absolute;left:1190px;top:400px;width:520px;height:520px;margin:-260px 0 0 -260px;transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform"><div class="rvp-mat" style="position:absolute;inset:0;background:none"><img src="' + im + '" alt="Patronus : ' + esc(f.patronus) + '" style="width:100%;height:100%;object-fit:contain;filter:none"></div></div>'
         : '<div class="rvp-mat" style="position:absolute;left:1190px;top:400px;width:300px;height:300px;margin:-150px 0 0 -150px"></div>';
       return '<div style="' + fond + '"></div>' + imgbloc + '<section class="rise" style="position:absolute;left:96px;top:150px;width:720px">' +
         '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#8fd3ff"><span class="dm" style="background:#8fd3ff"></span>TU AS DÉCOUVERT TON PATRONUS</div>' +
         '<div class="ci" style="margin-top:10px;font-size:' + (f.patronus.length <= 8 ? 104 : f.patronus.length <= 12 ? 84 : f.patronus.length <= 18 ? 64 : 50) + 'px;line-height:1.02;letter-spacing:.05em;color:#f4efe0;text-shadow:0 0 40px rgba(120,200,255,.55)">' + f.patronus.toUpperCase().split('').map(function (c, i) { return '<span class="rvp-ltr" style="animation-delay:' + (0.15 + i * 0.09).toFixed(2) + 's">' + (c === ' ' ? '&nbsp;' : esc(c)) + '</span>'; }).join('') + '</div>' +
         (info.en ? '<div class="rise" style="animation-delay:1.1s;margin-top:10px;display:flex;align-items:center;gap:14px"><span class="mo" style="font-size:10px;font-weight:700;letter-spacing:.2em;color:#4f7188;padding:3px 7px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(143,211,255,.28)">EN</span><span class="ci" style="font-size:19px;letter-spacing:.38em;color:#9fd8f6;text-transform:uppercase;text-shadow:0 0 18px rgba(120,200,255,.45)">' + esc(info.en.replace(/\//g, ' / ')) + '</span><span style="flex:0 0 90px;height:1px;background:linear-gradient(90deg,rgba(143,211,255,.55),transparent)"></span></div>' : '') +
         '<div class="rise" style="animation-delay:1.3s;margin-top:24px;display:flex;align-items:center;gap:18px"><div style="flex:0 0 auto;width:78px;height:78px;border-radius:50%;box-sizing:border-box;padding:5px;background:conic-gradient(' + r[1] + ' 0deg ' + DEG + 'deg,rgba(255,255,255,.09) ' + DEG + 'deg 360deg);box-shadow:0 0 30px ' + r[1] + '33"><div class="ci" style="width:100%;height:100%;border-radius:50%;background:#0b1520;display:flex;align-items:center;justify-content:center;font-size:25px;color:#f4efe0">' + PN[rk] + '<span style="margin-left:1px;font-size:13px;opacity:.75">%</span></div></div>' +
-        '<div><div class="ci" style="font-size:26px;letter-spacing:.14em;line-height:1;color:' + r[1] + ';text-shadow:0 0 22px ' + r[1] + '66">' + r[0] + '</div><div class="mo" style="margin-top:7px;font-size:10.5px;font-weight:600;letter-spacing:.2em;color:#7f9fb4">DES TIRAGES</div></div></div>' +
-        '<p class="gr rise" style="animation-delay:1.5s;margin:24px 0 0;max-width:600px;font-size:20px;line-height:1.55;color:#e2ecf3">' + r[2] + '</p>' +
+        '<div><div class="ci" style="font-size:26px;letter-spacing:.14em;line-height:1;color:' + r[1] + ';text-shadow:0 0 22px ' + r[1] + '66">' + r[0] + '</div><div class="mo" style="margin-top:7px;font-size:10.5px;font-weight:600;letter-spacing:.2em;color:#7f9fb4">DES TIRAGES POUR CETTE RARETÉ</div></div></div>' +
+        '<p class="gr rise" style="animation-delay:1.5s;margin:24px 0 0;max-width:600px;font-size:20px;line-height:1.55;color:#e2ecf3">' + esc(forme ? forme.description : 'Cette forme ancienne est conservée. Le staff peut en préciser le nom sans relancer le tirage.') + '</p>' +
         '<div class="rise" style="animation-delay:1.7s;margin-top:26px;display:flex;gap:40px"><div><div class="lb" style="color:#6f8ea3">Sort</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">Spero Patronum</div></div>' + (dPat ? '<div><div class="lb" style="color:#6f8ea3">Invoqué le</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">' + esc(dPat) + '</div></div>' : '') + '<div><div class="lb" style="color:#6f8ea3">Statut</div><div class="ci" style="margin-top:6px;font-size:17px;color:#f4efe0">Définitif</div></div></div>' +
-        '<div class="rise" style="animation-delay:1.9s;margin-top:28px;display:flex;gap:14px;flex-wrap:wrap"><button type="button" class="bt" data-a="patcopy">' + (P.copied ? '✓ Copié, à coller dans ton RP' : 'Copier pour un RP') + '</button><a href="#" class="bt" data-a="page" data-v="identite" style="background:transparent;color:#f4efe0;box-shadow:inset 0 0 0 1px rgba(143,211,255,.55)">Voir sur mon Identité</a></div></section>';
+        '<div class="rise" style="animation-delay:1.9s;margin-top:28px;display:flex;gap:14px;flex-wrap:wrap"><button type="button" class="bt" data-a="patinv">Revoir l’invocation</button><button type="button" class="bt" data-a="patcopy">' + (P.copied ? '✓ Copié, à coller dans ton RP' : 'Copier pour un RP') + '</button><a href="#" class="bt" data-a="page" data-v="identite" style="background:transparent;color:#f4efe0;box-shadow:inset 0 0 0 1px rgba(143,211,255,.55)">Voir sur mon Identité</a></div></section>';
     }
     return '<div style="' + fond + '"></div><section class="rise" style="position:absolute;left:0;right:0;top:170px;text-align:center">' +
       '<div class="mo" style="font-size:11px;font-weight:700;letter-spacing:.24em;color:#a7c8dc">SPERO PATRONUM</div>' +
       '<div class="ci" style="margin-top:16px;font-size:56px;letter-spacing:.14em;color:#f4efe0">INVOQUE TON PATRONUS</div>' +
-      '<p class="gr" style="margin:22px auto 0;max-width:640px;font-size:21px;line-height:1.6;color:#d8e6f0">Pense à ton souvenir le plus heureux, puis lève ta baguette. Tu ne peux invoquer ton Patronus qu’une seule fois : il sera tiré au sort, et il restera le tien.</p>' +
-      '<p style="margin:26px 0 0;font-size:14px;color:#8fa6b6">Clique sur l’orbe, maintiens, puis relâche.</p>' + '</section>' +
+      '<p class="gr" style="margin:22px auto 0;max-width:640px;font-size:21px;line-height:1.6;color:#d8e6f0">Pense à ton souvenir le plus heureux, puis lève ta baguette. Le premier tirage fixe la forme de ton Patronus. Tu pourras ensuite le rappeler à volonté.</p>' +
+      '<p style="margin:26px 0 0;font-size:14px;color:#8fa6b6">Clique sur l’orbe, maintiens quatre secondes, puis relâche.</p>' + '</section>' +
       '<button type="button" id="rvp-hold" data-a="patkey" aria-label="Invoquer mon Patronus (maintenir puis relâcher)" style="position:absolute;left:50%;top:560px;width:200px;height:200px;margin:-100px 0 0 -100px;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,rgba(200,235,255,.32),rgba(80,170,230,.25) 45%,transparent 70%);box-shadow:0 0 30px rgba(120,200,255,.55);touch-action:none;-webkit-user-select:none;user-select:none"><span class="mo" id="rvp-lab" style="font-size:10px;font-weight:700;letter-spacing:.2em;color:#e8f6ff">MAINTIENS</span></button>' +
       [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div class="rvp-orbit" style="--d:' + (6.5 + (i % 3) * 0.6) + 's;--r:' + (110 + i * 11) + 'px"><i></i></div>'; }).join('') +
       '<section style="position:absolute;left:0;right:0;top:700px;text-align:center">' +
@@ -621,18 +1832,18 @@
     var b = document.getElementById('rvp-hold'); if (!b) return;
     b.style.transform = 'scale(' + (1 + p * 0.35).toFixed(2) + ')'; b.style.boxShadow = '0 0 ' + Math.round(30 + p * 140) + 'px rgba(120,200,255,.55)';
     b.style.background = 'radial-gradient(circle,rgba(200,235,255,' + (0.32 + p * 0.55).toFixed(2) + '),rgba(80,170,230,.25) 45%,transparent 70%)';
-    var l = document.getElementById('rvp-lab'); if (l) l.textContent = p > 0.02 ? 'RELÂCHE' : 'MAINTIENS';
+    var l = document.getElementById('rvp-lab'); if (l) l.textContent = p >= 1 ? 'RELÂCHE' : 'MAINTIENS';
     [].forEach.call(stage.querySelectorAll('.rvp-orbit'), function (o, i) { o.style.setProperty('--d', (6.5 - p * 4.6 + (i % 3) * 0.6).toFixed(2) + 's'); o.style.opacity = p > 0.02 ? Math.min(1, 0.25 + p) : 0; });
   }
   function tenir(e) {
     var b = e.target.closest && e.target.closest('#rvp-hold'); if (!b || tient || (S.pat && S.pat.envoi)) return;
     chargeStart();
-    tient = { p: 0, iv: setInterval(function () { tient.p = Math.min(1, tient.p + 0.03); chargeUpdate(tient.p); majOrbe(tient.p); }, 40) };
+    tient = { p: 0, iv: setInterval(function () { tient.p = Math.min(1, tient.p + 0.01); chargeUpdate(tient.p); majOrbe(tient.p); }, 40) };
   }
-  function lacher() {
+  function lacher(e) {
     if (!tient) return;
     chargeStop(); clearInterval(tient.iv); var p = tient.p; tient = null;
-    if (p > 0.4) invoquerPatronus(); else majOrbe(0);
+    if (p >= 1 && e.type !== 'touchcancel' && e.type !== 'blur') invoquerPatronus(); else majOrbe(0);
   }
   function patronusVerrouille(f) {
     var s = patSort(f), prix = s ? fr(s.prix) : '';
@@ -1030,6 +2241,7 @@
     }
     else if (a === 'patson') { e.preventDefault(); muet = !muet; try { localStorage.setItem('rvf_son', muet ? '0' : '1'); } catch (x) {} if (MG) MG.gain.value = muet ? 0 : 0.55; else if (!muet) aud(); }
     else if (a === 'patcopy') { e.preventDefault(); copier(bbPatronus(S.fiche)); (S.pat = S.pat || {}).copied = true; }
+    else if (a === 'patskip') { e.preventDefault(); if(S.pat && S.pat.passer) S.pat.passer(); }
     else if (a === 'patinv') { e.preventDefault(); invoquerPatronus(); }
     else if (a === 'patkey') { if (e.detail === 0) invoquerPatronus(); }
     else if (a === 'bgok') { e.preventDefault(); validerBaguette(); }
@@ -1123,7 +2335,7 @@
     stage = root.firstChild;
     root.addEventListener('click', clic);
     root.addEventListener('mousedown', tenir); root.addEventListener('touchstart', tenir, { passive: true });
-    document.addEventListener('mouseup', lacher); document.addEventListener('touchend', lacher); document.addEventListener('touchcancel', lacher);
+    document.addEventListener('mouseup', lacher); document.addEventListener('touchend', lacher); document.addEventListener('touchcancel', lacher); window.addEventListener('blur', lacher);
     document.addEventListener('mousemove', traine);
     root.addEventListener('input', saisie);
     root.addEventListener('change', choisir);

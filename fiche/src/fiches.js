@@ -5,9 +5,9 @@ import CATALOGUE from './catalogue.json' with { type: 'json' };
 import PATRONUS from './patronus.json' with { type: 'json' };
 import { mouvements } from './db.js';
 
-// Patronus : tirage au sort pondéré par rareté (hypothèse : 70 % commun, 25 % inhabituel, 5 % très rare).
+// Patronus : tirage au sort pondéré par rareté (V17, puis choix uniforme dans la catégorie).
 export const PATRONUS_ID = 'sort-spero-patronum-patronus';
-const POIDS_PATRONUS = { commun: 70, inhabituel: 25, 'très rare': 5 };
+const POIDS_PATRONUS = { commun: 75, inhabituel: 20, 'très rare': 4, exceptionnel: 1 };
 export function tirerPatronus(rng = Math.random) {
   const tot = Object.values(POIDS_PATRONUS).reduce((a, b) => a + b, 0);
   let r = rng() * tot, rar = 'commun';
@@ -15,7 +15,9 @@ export function tirerPatronus(rng = Math.random) {
   const l = PATRONUS.filter((a) => a.rarete === rar);
   return l[Math.min(l.length - 1, Math.floor(rng() * l.length))];
 }
-export const infoPatronus = (nom) => PATRONUS.find((a) => a.fr === nom) || null;
+// Anciens libellés groupés : consultables, jamais retirés au sort.
+const LEGACY = new Map(Object.entries({"Jument / Étalon bai": {"id": "bay-mare-stallion", "en": "Bay Mare/Stallion", "fr": "Jument / Étalon bai", "rarete": "commun"}, "Ours noir / Rhinocéros": {"id": "black-bear-rhinoceros", "en": "Black Bear/Rhinoceros", "fr": "Ours noir / Rhinocéros", "rarete": "inhabituel"}, "Jument / Étalon noir": {"id": "black-mare-stallion", "en": "Black Mare/Stallion", "fr": "Jument / Étalon noir", "rarete": "commun"}, "Guépard / Python": {"id": "cheetah-python", "en": "Cheetah/Python", "fr": "Guépard / Python", "rarete": "inhabituel"}, "Jument / Étalon alezan": {"id": "chestnut-mare-stallion", "en": "Chestnut Mare/Stallion", "fr": "Jument / Étalon alezan", "rarete": "commun"}, "Jument / Étalon gris pommelé": {"id": "dapple-grey-mare-stallion", "en": "Dapple Grey Mare/Stallion", "fr": "Jument / Étalon gris pommelé", "rarete": "commun"}, "Biche / Cerf": {"id": "doe-stag", "en": "Doe/Stag", "fr": "Biche / Cerf", "rarete": "inhabituel"}, "Jument / Étalon isabelle": {"id": "dun-mare-stallion", "en": "Dun Mare/Stallion", "fr": "Jument / Étalon isabelle", "rarete": "commun"}, "Éléphant / Ours polaire": {"id": "elephant-polar-bear", "en": "Elephant/Polar Bear", "fr": "Éléphant / Ours polaire", "rarete": "inhabituel"}, "Impala / Vautour": {"id": "impala-vulture", "en": "Impala/Vulture", "fr": "Impala / Vautour", "rarete": "inhabituel"}, "Léopard / Requin": {"id": "leopard-leopardess-shark", "en": "Leopard/Leopardess/Shark", "fr": "Léopard / Requin", "rarete": "inhabituel"}, "Lion / Lionne / Phoque": {"id": "lion-lioness-seal", "en": "Lion/Lioness/Seal", "fr": "Lion / Lionne / Phoque", "rarete": "inhabituel"}, "Jument / Étalon pie": {"id": "piebald-mare-stallion", "en": "Piebald Mare/Stallion", "fr": "Jument / Étalon pie", "rarete": "commun"}, "Tigre / Tigresse": {"id": "tiger-tigress", "en": "Tiger/Tigress", "fr": "Tigre / Tigresse", "rarete": "inhabituel"}, "Jument / Étalon blanc": {"id": "white-mare-stallion", "en": "White Mare/Stallion", "fr": "Jument / Étalon blanc", "rarete": "commun"}}));
+export const infoPatronus = (nom) => PATRONUS.find((a) => a.fr === nom) || LEGACY.get(nom) || null;
 
 export const SORTS = new Map(CATALOGUE.sorts.map((s) => [s.id, s]));
 export const OBJETS = new Map(CATALOGUE.objets.map((o) => [o.id, o]));
@@ -164,11 +166,12 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     if ((niveau === 'allie' || niveau === 'public') && e.etat !== 'maitrise') continue;
     grimoire.push({ ...s, ...e });
   }
+  const forme = infoPatronus(f.patronus);
   const jp = f.patronus_choisi ? await db.prepare("SELECT le FROM journal WHERE cible = ? AND action = 'fiche.patronus' ORDER BY id DESC LIMIT 1").bind(uid).first() : null;
   const out = {
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
     fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
-    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null, le: jp ? jp.le : null }, avatar_url: f.avatar_url, presentation: f.presentation,
+    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: forme?.rarete || null, en: forme?.en || null, image: forme?.image || null, description: forme?.description || null, le: jp ? jp.le : null }, avatar_url: f.avatar_url, presentation: f.presentation,
     baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur, style: f.baguette_style, variante: f.baguette_variante, souplesse: f.baguette_souplesse, choisie: !!f.baguette_choisie },
     grimoire, allies: allies.results, acces: niveau,
   };

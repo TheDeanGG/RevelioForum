@@ -1102,7 +1102,8 @@ function deck46(tray){
 }
 // Le scellement : la lumière du cœur monte autour du bois, éclate à la pointe, puis la baguette reçoit son nom
 function rite(name,commit){
- if(matchMedia('(prefers-reduced-motion:reduce)').matches){commit();flare();return}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){commit();flare();play('scelle',.6);return}
+ if(soundOn)ring('scelle')
  const d=document.createElement('dialog');d.id='rite46';d.setAttribute('aria-label','Scellement de la baguette : '+name)
  d.innerHTML='<div class="r46-dark"></div><div class="r46-room"></div><canvas></canvas><div class="r46-wand"><div class="r46-dim"></div><div class="r46-lit"></div></div><canvas></canvas><p class="r46-parts" aria-hidden="true"></p><h2 aria-hidden="true"></h2>'
  const q=x=>d.querySelector(x),dark=q('.r46-dark'),room=q('.r46-room'),wand=q('.r46-wand'),lit=q('.r46-lit'),dim=q('.r46-dim'),parts=q('.r46-parts'),title=q('h2')
@@ -1126,7 +1127,7 @@ function rite(name,commit){
  const skip=btn('Passer',()=>end(),'w46-link');d.append(skip);skip.focus({focusVisible:false});addEventListener('resize',size)
  let from=pose(),to=null,sealed=false,done=false,last=performance.now(),t=0,bits=[],raf
  const seal=()=>{if(!sealed){sealed=true;commit();to=pose()}}
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);seal();removeEventListener('resize',size);d.close();d.remove();$('.w46-actions button')?.focus({preventScroll:true,focusVisible:false})}
+ const end=()=>{if(done)return;done=true;if(t<END)hush();cancelAnimationFrame(raf);seal();removeEventListener('resize',size);d.close();d.remove();$('.w46-actions button')?.focus({preventScroll:true,focusVisible:false})}
  d.oncancel=e=>{e.preventDefault();end()}
  const cl=x=>Math.max(0,Math.min(1,x)),io=x=>(x=cl(x),x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2),out=x=>1-Math.pow(1-cl(x),3),mix=(a,b,k)=>a+(b-a)*k
  const RISE=.9,TOP=3.5,BURST=4,LEAVE=7,END=7.9
@@ -1170,6 +1171,7 @@ function rite(name,commit){
  // la lumière se rassemble : les étincelles rejoignent la pointe
  if(tight>0&&after<0)for(let i=0;i<130*dt;i++){const an=Math.random()*6.28,R=L*(.1+Math.random()*.16);bits.push({x:T[0]+Math.cos(an)*R,y:T[1]+Math.sin(an)*R,vx:-Math.cos(an)*R*2.6,vy:-Math.sin(an)*R*2.6,l:.36,a:0,r:1.2,pull:1})}
  if(rise>.9)glow(F,T[0],T[1],L*(after>0?.075+.5*Math.exp(-after*3.2):.03+.07*tight),cl((rise-.9)*10)*(after>0?1:.95)*cl(leave*3))
+ if(before<BURST-.36&&t>=BURST-.36)play('scelle',.6)
  if(before<BURST&&t>=BURST){
  seal();d.classList.add('named')
  for(let i=0;i<(vw>900?230:120);i++){const an=Math.random()*6.28,v=Math.pow(Math.random(),1.7)*Math.min(vw,1300)*.75+30;bits.push({x:T[0],y:T[1],vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:1+Math.random()*2.2,a:0,r:.8+Math.random()*1.9,burst:1})}

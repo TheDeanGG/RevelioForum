@@ -1,0 +1,126 @@
+#shop .section-head{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+ margin:22px 0 0;padding:clamp(28px,3vw,60px);gap:10px;
+ min-height:clamp(240px,21vw,405px);box-sizing:border-box;
+ border:1px solid #a68a526e;border-radius:8px;
+ background:linear-gradient(90deg,#090e0bec,#0a0c09ac 31%,transparent 65%),url(deco/noel.png) center 55%/cover,#101710
+}
+#shop .section-head .eyebrow{color:#f3cd86}
+#shop .section-head .section-title{font-size:clamp(40px,4.6vw,86px);color:#fff3dc;margin:10px 0 0}
+#shop .section-head p{max-width:min(43%,440px);margin:0;color:#e3dbcd;text-wrap:pretty}
+#shop .section-head:before{content:'';position:absolute;inset:7px;border:1px solid #f1cb782e;pointer-events:none}
+.snow44{position:absolute;inset:0;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,transparent 23%,black 63%)}
+.snow44 i{background:#fff8e4;position:absolute;top:-3%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 5px #fff3bd;animation:fall44 9s linear infinite}
+@keyframes fall44{0%{opacity:0}20%,75%{opacity:.78}100%{opacity:0;top:104%;transform:translateX(-38px)}}
+@media(prefers-reduced-motion:reduce){.snow44{display:none}}
+.trim44{display:flex;align-items:center;gap:18px;margin:22px 0;color:#ceba93;font:700 10px Montserrat,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.trim44:before,.trim44:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#aa864f9c)}
+.trim44:after{transform:rotate(180deg)}
+#shop .shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#shop .shelf article{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:20px 10px 23px;border:1px solid #c69e553b;border-radius:7px;background:radial-gradient(ellipse at 50% 30%,#af85302b,transparent 53%),linear-gradient(155deg,#10251f,#0d100e 80%)}
+#shop .shelf article:nth-child(4n+2),#shop .shelf article:nth-child(4n+3){background:radial-gradient(ellipse at 50% 30%,#b990392b,transparent 53%),linear-gradient(155deg,#38171c,#120e0e 80%)}
+#shop .shelf article:before{content:'';position:absolute;right:15px;top:-2px;width:15px;height:40px;background:linear-gradient(90deg,#771c27 11%,#dbb477 12% 16%,#942433 17% 83%,#dbb477 84% 88%,#771c27 89%);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+#shop .shelf article img{object-fit:contain;filter:drop-shadow(0 10px 9px #0009)}
+#shop .shelf h3{font:small-caps clamp(19px,1.52vw,28px)/1.22 Cinzel,'Cormorant Garamond',Georgia,serif;color:#fff0d6;margin:13px 0 5px}
+#shop .shelf p{font:13px Poppins,sans-serif;color:#c3b9ab;margin:0 0 17px}
+#shop .shelf button{margin-top:auto;cursor:pointer;background:linear-gradient(110deg,#47331c,#241b10);border:1px solid #b99858;border-radius:4px;padding:10px 16px;font:small-caps 17px/1.2 Cinzel,'Cormorant Garamond',Georgia,serif;text-transform:none;letter-spacing:.03em;color:#ffe3ab;box-shadow:inset 0 0 0 3px #241a10,inset 0 0 0 4px #e3b76438}
+#shop .shelf button:hover{filter:brightness(1.25)}
+@media(max-width:980px){#shop .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ #shop .section-head{background-position:76% center;background-image:linear-gradient(0deg,#090d0b 0%,#090d0bd9 35%,transparent 85%),url(deco/noel.png);padding:125px 20px 24px;text-align:left;gap:5px}
+ #shop .section-head .section-title{font-size:35px}
+ #shop .section-head p{max-width:100%;font-size:12px}
+ #shop .shelf{gap:9px}
+ #shop .shelf article{padding:14px 5px}
+ #shop .shelf img{width:93px;height:105px}
+ #shop .shelf h3{font-size:17px;overflow-wrap:anywhere;max-width:100%}
+ #shop .shelf button{font-size:14px;padding:10px 6px}
+ #shop .shelf article:before{right:7px;width:10px;height:27px}
+}
+#shop .section-head p{text-align:left}
+
+#shop .rayons{display:flex;justify-content:center;gap:clamp(12px,3vw,48px);margin:0 auto 20px;flex-wrap:wrap}
+#shop .rayons button{background:none;border:0;border-bottom:1px solid transparent;color:#cbc1af;font:600 clamp(10px,1vw,13px) Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:9px 2px}
+#shop .rayons button:is([aria-pressed=true],:hover){color:#ffe0a2;border-color:#deb568}
+#shop .mount{width:min(85%,235px);aspect-ratio:1;position:relative}
+#shop .shelf .mount img{position:absolute;inset:0;width:100%;height:100%;max-height:none;filter:none;margin:0}
+#shop .racing h3{text-align:center}
+#shop .thunder{cursor:pointer}
+.thunder:after,.art43:has(img[src$="aureole.webp"]):after{content:'';position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none}
+.art43:has(img[src$="aureole.webp"]):after{inset:11%}
+.thunder.spark:after,.thunder:focus-visible:after,.slot43:focus-visible .art43:has(img[src$="aureole.webp"]):after{background-image:url(balais/orage.svg)}
+@media(hover:hover){.thunder:hover:after,.slot43:hover .art43:has(img[src$="aureole.webp"]):after{background-image:url(balais/orage.svg)}}
+#inventory .tabs43{flex-wrap:wrap;gap:12px}
+
+.ignite{cursor:pointer}
+.fireDetail{position:relative;display:block;width:min(100%,220px);aspect-ratio:1;margin:auto}
+#object42 .fireDetail img{height:100%;display:block}
+.embers{position:absolute;inset:0;pointer-events:none;container-type:inline-size;display:none}
+.art43 .embers{inset:11%}
+.ignite.spark .embers,.ignite:focus-visible .embers,.slot43:focus-visible .embers,#object42[open] .embers{display:block}
+@media(hover:hover){.racing:hover .embers,.slot43:hover .embers{display:block}}
+.embers i{position:absolute;width:1cqw;height:1cqw;border-radius:100%;background:linear-gradient(var(--core),var(--flame));animation:cinder var(--time) var(--lag) ease-out infinite}
+@keyframes cinder{0%{opacity:0;transform:scale(.3)}24%{opacity:1}55%{transform:translate(calc(var(--dx)*.55),calc(var(--dy)*.65)) rotate(-45deg) scale(2,.7)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
+@media(prefers-reduced-motion:reduce){.embers i{display:none}}
+
+/* revue PC (27 déc.) : 1) titre Patronus centré, 2) potions plus grandes */
+#patronus #gate h2{margin-inline:auto;text-align:center}
+@media(min-width:981px){
+#shop .shelf article:not(.racing) img{width:200px;height:200px;margin:-8px 0 -4px}
+}
+
+/* Patronus : écran verrouillé + page de résultat (reprise de l'artefact) */
+#patronus #gate .gate-state{display:block;margin:10px 0 0;font:700 .72rem/1 Montserrat,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d9b36a}
+#patronus #gate h2{font-size:clamp(40px,4.4vw,64px);letter-spacing:.14em;font-variant:normal;text-transform:uppercase;margin-top:22px}
+#patronus #gate .gate-lead{max-width:620px;font:1.05rem/1.6 system-ui,sans-serif;color:#d8d2c3}
+#patronus #gate .gate-card{display:flex;align-items:center;gap:20px;max-width:560px;margin:30px auto 0;padding:18px 26px;text-align:left;border:1px solid #d9b36a4d;border-radius:14px;background:#ffffff0a}
+#patronus #gate .gate-card>div{flex:1;min-width:0}
+#patronus #gate .gate-card strong{display:block;font:1.35rem Georgia,serif;color:#f4efe0;font-variant:small-caps}
+#patronus #gate .gate-card small{display:block;margin-top:5px;font:700 .68rem/1.3 Montserrat,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a39d8e}
+#patronus #gate .gate-card span{display:block;margin-top:8px;font:.92rem/1.5 system-ui,sans-serif;color:#d8d2c3}
+#patronus #gate .gate-card b{font:400 1.9rem Georgia,serif;color:#f0d28f}#patronus #gate .gate-card b i{font-size:.9rem;font-style:normal}
+#patronus #gate .price19{border:0;padding:0;margin:18px auto 24px;font:.82rem system-ui,sans-serif;color:#a39d8e}
+#patronus .revealed .patronus-copy{align-self:center;padding:20px 24px}
+#patronus .revealed .patronus-copy .eyebrow,#patronus .revealed .patronus-copy>span{display:none}
+#patronus .revealed .rv-announce{font:700 .72rem/1 Montserrat,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--aura,#8fd3ff);margin:0 0 12px}
+#patronus .revealed .patronus-copy h3{font-size:clamp(2.6rem,4.6vw,5rem);line-height:1;letter-spacing:.03em;margin:0 0 14px;color:#f4efe0;text-shadow:0 0 38px color-mix(in srgb,var(--aura,#8fd3ff) 55%,transparent)}
+.rv-l{display:inline-block;animation:rvLetter .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rvLetter{from{opacity:0;translate:0 22px;filter:blur(9px)}}
+#patronus .rv-rar{display:flex;align-items:center;gap:16px;margin:16px 0 18px}
+.rv-ring{flex:none;width:72px;height:72px;box-sizing:border-box;padding:5px;border-radius:50%;background:conic-gradient(var(--aura,#cee5f5) 0 var(--deg),#ffffff17 var(--deg) 360deg)}
+.rv-ring b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#0b1520;font:400 1.35rem Georgia,serif;color:#f4efe0}.rv-ring i{font-size:.7rem;font-style:normal;opacity:.75}
+.rv-rar strong{display:block;font:400 1.3rem Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--aura,#cee5f5)}
+.rv-rar small{display:block;margin-top:6px;font:600 .7rem Montserrat,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#9fb4c4}
+#patronus .revealed .pat-story{font:1.2rem/1.55 Georgia,serif;color:#e2ecf3;text-align:left;margin:0 0 20px;max-width:34em}
+.rv-facts{display:flex;gap:36px;margin:0 0 22px}.rv-facts dt{font:700 .68rem Montserrat,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8aa3b5}.rv-facts dd{margin:6px 0 0;font:1.05rem Georgia,serif;color:#f4efe0}
+#patronus .revealed .patronus-copy .chip{margin-right:10px}
+@media(max-width:600px){#patronus .revealed .patronus-copy h3{font-size:2.6rem}.rv-facts{gap:20px;justify-content:center}#patronus .revealed .rv-rar{justify-content:center}#patronus .revealed .pat-story{text-align:center}#patronus #gate .gate-card{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.rv-l{animation:none}}
+@media(max-width:980px){#patronus #gate{padding-bottom:110px}}
+
+/* passe graphique et typographique (27 déc.) */
+:root{--sans:Poppins,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.section-title{text-wrap:balance}
+p,.pat-story,.lede{text-wrap:pretty}
+/* étiquettes : plancher de lisibilité */
+.eyebrow,.card32 :is(small,b),#details17 small,.pages32 span,.fact small,.status-dock small,.karma-labels,.motto+.fact-grid small,.facts small{font-size:max(11px,.72rem)!important;letter-spacing:.14em}
+.adjectives span{font-size:.9rem;color:#d3c9b8;border-color:rgba(216,181,104,.34)}
+/* focus clavier : anneau doré cohérent */
+:where(button,a,[tabindex],input,select,textarea):focus-visible{outline:2px solid #f0d28f;outline-offset:3px;border-radius:4px}
+/* boutique : cartes plus vivantes (souris), nom plus présent */
+#shop .shelf article h3{font-size:clamp(1.25rem,1.5vw,1.6rem);letter-spacing:.02em;font-weight:400}
+#shop .shelf article p{font:500 .78rem/1.4 var(--sans);letter-spacing:.06em;color:#bdb2a0}
+@media(hover:hover){
+#shop .shelf article{transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s}
+#shop .shelf article:hover{transform:translateY(-3px);border-color:#d9b36a99;box-shadow:0 18px 40px #000a,0 0 0 1px #d9b36a22}
+#shop .shelf article .chip{transition:background .2s,color .2s,border-color .2s}
+#shop .shelf article .chip:hover{background:#d9b36a;color:#17120a;border-color:#f0d28f}
+}
+#shop .shelf article .chip{font:600 .8rem var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:12px 18px;min-height:44px}
+/* en-têtes : filet doré plus fin, titres un peu plus grands */
+.section-title{letter-spacing:-.02em}
+/* grimoire : cartes plus aérées */
+.card32{gap:2px}.card32 p,.card32 span{line-height:1.55}
+@media(prefers-reduced-motion:reduce){#shop .shelf article{transition:none}#shop .shelf article:hover{transform:none}}

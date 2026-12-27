@@ -3,22 +3,30 @@
 
 import CATALOGUE from './catalogue.json' with { type: 'json' };
 import PATRONUS from './patronus.json' with { type: 'json' };
+import PATRONUS_V53 from './patronus-v53.json' with { type: 'json' };
+import OBJETS_V53 from './objets-v53.json' with { type: 'json' };
 import { mouvements } from './db.js';
 
 // Patronus : tirage au sort pondéré par rareté (hypothèse : 70 % commun, 25 % inhabituel, 5 % très rare).
 export const PATRONUS_ID = 'sort-spero-patronum-patronus';
 const POIDS_PATRONUS = { commun: 70, inhabituel: 25, 'très rare': 5 };
-export function tirerPatronus(rng = Math.random) {
-  const tot = Object.values(POIDS_PATRONUS).reduce((a, b) => a + b, 0);
+export function tirerPatronus(rng = Math.random, v53 = false) {
+  const poids = v53 ? POIDS_V53 : POIDS_PATRONUS;
+  const tot = Object.values(poids).reduce((a, b) => a + b, 0);
   let r = rng() * tot, rar = 'commun';
-  for (const [k, w] of Object.entries(POIDS_PATRONUS)) { if (r < w) { rar = k; break; } r -= w; }
-  const l = PATRONUS.filter((a) => a.rarete === rar);
+  for (const [k, w] of Object.entries(poids)) { if (r < w) { rar = k; break; } r -= w; }
+  const l = (v53 ? PATRONUS_V53 : PATRONUS).filter((a) => a.rarete === rar);
   return l[Math.min(l.length - 1, Math.floor(rng() * l.length))];
 }
-export const infoPatronus = (nom) => PATRONUS.find((a) => a.fr === nom) || null;
+export const infoPatronus = (nom) => PATRONUS.find((a) => a.fr === nom) || PATRONUS_V53.find((a) => a.fr === nom) || null;
+
+// Nouvelle fiche (V53) : 150 animaux distincts, mêmes chances que celles affichées sur la page.
+const POIDS_V53 = { commun: 75, inhabituel: 20, 'très rare': 4, exceptionnel: 1 };
 
 export const SORTS = new Map(CATALOGUE.sorts.map((s) => [s.id, s]));
-export const OBJETS = new Map(CATALOGUE.objets.map((o) => [o.id, o]));
+// Objets de la nouvelle fiche : « vente: false » tant que Rhodes n'a pas fixé leur prix (le staff peut les donner, et les acheter pour tester).
+export const OBJETS = new Map([...CATALOGUE.objets, ...OBJETS_V53].map((o) => [o.id, o]));
+export { OBJETS_V53 };
 
 export const SANG = ['Sang-pur', 'Sang-mêlé', 'Né-moldu', 'Cracmol'];
 export const FONCTIONS = ['eleve', 'prefet', 'prefete', 'prefet_en_chef', 'prefete_en_chef', 'directeur', 'directrice', 'aucun'];
@@ -79,6 +87,14 @@ export function baguetteLongueur(v) {
   return Math.round(n * 10) / 10;
 }
 
+// Cadrage du portrait : « x,y,zoom » (x et y en %, zoom de 1 à 3).
+function cadre(v) {
+  if (v == null || v === '') return null;
+  const n = String(v).split(',').map(Number);
+  if (n.length !== 3 || n.some((x) => !Number.isFinite(x)) || n[0] < 0 || n[0] > 100 || n[1] < 0 || n[1] > 100 || n[2] < 1 || n[2] > 3) throw new Refus('Champ « avatar_cadre » invalide.', 422);
+  return n.map((x) => Math.round(x * 100) / 100).join(',');
+}
+
 const CHAMPS = {
   prenom: (i) => V.str(i, 'prenom', 1, 60), nom: (i) => V.str(i, 'nom', 1, 60),
   alias: (i) => V.str(i, 'alias', 1, 60, false), age: (i) => V.int(i, 'age', 1, 250, false),
@@ -88,7 +104,7 @@ const CHAMPS = {
   origine: (i) => V.str(i, 'origine', 1, 120, false), motivation: (i) => V.str(i, 'motivation', 1, 255, false),
   resume: (i) => V.str(i, 'resume', 1, 6000, false), citation: (i) => V.str(i, 'citation', 1, 800, false),
   patronus: (i) => V.str(i, 'patronus', 1, 60, false), baguette_bois: (i) => V.str(i, 'baguette_bois', 1, 60, false),
-  baguette_coeur: (i) => V.str(i, 'baguette_coeur', 1, 60, false), avatar_url: (i) => V.url(i, 'avatar_url'),
+  baguette_coeur: (i) => V.str(i, 'baguette_coeur', 1, 60, false), avatar_url: (i) => V.url(i, 'avatar_url'), avatar_cadre: (i) => cadre(i.avatar_cadre),
   baguette_style: (i) => V.str(i, 'baguette_style', 1, 40, false), baguette_variante: (i) => V.str(i, 'baguette_variante', 1, 40, false),
   baguette_souplesse: (i) => V.str(i, 'baguette_souplesse', 1, 40, false), baguette_choisie: (i) => V.int(i, 'baguette_choisie', 0, 1, false, 0), patronus_choisi: (i) => V.int(i, 'patronus_choisi', 0, 1, false, 0),
   presentation: (i) => {
@@ -165,10 +181,11 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     grimoire.push({ ...s, ...e });
   }
   const jp = f.patronus_choisi ? await db.prepare("SELECT le FROM journal WHERE cible = ? AND action = 'fiche.patronus' ORDER BY id DESC LIMIT 1").bind(uid).first() : null;
+  const jb = f.baguette_choisie ? await db.prepare("SELECT le FROM journal WHERE cible = ? AND action = 'fiche.baguette' ORDER BY id DESC LIMIT 1").bind(uid).first() : null;
   const out = {
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
     fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
-    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null, le: jp ? jp.le : null }, avatar_url: f.avatar_url, presentation: f.presentation,
+    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null, le: jp ? jp.le : null }, avatar_url: f.avatar_url, avatar_cadre: f.avatar_cadre, cree_le: f.cree_le, baguette_le: jb ? jb.le : null, presentation: f.presentation,
     baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur, style: f.baguette_style, variante: f.baguette_variante, souplesse: f.baguette_souplesse, choisie: !!f.baguette_choisie },
     grimoire, allies: allies.results, acces: niveau,
   };
@@ -202,7 +219,7 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
 //  1. le registre n'inscrit la dépense que si (points + registre) couvre le prix et que le sort n'est pas déjà possédé ;
 //  2. le sort / l'objet n'est ajouté que si la ligne 1 existe (même « ref »).
 // Si la 1 n'inscrit rien, la 2 n'ajoute rien. Deux achats simultanés ne peuvent pas dépenser deux fois.
-export async function acheter(db, env, { uid, type, id, qte = 1, points, maintenant }) {
+export async function acheter(db, env, { uid, type, id, qte = 1, points, maintenant, staff = false }) {
   const f = await trouver(db, uid);
   if (f.archivee) throw new Refus('Fiche archivée.', 409);
   const ref = crypto.randomUUID();
@@ -224,6 +241,7 @@ export async function acheter(db, env, { uid, type, id, qte = 1, points, mainten
   } else if (type === 'objet') {
     article = OBJETS.get(id);
     if (!article || article.prix == null) throw new Refus('Objet indisponible en boutique.', 404);
+    if (article.vente === false && !staff) throw new Refus('Cet objet n’est pas encore en vente.', 403);
     if (!Number.isInteger(qte) || qte < 1 || qte > 99) throw new Refus('Quantité entre 1 et 99.', 422);
     prix = article.prix * qte;
     ajout = db.prepare(`INSERT INTO inventaire (uid, objet, qte, source)

@@ -23,3 +23,7 @@ FICHE_PUBLIQUE = "0"
 [[d1_databases]]
 binding = "DB"
 database_name = "revelio-fiche"
+
+# Nouvelle fiche (version de test, staff seulement) : fichiers servis sous /nouvelle/. Les autres adresses restent au Worker.
+[assets]
+directory = "./site"

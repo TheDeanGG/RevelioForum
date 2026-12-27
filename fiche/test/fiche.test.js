@@ -4,6 +4,7 @@ import worker from '../src/index.js';
 import { _reinitialiser } from '../src/db.js';
 import { champsProfil, annee, nombre, pseudo } from '../src/forum.js';
 import { d1 } from './d1-local.js';
+import { tirerPatronus } from '../src/fiches.js';
 
 const ORIGIN = 'https://reveliorpg.forumactif.com';
 let env, profils, t, forumEnPanne;
@@ -308,4 +309,55 @@ test('patronus : tirage unique, réservé à qui maîtrise Spero Patronum, le st
   assert.equal((await appel('POST', '/moi/patronus', null, j)).statut, 409);
   assert.equal((await appel('PUT', '/admin/fiches/2', { patronus_choisi: 0 }, adm)).statut, 200);
   assert.equal((await appel('POST', '/moi/patronus', null, j)).statut, 200);
+});
+
+/* ---------- Nouvelle fiche (V53) ---------- */
+test('V53 : portrait, cadrage et motif enregistrés ; cadrage invalide refusé', async () => {
+  const s = await lier(1); await lier(2);
+  const u = 'https://img.exemple/a.jpg';
+  const r = await appel('PUT', '/admin/fiches/2', { avatar_url: u, avatar_cadre: '40,18,1.25', motif: 'Avatar choisi' }, s);
+  assert.equal(r.statut, 200, r.erreur);
+  const f = await appel('GET', '/fiche?uid=2', null, s);
+  assert.equal(f.avatar_url, u); assert.equal(f.avatar_cadre, '40,18,1.25');
+  for (const c of ['1,2', '0,0,9', 'a,b,c', '-1,0,1']) assert.equal((await appel('PUT', '/admin/fiches/2', { avatar_cadre: c }, s)).statut, 422);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { avatar_url: 'javascript:alert(1)' }, s)).statut, 422);
+  const h = await appel('GET', '/admin/fiches/2/historique', null, s);
+  assert.equal(h.historique[0].details.motif, 'Avatar choisi');
+});
+
+test('V53 : objet sans prix fixé, refusé au joueur, donné ou acheté par le staff', async () => {
+  profils[1].points = 500;
+  const s = await lier(1), j = await lier(2);
+  assert.equal((await appel('POST', '/achat', { type: 'objet', id: 'amortentia' }, j)).statut, 403);
+  assert.equal((await appel('POST', '/achat', { type: 'objet', id: 'amortentia' }, s)).statut, 200);
+  assert.equal((await appel('POST', '/admin/fiches/2/objets', { objet: 'balai-nimbus', qte: 2, motif: 'Tournoi' }, s)).statut, 201);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, j)).inventaire[0].nom, 'Nimbus 2026');
+});
+
+test('V53 : tirage du Patronus dans la nouvelle liste, l’ancienne fiche garde la sienne', async () => {
+  const nouveaux = new Set(['commun', 'inhabituel', 'très rare', 'exceptionnel'].map((x, i) => tirerPatronus(() => [0, .8, .96, .995][i], true).rarete));
+  assert.equal(nouveaux.size, 4);
+  for (let i = 0; i < 200; i++) assert.notEqual(tirerPatronus().rarete, 'exceptionnel');
+  const s = await lier(1), j = await lier(2);
+  await appel('POST', '/admin/fiches/2/sorts', { sort: 'sort-spero-patronum-patronus', forcer: true }, s);
+  const p = await appel('POST', '/moi/patronus', { v53: true }, j);
+  assert.equal(p.statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, j)).patronus_info.rarete, p.rarete);
+  assert.equal((await appel('POST', '/moi/patronus', { v53: true }, j)).statut, 409);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { patronus_choisi: 0, patronus: null, motif: 'Nouveau tirage' }, s)).statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, j)).patronus, null);
+});
+
+test('V53 : création vérifiée, le numéro doit exister et le pseudo vient du forum', async () => {
+  const s = await lier(1);
+  const base = { prenom: 'Kingsley', nom: 'Shacklebolt', groupe: 'Ministère', fonction: 'aucun', annee: 0, verifier: true };
+  assert.equal((await appel('POST', '/admin/fiches', { ...base, uid: 99 }, s)).statut, 404);
+  const r = await appel('POST', '/admin/fiches', { ...base, uid: 4 }, s);
+  assert.equal(r.statut, 201, r.erreur); assert.equal(r.pseudo, 'Kingsley');
+  assert.equal((await appel('POST', '/connexion', { pseudo: 'kingsley', mot_de_passe: r.mot_de_passe_temporaire })).temporaire, true);
+});
+
+test('V53 : écriture acceptée depuis le serveur lui-même, toujours refusée ailleurs', async () => {
+  assert.equal((await appel('POST', '/liaison/code', { uid: 2 }, null, 'https://fiche.test')).statut, 200);
+  assert.equal((await appel('POST', '/liaison/code', { uid: 2 }, null, 'https://ailleurs.test')).statut, 403);
 });

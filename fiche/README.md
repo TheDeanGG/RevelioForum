@@ -73,3 +73,12 @@ Choix de baguette : `POST /moi/baguette {bois, coeur, style, variante, souplesse
 ## Tests
 
 `npm test` (Node 22+, base SQLite locale qui imite D1) : 19 scénarios.
+
+## Nouvelle fiche (`site/nouvelle/`)
+
+Version de test, servie par le Worker à l'adresse `/nouvelle/`. L'ancienne fiche (`front/`) n'est pas touchée.
+
+- `pont.js` relie la page au serveur : connexion, lecture des fiches, écritures. Sans lui, les autres scripts tournent en démonstration dans le navigateur.
+- `STAFF_SEUL` en haut de `pont.js` ferme la page aux joueurs. Le mettre à `false` ouvre la fiche à tous.
+- Les images (90 Mo) restent sur cette branche. Ne pas les mettre sur `main` : jsDelivr refuse les paquets de plus de 50 Mo et sert le CSS et le JS du forum.
+- `src/objets-v53.json` et `src/patronus-v53.json` : objets et Patronus de la nouvelle fiche. Les objets sont à `vente: false`, seuls les membres du staff peuvent les acheter tant que les prix ne sont pas validés.

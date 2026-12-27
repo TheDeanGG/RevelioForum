@@ -6,7 +6,7 @@ import CATALOGUE from './catalogue.json' with { type: 'json' };
 import { lireProfil, contientCode, ForumIndisponible } from './forum.js';
 import { preparer, compter, mouvements } from './db.js';
 import { aleatoire, empreinte, sha256, egal, codeLiaison, motDePasseTemporaire } from './securite.js';
-import { Refus, V, baguetteLongueur, tirerPatronus, PATRONUS_ID, SORTS, OBJETS, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
+import { Refus, V, baguetteLongueur, tirerPatronus, PATRONUS_ID, SORTS, OBJETS, OBJETS_V53, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
 
 const JOUR = 24 * 3600 * 1000;
 const MDP_MIN = 10;
@@ -26,7 +26,8 @@ export default {
       new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    if (request.method !== 'GET' && origin !== env.ALLOWED_ORIGIN) return json({ erreur: 'origine refusée' }, 403);
+    // Écritures : depuis le forum, ou depuis la nouvelle fiche servie par ce même serveur (/nouvelle/).
+    if (request.method !== 'GET' && origin !== env.ALLOWED_ORIGIN && origin !== new URL(request.url).origin) return json({ erreur: 'origine refusée' }, 403);
 
     const url = new URL(request.url);
     const chemin = '/' + url.pathname.replace(/^\/+|\/+$/g, '');
@@ -41,7 +42,7 @@ export default {
       const points = async (uid) => { const p = await lire(uid); if (!p) throw new Refus('Profil introuvable.', 404); return p.points; };
 
       /* ----- Public ----- */
-      if (M === 'GET' && chemin === '/catalogue') return json(CATALOGUE);
+      if (M === 'GET' && chemin === '/catalogue') return json({ ...CATALOGUE, objets_v53: OBJETS_V53 });
 
       if (M === 'GET' && chemin === '/bourse') {
         const uid = idMembre(q.get('uid'));
@@ -131,7 +132,7 @@ export default {
       if (M === 'POST' && chemin === '/achat') {
         const b = await corps(request);
         const pts = await points(moi.uid); // relu sur le forum juste avant le débit, jamais en cache
-        return json(await acheter(db, env, { uid: moi.uid, type: b.type || 'sort', id: String(b.id || ''), qte: b.qte == null ? 1 : b.qte, points: pts, maintenant: maintenant() }));
+        return json(await acheter(db, env, { uid: moi.uid, type: b.type || 'sort', id: String(b.id || ''), qte: b.qte == null ? 1 : b.qte, points: pts, maintenant: maintenant(), staff: moi.staff }));
       }
 
       /* Choix de baguette : une seule fois (à la première connexion). Le staff peut ensuite la modifier ou rouvrir le choix. */
@@ -156,13 +157,14 @@ export default {
         await trouver(db, moi.uid);
         const possede = await db.prepare('SELECT 1 AS x FROM fiche_sorts WHERE uid = ? AND sort = ?').bind(moi.uid, PATRONUS_ID).first();
         if (!possede) throw new Refus('Maîtrise d\'abord le sort Spero Patronum.', 403);
-        const a = tirerPatronus();
+        const v53 = (await corps(request).catch(() => ({}))).v53 === true;
+        const a = tirerPatronus(Math.random, v53);
         const r = await db.prepare(
           `UPDATE fiches SET patronus = ?, patronus_choisi = 1, maj_le = ?, maj_par = ? WHERE uid = ? AND patronus_choisi = 0 AND supprimee_le IS NULL`)
           .bind(a.fr, iso(maintenant()), moi.uid, moi.uid).run();
         if ((r.meta && r.meta.changes) !== 1) throw new Refus('Ton Patronus est déjà révélé. Demande au staff de rouvrir le tirage.', 409);
         await noter(db, moi.uid, 'fiche.patronus', moi.uid, { patronus: a.fr, rarete: a.rarete });
-        return json({ ok: true, patronus: a.fr, en: a.en, rarete: a.rarete });
+        return json({ ok: true, patronus: a.fr, en: a.en || null, rarete: a.rarete });
       }
 
       /* ----- Staff ----- */
@@ -194,7 +196,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       : filtre === 'archivees' ? 'f.supprimee_le IS NULL AND f.archivee = 1'
       : filtre === 'actives' ? 'f.supprimee_le IS NULL AND f.archivee = 0' : 'f.supprimee_le IS NULL';
     const r = await db.prepare(
-      `SELECT f.uid, f.prenom, f.nom, f.groupe, f.annee, f.fonction, f.archivee, f.supprimee_le, f.supprimee_par, mb.pseudo, mb.uid AS a_mdp, mb.temporaire, (SELECT max(expire_le) FROM sessions s WHERE s.uid = f.uid) AS derniere_session
+      `SELECT f.uid, f.prenom, f.nom, f.groupe, f.annee, f.fonction, f.avatar_url, f.avatar_cadre, f.presentation, f.cree_le, f.archivee, f.supprimee_le, f.supprimee_par, mb.pseudo, mb.uid AS a_mdp, mb.temporaire, (SELECT max(expire_le) FROM sessions s WHERE s.uid = f.uid) AS derniere_session
        FROM fiches f LEFT JOIN membres mb ON mb.uid = f.uid
        WHERE ${where} AND (?1 = '' OR lower(coalesce(f.prenom,'')) LIKE ?2 OR lower(coalesce(f.nom,'')) LIKE ?2 OR lower(coalesce(mb.pseudo,'')) LIKE ?2)
        ORDER BY f.uid DESC LIMIT 200`).bind(t, `%${t}%`).all();
@@ -210,6 +212,11 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
     const f = champs(i, false); verifierCursus(f, null);
     if (await db.prepare('SELECT 1 AS x FROM fiches WHERE uid = ?').bind(uid).first()) throw new Refus('Ce membre a déjà une fiche.', 409);
     const out = { uid };
+    if (i.verifier === true) { // la nouvelle fiche refuse un numéro qui ne correspond à aucun membre
+      const p = await lire(uid);
+      if (!p) throw new Refus('Aucun membre du forum ne porte ce numéro.', 404);
+      i.pseudo = i.pseudo || p.pseudo; out.pseudo = p.pseudo;
+    }
     await creer(db, uid, f, a, maintenant());
     if (!(await db.prepare('SELECT 1 AS x FROM membres WHERE uid = ?').bind(uid).first())) {
       const tmp = motDePasseTemporaire();
@@ -244,7 +251,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
         const apres = (await db.prepare('SELECT allie FROM allies WHERE uid = ? ORDER BY allie').bind(uid).all()).results.map((x) => x.allie);
         if (JSON.stringify(apres) !== JSON.stringify(alliesAvant)) ch.allies = [alliesAvant, apres];
       }
-      await noter(db, a, 'fiche.modification', uid, { changements: ch });
+      await noter(db, a, 'fiche.modification', uid, { changements: ch, ...motifDe(i.motif) });
       return [{ ok: true, changements: ch }];
     }
     if (M === 'DELETE') {
@@ -307,14 +314,14 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       const force = e.etat === 'verrouille' ? 1 : 0;
       await db.batch([
         db.prepare("INSERT INTO fiche_sorts (uid, sort, origine, force, par, le) VALUES (?, ?, 'staff', ?, ?, ?)").bind(uid, s.id, force, a, le()),
-        noteStmt(db, a, force ? 'sort.force' : 'sort.accorde', uid, { sort: s.id, nom: s.nom }, le()),
+        noteStmt(db, a, force ? 'sort.force' : 'sort.accorde', uid, { sort: s.id, nom: s.nom, ...motifDe(i.motif) }, le()),
       ]);
       return [{ ok: true }, 201];
     }
     if (M === 'DELETE' && m[2]) {
       const r = await db.prepare('DELETE FROM fiche_sorts WHERE uid = ? AND sort = ?').bind(uid, m[2]).run();
       if (r.meta.changes !== 1) throw new Refus('Ce sort n’est pas maîtrisé par cette fiche.', 404);
-      await noter(db, a, 'sort.retire', uid, { sort: m[2] });
+      await noter(db, a, 'sort.retire', uid, { sort: m[2], ...motifDe(q.get('motif')) });
       return [{ ok: true }];
     }
   }
@@ -329,7 +336,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       const source = V.str(i, 'source', 1, 60, false) ?? 'Offert';
       await db.batch([
         db.prepare('INSERT INTO inventaire (uid, objet, qte, source) VALUES (?, ?, ?, ?) ON CONFLICT (uid, objet) DO UPDATE SET qte = qte + excluded.qte').bind(uid, o.id, qte, source),
-        noteStmt(db, a, 'objet.ajout', uid, { objet: o.id, qte }, le()),
+        noteStmt(db, a, 'objet.ajout', uid, { objet: o.id, qte, ...motifDe(i.motif) }, le()),
       ]);
       return [{ ok: true }, 201];
     }
@@ -341,7 +348,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
         qte === null || qte >= r.qte
           ? db.prepare('DELETE FROM inventaire WHERE uid = ? AND objet = ?').bind(uid, m[2])
           : db.prepare('UPDATE inventaire SET qte = qte - ? WHERE uid = ? AND objet = ?').bind(qte, uid, m[2]),
-        noteStmt(db, a, 'objet.retrait', uid, { objet: m[2], qte }, le()),
+        noteStmt(db, a, 'objet.retrait', uid, { objet: m[2], qte, ...motifDe(q.get('motif')) }, le()),
       ]);
       return [{ ok: true }];
     }
@@ -392,6 +399,9 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
 }
 
 /* ---------- Utilitaires ---------- */
+// Motif facultatif d'une intervention du staff, gardé dans le journal.
+function motifDe(v) { const t = String(v ?? '').trim(); return t ? { motif: [...t].slice(0, 200).join('') } : {}; }
+
 function estStaff(env, uid) { return String(env.STAFF_UIDS || '').split(/[\s,]+/).filter(Boolean).map(Number).includes(uid); }
 
 function idMembre(v) {

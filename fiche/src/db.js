@@ -50,7 +50,7 @@ export async function preparer(db) {
   // Bases créées avant l'ajout de la colonne « presentation » (n° du sujet de présentation).
   try { await db.prepare('ALTER TABLE fiches ADD COLUMN presentation INTEGER').run(); } catch (e) { /* colonne déjà présente */ }
   // Bases créées avant le choix de baguette (style, variante, souplesse, verrou « déjà choisie »).
-  for (const c of ['baguette_style TEXT', 'baguette_variante TEXT', 'baguette_souplesse TEXT', 'baguette_choisie INTEGER NOT NULL DEFAULT 0', 'patronus_choisi INTEGER NOT NULL DEFAULT 0']) {
+  for (const c of ['baguette_style TEXT', 'baguette_variante TEXT', 'baguette_souplesse TEXT', 'baguette_choisie INTEGER NOT NULL DEFAULT 0', 'patronus_choisi INTEGER NOT NULL DEFAULT 0', 'avatar_cadre TEXT']) {
     try { await db.prepare(`ALTER TABLE fiches ADD COLUMN ${c}`).run(); } catch (e) { /* colonne déjà présente */ }
   }
   pret = true;

@@ -1,0 +1,18 @@
+/nouvelle/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+/nouvelle/peints/*
+  Cache-Control: public, max-age=604800
+/nouvelle/patronus/*
+  Cache-Control: public, max-age=604800
+/nouvelle/potions/*
+  Cache-Control: public, max-age=604800
+/nouvelle/wands/*
+  Cache-Control: public, max-age=604800
+/nouvelle/cores/*
+  Cache-Control: public, max-age=604800
+/nouvelle/deco/*
+  Cache-Control: public, max-age=604800
+/nouvelle/fonts/*
+  Cache-Control: public, max-age=604800

@@ -1,0 +1,19 @@
+.workspace{align-self:start;margin-block:0;--page-serif:Cinzel,'Cormorant Garamond',Georgia,serif}
+.workspace .topbar .sync{display:none}
+.workspace .brand{align-items:center;gap:17px}
+.workspace .brand span{font:700 11px/1.5 Montserrat,sans-serif;letter-spacing:.18em;color:#e3c484;position:relative;padding-left:23px;border:0}
+.workspace .brand span:before{content:'';position:absolute;left:0;top:50%;width:6px;height:6px;transform:translateY(-50%) rotate(45deg);border:1px solid #d5ab60;background:#d5ab6044;box-shadow:0 0 12px #d5ab6055}
+.workspace .section-head{align-items:center;padding:clamp(20px,3vw,54px) 0 24px;gap:4vw}
+.workspace .section-head .eyebrow,#wand .atelierLabel,.story>.eyebrow{font:700 clamp(10px,.72vw,13px)/1.5 Montserrat,sans-serif;letter-spacing:.18em}
+.workspace .section-head .section-title,#wand #bench .craft,#patronus #gate h2{color:#f6efdb;font:400 clamp(32px,3.35vw,64px)/1.14 var(--page-serif);letter-spacing:-.025em;text-wrap:balance;font-variant-caps:small-caps;margin:9px 0 0}
+#wand #bench .craft{margin-bottom:18px}
+.workspace .section-head .section-title:after,#wand #bench .craft:after{content:'';display:block;margin-top:14px;height:8px;width:144px;background:linear-gradient(45deg,transparent 25%,#d1af73 26% 74%,transparent 75%) left center/5px 5px no-repeat,linear-gradient(90deg,#c59e5f,transparent) right center/133px 1px no-repeat}
+#wand:has(.paths,.answers) .section-title:after{margin-inline:auto;background:linear-gradient(90deg,transparent,#d1af73,transparent) center/100% 1px no-repeat}
+#patronus .section-head .section-title{color:#e1f4fb}
+#patronus .section-title:after{filter:hue-rotate(155deg)}
+.workspace .section-head p,#grimoire .section-head p{font:400 clamp(13px,1vw,17px)/1.65 Poppins,sans-serif;max-width:40%;color:#bbb3a6;text-wrap:pretty}
+#wand .section-head p{max-width:650px}
+#shop .section-head .section-title{font-size:clamp(30px,2.85vw,55px)}
+@media(max-width:950px){.workspace .section-head p,#grimoire .section-head p{max-width:100%;text-align:left}.workspace .section-head{display:block}.workspace .section-head p{margin-top:10px}#wand .section-head p{text-align:center}.workspace .brand{flex-direction:column;align-items:flex-start;gap:3px}.workspace .brand span{display:block;font-size:9px;padding-left:0;letter-spacing:.1em}.workspace .brand span:before{display:none}}
+@media(max-width:600px){.workspace .section-head .section-title,#wand #bench .craft,#patronus #gate h2{font-size:29px}.workspace .section-head{padding:18px 0}.workspace .brand strong{font-size:15px}}
+#history .section-head{padding-bottom:0}#history .section-title{margin:0}

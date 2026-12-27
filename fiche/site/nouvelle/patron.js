@@ -205,7 +205,7 @@ async function cast(){
  if(!window.canCast()||view.classList.contains('casting')||(!chosen&&window.guest48?.()))return
  if(!chosen&&window.PONT){
  view.classList.add('casting')
- try{const r=await PONT.spirit();chosen=animals.find(a=>a[1]===r.patronus);if(!chosen)throw Error('Ce Patronus n’a pas encore son image.');stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})}catch(e){view.classList.remove('casting');chosen=null;return notify(e.message)}
+ try{const r=await PONT.spirit();chosen=animals.find(a=>a[1]===r.patronus);if(!chosen)throw Error('Ce Patronus n’a pas encore son image.');stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})}catch(e){view.classList.remove('casting');chosen=null;return notify(e.message,1)}
  }
  if(!chosen){
  chosen=draw();stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})

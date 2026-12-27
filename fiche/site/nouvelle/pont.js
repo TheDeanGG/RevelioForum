@@ -3,12 +3,14 @@
 const STAFF_SEUL = true // version de test : mettre false pour ouvrir à tous les joueurs
 const TOKEN = 'rv_fiche_jeton', FORUM = 'https://reveliorpg.forumactif.com/'
 const SCRIPTS = ['data.js', 'cores.js', 'flex.js', 'atelier.js', 'xviii.js', 'ollivander.js'], PAGE = ['registre.js', 'patron.js']
-window.HD58 = true // les baguettes en ligne : un fichier par image
+const DEMO = window.DEMO51 // la maquette : tout s'ouvre, rien n'est envoyé
+if (!DEMO) window.HD58 = true // les baguettes en ligne : un fichier par image
 const token = () => { try { return localStorage.getItem(TOKEN) } catch { return memo } }
 let memo = null
 const setToken = t => { memo = t; try { t ? localStorage.setItem(TOKEN, t) : localStorage.removeItem(TOKEN) } catch {} }
 
 async function call(method, path, body) {
+  if (DEMO) return path === '/liaison/code' ? { code: 'REVELIO-7F3A-C21D' } : {}
   const head = {}
   if (token()) head.Authorization = 'Bearer ' + token()
   if (body !== undefined) head['Content-Type'] = 'application/json'
@@ -124,14 +126,14 @@ function door(mode, note, extra = {}) {
   el('small', 'Registre de Revelio', box); el('h1', titles[mode], box)
   const say = el('p', note || '', box); say.setAttribute('role', 'status')
   if (mode === 'wait') return
-  const form = el('form', null, box), field = (label, more) => { const l = el('label', label, form); return el('input', null, l, { required: true, ...more }) }
+  const form = el('form', null, box), field = (label, more) => { const l = el('label', label, form); return el('input', null, l, { required: !DEMO, ...more }) }
   const fail = e => { say.textContent = e.message; say.className = 'bad'; go.disabled = false }
   let go; const send = (label, fn) => { go = el('button', label, form, { className: 'gold-btn' }); form.onsubmit = e => { e.preventDefault(); go.disabled = true; say.className = ''; fn().catch(fail) } }
   const other = (label, fn) => el('button', label, box, { type: 'button', className: 'w46-link', onclick: fn })
   const pass = (label, name, auto) => field(label, { type: 'password', name, autocomplete: auto, ...(auto === 'new-password' ? { minLength: 10 } : {}) })
   if (mode === 'login') {
     const who = field('Pseudo du forum', { name: 'username', autocomplete: 'username' }), word = pass('Mot de passe de la fiche', 'password', 'current-password')
-    send('Entrer', async () => { const r = await call('POST', '/connexion', { pseudo: who.value.trim(), mot_de_passe: word.value }); setToken(r.jeton); r.temporaire ? door('renew', 'Ton mot de passe est provisoire. Choisis le tien, dix caractères au moins.', { now: word.value }) : await enter() })
+    send('Entrer', async () => { const r = await call('POST', '/connexion', { pseudo: who.value.trim(), mot_de_passe: word.value }); DEMO || setToken(r.jeton); r.temporaire ? door('renew', 'Ton mot de passe est provisoire. Choisis le tien, dix caractères au moins.', { now: word.value }) : await enter() })
     other('Première visite ou mot de passe oublié', () => door('link', 'Colle l’adresse de ton profil sur le forum. Tu recevras un code à y recopier.'))
   }
   if (mode === 'link') {
@@ -142,7 +144,7 @@ function door(mode, note, extra = {}) {
   if (mode === 'code') {
     say.after(el('output', extra.code)); const a = el('a', 'Modifier mon profil', form, { href: FORUM + 'profile?mode=editprofile', target: '_blank', rel: 'noopener', className: 'w46-link' }); a.style.justifySelf = 'start'
     const word = pass('Choisis un mot de passe, dix caractères au moins', 'new', 'new-password')
-    send('J’ai enregistré le code', async () => { const r = await call('POST', '/liaison/valider', { uid: +extra.id, mot_de_passe: word.value }); setToken(r.jeton); await enter() })
+    send('J’ai enregistré le code', async () => { const r = await call('POST', '/liaison/valider', { uid: +extra.id, mot_de_passe: word.value }); DEMO || setToken(r.jeton); await enter() })
     other('Recommencer', () => door('link'))
   }
   if (mode === 'renew') {
@@ -153,8 +155,16 @@ function door(mode, note, extra = {}) {
   form.querySelector('input').focus({ preventScroll: true })
 }
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error('Un fichier de la fiche ne se charge pas : ' + src)); document.body.append(s) })
+const leave = () => { gate.remove(); document.documentElement.classList.remove('porte'); scrollTo(0, 0) }
+// sur téléphone l'en-tête n'a pas la place : le son et la sortie sont au bas de l'Identité
+const foot = quit => {
+  const box = el('div', null, document.querySelector('#identity').parentElement, { className: 'bas51' })
+  el('button', '', box, { type: 'button', className: 'w46-link son51', onclick: () => flipSound() }); showSound()
+  el('button', 'Quitter ma fiche', box, { type: 'button', className: 'w46-link', onclick: quit })
+}
 let entered = false
 async function enter() {
+  if (DEMO) return leave()
   const me = await call('GET', '/moi'); if (me.temporaire) return door('renew', 'Ton mot de passe est provisoire. Choisis le tien, dix caractères au moins.')
   PONT.me = String(me.uid); PONT.staff = me.staff; PONT.folk = [{ id: PONT.me, pseudo: me.pseudo }]
   if (STAFF_SEUL && !me.staff) return door('closed', 'Cette nouvelle fiche est en cours d’essai par le staff. La tienne t’attend toujours sur le forum.')
@@ -168,10 +178,14 @@ async function enter() {
     for (const s of PAGE) await script(s)
   } catch (e) { entered = false; if (e.status !== 404) { door('closed', e.message); return } door('closed', 'Aucune fiche n’est liée à ce compte.'); return }
   if (document.querySelector('#identity.active')) window.route17('identity')
-  // sur téléphone l'en-tête n'a pas la place : la sortie est au bas de l'Identité
-  el('button', 'Quitter ma fiche', document.querySelector('#identity').parentElement, { type: 'button', className: 'w46-link bas51', onclick: PONT.quit })
-  gate.remove(); document.documentElement.classList.remove('porte'); scrollTo(0, 0)
-  if (PONT.first.db.solde == null) notify('Le forum ne répond pas : ton solde s’affichera plus tard.')
+  foot(PONT.quit)
+  leave()
+  if (PONT.first.db.solde == null) notify('Le forum ne répond pas : ton solde s’affichera plus tard.', 1)
 }
-if (token()) { door('wait', 'Un instant…'); enter().catch(e => door('login', e.message)) } else door('login')
+if (DEMO) {
+  const out = () => door('login')
+  el('button', 'Quitter', document.querySelector('.topbar .character-mini').parentElement, { type: 'button', className: 'out51', onclick: out })
+  foot(out)
+  door('login')
+} else if (token()) { door('wait', 'Un instant…'); enter().catch(e => door('login', e.message)) } else door('login')
 })()

@@ -1,12 +1,12 @@
 (()=>{
 const $=s=>document.querySelector(s),date=()=>new Date().toLocaleDateString('fr-FR',{dateStyle:'long'}),pat=spells.find(x=>x.nom.includes('Patronum')),w=wandChoice
 /* P : le serveur des fiches (pont.js). Sans lui, la page tourne en démonstration dans le navigateur */
-const P=window.PONT,ME=P?P.me:'gellert',painted=x=>x.id===(P?'1':'gellert'),tell=e=>notify(e?.message||'Le serveur ne répond pas.')
+const P=window.PONT,ME=P?P.me:'gellert',painted=x=>x.id===(P?'1':'gellert'),tell=e=>notify(e?.message||'Le serveur ne répond pas.',1)
 let key='revelio.registre.17',spiritKey='revelio.patronus.v1'
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{}}
 let db=P?P.first.db:read(key)||{known:[],items:{0:1},events:[],ledger:[{name:'Dotation de départ',amount:640,date:date(),after:640}]}
 if(!P&&read('revelio.patronus.v1')?.id&&!db.known.includes(pat.id))db.known.push(pat.id)
-const save=()=>{if(P)return;try{localStorage.setItem(key,JSON.stringify(db))}catch{notify('Stockage indisponible sur ce navigateur')}}
+const save=()=>{if(P)return;try{localStorage.setItem(key,JSON.stringify(db))}catch{notify('Stockage indisponible sur ce navigateur',1)}}
 const btn=(label,fn,cls='chip')=>{let b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b}
 function modal(title,message,ok,fn){
  let d=$('#decision');d.className='';d.innerHTML='<small>Revelio</small><h2>'+title+'</h2><p>'+message+'</p>'
@@ -61,10 +61,10 @@ const of48=n=>(/^[aeiouyhàâéèêîôû]/i.test(n)?'d’':'de ')+n
 const blank48=n=>({known:[],items:{},events:[],ledger:[{name:'Dotation de départ',amount:n,date:date(),after:n}]})
 function keep48(row){
  const a=read(folk48)||[],i=a.findIndex(x=>x.id===row.id);if(i<0)a.push(row);else a[i]=row
- try{localStorage.setItem(folk48,JSON.stringify(a));return true}catch{notify('Stockage indisponible sur ce navigateur')}
+ try{localStorage.setItem(folk48,JSON.stringify(a));return true}catch{notify('Stockage indisponible sur ce navigateur',1)}
 }
 function make48(row,n){
- const [k]=slot48(row.id);try{localStorage.setItem(k,JSON.stringify(blank48(n)))}catch{notify('Stockage indisponible sur ce navigateur');return}
+ const [k]=slot48(row.id);try{localStorage.setItem(k,JSON.stringify(blank48(n)))}catch{notify('Stockage indisponible sur ce navigateur',1);return}
  return keep48({...row,made:date()})
 }
 const code48=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(10));return [...r].map((v,i)=>(i===5?'-':'')+a[v%a.length]).join('')}
@@ -93,7 +93,7 @@ const ribbon48=document.createElement('aside');ribbon48.id='ribbon48';ribbon48.h
 async function look48(id){await seat48(id);seen48=id;dress48()}
 window.wandNow46=()=>db.wand;if(P)window.spiritNow46=()=>db.spirit&&{name:db.spirit,date:db.spiritDay}
 window.guest48=guest48
-function guest48(){if(seen48===ME)return false;notify('Lecture seule : passe par Gérer pour modifier cette fiche.');return true}
+function guest48(){if(seen48===ME)return false;notify('Lecture seule : passe par Gérer pour modifier cette fiche.',1);return true}
 function dress48(){
  const x=sheet48(seen48),other=x.id!==ME;ribbon48.hidden=!other;document.documentElement.classList.toggle('guest48',other)
  if(other){ribbon48.replaceChildren();const t=document.createElement('span');t.textContent='Fiche '+of48(x.name);ribbon48.append(t,btn('Gérer',()=>manage(0),''),btn('Ma fiche',()=>look48(ME).then(()=>showView('identity'),tell),''))}
@@ -234,7 +234,7 @@ function manage(page=0){
  const st=s48.step;panel.dataset.step=st;panel.classList.toggle('picked',st!=='form'||s48.pick!=null)
  if(st==='done'){
  const d=s48.done
- const m=el('p','s48-ok','C’est inscrit sur la fiche '+of48(who.name)+'.',act);m.role='status'
+ const m=el('p','s48-ok','C’est inscrit sur la fiche '+of48(who.name)+'.',act);m.role='status';chime()
  el('h3','',d.name,act);change({from:d.from,to:d.to},act)
  const a=el('div','s48-btns',null,act)
  a.append(btn('Nouvelle intervention',()=>manage(page),'x46-gold'),btn('Voir sur la fiche',async()=>{await look48(at48);panel.close();if(d.x)focusSpell=d.x;showView(d.view)},'w46-link'))
@@ -345,7 +345,7 @@ function manage(page=0){
  if(x?.made&&!edit){
  act.append(go(shot50(id)||painted(x)?'Changer le portrait':'Ajouter un portrait',()=>{s48.step='face';s48.shot=shot50(id);panelAct()},'w46-link s50-open'))
  const d=book48(id)
- if(done)el('p','s48-ok',s48.step==='code'?'Mot de passe changé.':'Fiche générée.',act).role='status'
+ if(done){el('p','s48-ok',s48.step==='code'?'Mot de passe changé.':'Fiche générée.',act).role='status';chime()}
  el('h3','',x.name,act);el('p','s48-note',rank48(x),act)
  if(x.link)act.append(read48(x,'w46-link s48-link'));else if(P||id!=='gellert')el('p','s48-note','Aucun lien de présentation.',act)
  if(done&&s48.code){
@@ -355,7 +355,7 @@ function manage(page=0){
  const l=el('dl','s48-sum',null,act);for(const [k,v] of [['Gallions',(P?d.solde==null?'Forum injoignable':d.solde.toLocaleString('fr-FR')+' G':d.ledger[0].after.toLocaleString('fr-FR')+' G')],['Sorts',d.known.length+' / '+spells.length],['Objets',Object.values(d.items).reduce((a,b)=>a+b,0)],['Baguette',d.wand?d.wand.wood:'Non scellée'],['Patronus',d.spirit||'Non révélé']]){const r=el('div','',null,l);el('dt','',k,r);el('dd','',v,r)}
  act.append(go('Gérer cette fiche',()=>seat48(id).then(()=>manage(0),tell),'x46-gold'))
  const a=el('div','s48-btns',null,act);a.append(go('Consulter',()=>look48(id).then(()=>{panel.close();showView('identity')},tell),'w46-link'));if(P||id!=='gellert')a.append(go('Modifier',()=>{s48.step='edit';panelAct()},'w46-link'))
- if(P&&id!==ME)a.append(go('Nouveau mot de passe',()=>{if(s48.sure!==id){s48.sure=id;return notify('Le mot de passe actuel ne marchera plus. Clique encore pour confirmer.')}s48.sure=null;P.post('/admin/fiches/'+id+'/mot-de-passe',{}).then(r=>{s48.code=r.mot_de_passe_temporaire;s48.step='code';panelAct()},tell)},'w46-link'))
+ if(P&&id!==ME)a.append(go('Nouveau mot de passe',()=>{if(s48.sure!==id){s48.sure=id;return notify('Le mot de passe actuel ne marchera plus. Clique encore pour confirmer.',1)}s48.sure=null;P.post('/admin/fiches/'+id+'/mot-de-passe',{}).then(r=>{s48.code=r.mot_de_passe_temporaire;s48.step='code';panelAct()},tell)},'w46-link'))
  return
  }
  el('h3','',edit?'Modifier la fiche':'Générer la fiche',act)
@@ -544,7 +544,7 @@ async function order51(type,id){await P.post('/achat',{type,id,qte:1});db=(await
 function pay(name,cost,fn){db.ledger.unshift({name,amount:-cost,after:balance-cost,date:date(),at:Date.now()});fn();stats()}
 function buy(name,cost,fn,real){
  if(guest48())return
- if(cost>balance)return notify('Il manque '+(cost-balance)+' Gallions.')
+ if(cost>balance)return notify('Il manque '+(cost-balance)+' Gallions.',1)
  const d=$('#decision'),spell=$('#grimoire').classList.contains('active')
  d.className='purchase36'
  d.setAttribute('aria-labelledby','purchaseTitle')
@@ -831,7 +831,7 @@ function ware(i,order,refresh){
  sheet46.classList.add('sold46')
  const n=db.items[i]
  sheet46.querySelector('dl').innerHTML=`<div><dt>Payé</dt><dd>${gold(price)}</dd></div><div class="rest46"><dt>Dans ton coffre</dt><dd>${gold(balance)}</dd></div>`
- sheet46.querySelector('.note46').textContent='Rangé dans ton inventaire. Tu en as '+n+'.'
+ sheet46.querySelector('.note46').textContent='Rangé dans ton inventaire. Tu en as '+n+'.';chime()
  const see=btn('Voir mon inventaire',()=>{sheet46.close();showView('inventory')},'buy46')
  act.replaceChildren(see,btn('Continuer mes achats',()=>sheet46.close(),'more46'))
  see.focus()

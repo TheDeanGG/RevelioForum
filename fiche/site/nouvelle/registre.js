@@ -857,7 +857,7 @@ window.sealedRod46=other=>{
  const look=db.wand||other;if(!look)return null
  const keep={...w},core=currentCore;Object.assign(w,look46(look));currentCore=arcana.findIndex(a=>a[0]===w.core);paintWand()
  const box=document.createElement('div'),rod=rodStage.querySelector('.rod').cloneNode(true),tip=rod.querySelector('i')
- box.style.cssText=rodStage.style.cssText;rod.querySelector('canvas')?.remove();rod.querySelectorAll('img').forEach(x=>x.style.visibility='')
+ box.style.cssText=rodStage.style.cssText;rod.querySelector('canvas')?.remove();rod.querySelectorAll('img').forEach(x=>{x.style.visibility='';if(x.dataset.wait){x.src=wait58+x.dataset.wait;delete x.dataset.wait}})
  box.dataset.x=parseFloat(tip.style.left);box.dataset.y=parseFloat(tip.style.top);tip.remove();box.append(rod);Object.assign(w,keep);currentCore=core;return box
 }
 let focusSpell
@@ -1242,7 +1242,7 @@ function atelier(k,focus){
  if(k<3){
  const tray=document.createElement('div');tray.className='w46-tray w46-tray'+k
  ;(k===0?grips:k===1?timbers:arcana.map(a=>a[0])).forEach((name,i)=>{
- const path=k===2?'cores/'+i+(i&&i<4?'.jpeg':'.webp'):k===1?wood58(i):i?'wands/h'+(i-1)+'.webp':file58(6,timbers.indexOf(w.wood))
+ const path=k===2?'cores/'+i+(i&&i<4?'.jpeg':'.webp'):k===1?mini64(kind64(shaft55()),i):i?mini64('h',i-1):mini64('n',timbers.indexOf(w.wood))
  const b=btn('',()=>{
  w[keys[k]]=name;if(k===2)currentCore=i
  for(const x of tray.children)x.setAttribute('aria-pressed',String(x===b))
@@ -1254,10 +1254,11 @@ function atelier(k,focus){
  if(k===2){b.style.setProperty('--c',arcana[i][3]);b.style.setProperty('--i',i);b.title=name}
  tray.append(b)
  })
- if(k===0)tray.prepend(...[...tray.children].slice(base54))
+ if(k===0){const all=[...tray.children];tray.prepend(...all.slice(base54+8),...all.slice(base54,base54+8))}
  if(k===1){
  const row=document.createElement('div');row.className='w46-forms';row.setAttribute('role','group');row.setAttribute('aria-label','Finition de la tige')
- forms55.forEach(name=>{const b=btn(name,()=>{w.shaft=name;for(const x of row.children)x.setAttribute('aria-pressed',String(x===b));tray.querySelectorAll('img').forEach((img,i)=>img.src=wood58(i));update();swap46()});b.setAttribute('aria-pressed',String(name===w.shaft));row.append(b)})
+ forms55.forEach(name=>{const b=btn(name,()=>{w.shaft=name;for(const x of row.children)x.setAttribute('aria-pressed',String(x===b));tray.querySelectorAll('img').forEach((img,i)=>img.src=mini64(kind64(shaft55()),i));update();swap46()});b.setAttribute('aria-pressed',String(name===w.shaft));b.insertAdjacentHTML('afterbegin','<img alt="">');row.append(b)})
+ const looks=()=>[...row.children].forEach((b,i)=>b.firstChild.src=i?mini64('form',i-1):mini64('s',timbers.indexOf(w.wood)));looks()
  pickBox.append(row);birthInput(pickBox)
  }
  pickBox.append(tray)

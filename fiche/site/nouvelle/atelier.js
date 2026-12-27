@@ -1,4 +1,3 @@
-const tipMap=[[0.8435,0.5288],[0.8436,0.5285],[0.8881,0.5417],[0.85,0.576],[0.8508,0.553],[0.859,0.5664],[0.8561,0.5427],[0.8606,0.5594],[0.8582,0.5448],[0.8617,0.5512],[0.8609,0.5377],[0.8642,0.5342],[0.8479,0.5399],[0.8479,0.5504],[0.8522,0.5523],[0.8492,0.5408],[0.8515,0.5463],[0.8527,0.5469],[0.85,0.5386],[0.8491,0.5444],[0.8507,0.5434],[0.8368,0.5177],[0.8348,0.5122],[0.8394,0.5372],[0.8364,0.5099],[0.8354,0.5421],[0.8376,0.5503],[0.8416,0.5089],[0.8366,0.542],[0.8416,0.5589],[0.8471,0.5215],[0.8528,0.5303],[0.8505,0.5227],[0.8493,0.5205],[0.8514,0.5131],[0.8542,0.5207],[0.8502,0.5167],[0.8547,0.521],[0.8613,0.516],[0.8455,0.545],[0.8447,0.5499],[0.8482,0.5555],[0.8464,0.5458],[0.8494,0.5469],[0.8512,0.5487]]
   var FLEX = ['Très flexible', 'Assez flexible', 'Étonnamment ondoyante', 'Ondoyante', 'Plutôt malléable', 'Assez malléable', 'Fouettante', 'Pliante', 'Souple', 'Assez souple', 'Légèrement élastique', 'Légèrement cédante', 'Solide', 'Raide', 'Dure', 'Rigide', 'Inflexible', 'Inébranlable', 'Cassante'];
 const timbers='Pommier|Houx|Ébène|Sureau|Saule|Acajou|If|Bois de rose|Bouleau|Noyer|Chêne|Cerisier|Érable|Frêne|Olivier|Cyprès|Aubépine|Aulne|Cèdre|Charme|Châtaignier|Cornouiller|Épicéa|Hêtre|Laurier|Mélèze|Noisetier|Orme|Peuplier|Pin|Poirier|Prunellier|Sapin|Sorbier|Sycomore|Tilleul|Tremble|Vigne|Séquoia|Acacia|Amarante|Buis|Genévrier|Palissandre|Santal'.split('|')
 const grips='Naturelle Souveraine Sylvestre Séraphine Héritage Céleste Arcanique Ophidienne Églantine Noctua Obsidienne Duelliste Abyssale Automnale Impériale Lysandre Virtuose Porcelaine Opaline Marquise Odile Versailles Duchesse Héloïse Nocturne Fauve Améthyste Vanité Longwang Sanctuaire Astrarium Léviathan Sol_Invictus Albâtre Ambre Sienne Grenat Rosée Glycine Minuit Lagune Sauge Onyx'.replace('_','~').split(' ').map(s=>s.replace('~',' '))
@@ -10,42 +9,60 @@ const signatures54=[
  ['Double bague','Deux anneaux cuivrés soulignent la jonction du manche tourné et de la tige.','Passez l’index entre les anneaux. Vous retrouverez cette prise dans le noir.'],
  ['Double bague noire','Deux anneaux de bois noir poli encadrent une gorge étroite.','Tournez-la un peu. Vous voyez ces deux filets de lumière ? C’est le bois lui-même qui brille.'],
  ['Alvéolée noire','Une bague gravée sépare deux renflements de bois noir alvéolé.','Chaque creux a été repris à la main. Essayez de la faire glisser entre vos doigts… Difficile, hein ?'],
- ['Croc noir','Une pointe de corne noire se recourbe sous le pommeau.','Laissez le croc reposer contre le petit doigt. Voilà. Le poignet reste libre.']
+ ['Croc noir','Une pointe de corne noire se recourbe sous le pommeau.','Laissez le croc reposer contre le petit doigt. Voilà. Le poignet reste libre.'],
+ ['Corvus','Un corbeau taillé dans le bois sombre. Son œil est une opale.','Il vous regarde depuis que vous êtes entré. Ne lui montrez pas vos boutons de manchette.'],
+ ['Brume','Des volutes d’argent s’enroulent sur un bois violet.','Je l’ai terminée un matin de brouillard. Je ne voyais plus l’enseigne d’en face.'],
+ ['Lierre','Une racine enroulée, couverte de feuilles de lierre.','Tirez doucement sur cette feuille. Non, elle ne viendra pas. Tout le monde essaie.'],
+ ['Planétaire','Une sphère armillaire dorée et des orbites gravées sur un bois de nuit.','Faites tourner la petite sphère. Saturne grince un peu, il a toujours été capricieux.'],
+ ['Senbazuru','Des grues de papier et des fleurs de cerisier sur une laque rouge.','Une cliente de Kyoto m’a appris à plier ces oiseaux. Les miens penchaient tous à gauche.'],
+ ['Anubis','Une tête de chacal, de l’or et du lapis-lazuli.','Un briseur de sorts m’a rapporté ce dessin du Caire. Il a tenu à me payer en scarabées.'],
+ ['Libellule','Une libellule d’or prise dans l’ambre, sous un pommeau taillé.','Levez-la vers la bougie. Vous voyez les nervures des ailes ?'],
+ ['Ronce','Des ronces d’argent et leurs baies rouges sur un bois noir.','Les épines sont limées, vous pouvez serrer. Les baies, en revanche, ne se mangent pas.'],
+ ['Phalène','Des ailes de papillon de nuit aux reflets verts, posées sur un bois brun.','Elle paraît brune dans son écrin. Approchez-la de la lampe et regardez le vert monter.'],
+ ['Éclipse','Un bois noir poli, traversé d’un seul fil d’argent.','Placez le fil d’argent vers le haut. Vous saurez toujours où pointe votre baguette.'],
+ ['Cannelée','Un bois clair creusé de longues rainures, une bague de laiton.','Vos doigts ont trouvé les rainures tout seuls. Même les mains moites ne glissent pas.'],
+ ['Bordeaux','Une goutte de bois rouge sombre, une bague de cuivre.','Tout le poids est dans la paume. Faites un petit cercle… La pointe suit sans effort.'],
+ ['Menhir','Un bois gris taillé à huit pans, cerclé d’acier.','Posez-la sur le comptoir. Voilà une baguette qui ne roulera jamais sous une armoire.'],
+ ['Miel','Un bois doré à deux courbes, terminé par un petit bouton.','Le bouton se cale contre la paume. Mon grand-père jurait que cela évitait les crampes.'],
+ ['Méridien','Un bois bleu nuit, barré d’une ligne d’argent en biais.','Suivez la ligne du pouce. Elle passe exactement là où votre main se referme.'],
+ ['Dune','Un bois pâle, creusé de longues vagues en spirale.','On dirait du sable après le vent. Je n’ai fait que suivre le fil du bois.'],
+ ['Voyageuse','Un bois brun tout simple et un manchon de cuir cousu.','Le cuir prendra la forme de vos doigts. Laissez-lui un an ou deux.'],
+ ['Mousse','Un bois vert olive, renflé, serti d’un anneau de laiton.','J’ai trouvé ce bois au bord d’un ruisseau, un jour où je cherchais des champignons.'],
+ ['Cassis','Un bois prune à deux courbes, cerclé d’or rose.','Regardez la couleur changer quand vous la tournez. Prune, noir, puis prune encore.']
 ]
 const base54=grips.length
 grips.push(...signatures54.map(x=>x[0]))
 const forms55=['Naturelle','Veinée','Noueuse','Mouchetée','Torsadée','Fuselée']
 function shaft55(){return forms55.indexOf(wandChoice.shaft)-1}
-// Centre et diamètre du bois à la jonction, sur les images de 120 px.
-const joints56=[[63,39],[61,40],[66,18],[64,34],[61,35],[64,35],[62,39],[65,36],[62,35],[67,40],[62,42],[62,41],[63,36],[61,39],[64,37],[62,42],[64,38],[64,36],[63,39],[62,42],[65,41],[60,36],[59,39],[61,35],[63,33],[64,34],[63,33],[63,35],[62,35],[61,40],[60,39],[65,36],[60,43],[64,36],[62,37],[61,35],[64,39],[64,39],[64,46],[64,33],[65,34],[61,37],[66,36],[65,34],[62,37]]
-const sockets58={"h0":[64,55,310],"h1":[66,46,310],"h2":[64,53,310],"h3":[66,47,310],"h4":[67,41,310],"h5":[65,46,310],"h6":[65,44,310],"h7":[65,43,310],"h8":[66,43,310],"h9":[65,47,310],"h10":[66,45,310],"h11":[67,42,310],"h12":[65,43,310],"h13":[67,43,310],"h14":[67,40,310],"h15":[68,41,310],"h16":[66,49,310],"h17":[65,45,310],"h18":[64,44,310],"h19":[67,43,310],"h20":[66,45,310],"h21":[65,42,310],"h22":[67,45,310],"h23":[65,45,310],"h24":[65,45,310],"h25":[66,44,310],"h26":[65,46,310],"h27":[66,42,310],"h28":[65,34,310],"h29":[67,49,310],"h30":[64,42,310],"h31":[63,42,310],"h32":[65,43,310],"h33":[64,44,310],"h34":[63,40,310],"h35":[64,39,310],"h36":[66,43,310],"h37":[65,42,310],"h38":[65,41,310],"h39":[65,42,310],"h40":[65,40,310],"h41":[65,39,310],"h42":[60,42,310],"h43":[60,38,310],"h44":[60,66,310],"h45":[60,46,310],"h46":[60,50,310],"n0":[64,46,310],"n1":[61,48,310],"n2":[67,28,310],"n3":[66,39,310],"n4":[62,41,310],"n5":[66,38,310],"n6":[64,45,310],"n7":[66,43,310],"n8":[65,42,310],"n9":[69,55,310],"n10":[64,48,310],"n11":[63,53,310],"n12":[63,44,310],"n13":[66,46,310],"n14":[64,47,310],"n15":[64,47,310],"n16":[63,46,310],"n17":[63,46,310],"n18":[63,47,310],"n19":[65,44,310],"n20":[65,53,310],"n21":[62,45,310],"n22":[60,44,310],"n23":[63,45,310],"n24":[62,52,310],"n25":[65,44,310],"n26":[64,46,310],"n27":[64,54,310],"n28":[64,50,310],"n29":[61,56,310],"n30":[66,45,310],"n31":[66,44,310],"n32":[62,45,310],"n33":[65,42,310],"n34":[64,45,310],"n35":[65,47,310],"n36":[63,48,310],"n37":[68,51,310],"n38":[65,63,310],"n39":[63,44,310],"n40":[66,41,310],"n41":[64,45,310],"n42":[66,47,310],"n43":[65,42,310],"n44":[63,49,310],"h47":[60.5,53,310],"h48":[60.5,43,310],"h49":[52.5,75,310]}
-function gripKey58(){const h=grips.indexOf(wandChoice.handle);return h?'h'+(h-1):'n'+timbers.indexOf(wandChoice.wood)}
-// Les 45 tiges d'une finition voyagent dans un seul fichier, chargé quand on la choisit
+// Mesures des images V64, en part de leur hauteur ou de leur largeur. Poignées : centre et diamètre du bout, marge à gauche.
+const grips64=[[0.4844,0.4537,0.0404],[0.4888,0.3825,0.0404],[0.4831,0.4587,0.0413],[0.4738,0.32,0.0404],[0.4838,0.3325,0.0404],[0.4863,0.3225,0.0413],[0.4994,0.2687,0.0404],[0.4944,0.2762,0.0404],[0.4994,0.2888,0.0404],[0.4738,0.3175,0.0404],[0.4662,0.3325,0.0404],[0.5056,0.3362,0.0404],[0.4944,0.3488,0.0404],[0.5,0.395,0.0404],[0.5381,0.3987,0.0404],[0.475,0.3675,0.0404],[0.4869,0.3563,0.0404],[0.4875,0.36,0.0413],[0.5038,0.3725,0.0404],[0.5088,0.3625,0.0413],[0.4863,0.38,0.0404],[0.48,0.31,0.0404],[0.5031,0.3088,0.0404],[0.475,0.335,0.0404],[0.5031,0.3237,0.0413],[0.4738,0.3225,0.0404],[0.5525,0.2775,0.0404],[0.4956,0.3038,0.0404],[0.4931,0.3088,0.0404],[0.4931,0.4088,0.0404],[0.5138,0.29,0.0404],[0.5069,0.2712,0.0404],[0.485,0.27,0.0404],[0.4713,0.2975,0.0404],[0.4806,0.2863,0.0404],[0.5025,0.29,0.0404],[0.4788,0.3225,0.0404],[0.5,0.32,0.0404],[0.4863,0.3175,0.0404],[0.4863,0.3225,0.0404],[0.4963,0.3125,0.0404],[0.4813,0.3125,0.0404],[0.4975,0.3183,0.0564],[0.5008,0.295,0.0449],[0.5017,0.5633,0.0487],[0.5017,0.3533,0.0462],[0.4992,0.3583,0.0436],[0.5058,0.3783,0.0474],[0.505,0.3367,0.0474],[0.4367,0.64,0.0462],[0.4969,0.2938,0.0404],[0.4969,0.3212,0.0404],[0.5194,0.3362,0.0404],[0.4944,0.2988,0.0404],[0.4881,0.3088,0.0413],[0.5744,0.3137,0.0404],[0.4931,0.2963,0.0404],[0.4925,0.3025,0.0404],[0.5081,0.3237,0.0404],[0.5044,0.3312,0.0413],[0.4988,0.3325,0.0404],[0.4956,0.3162,0.0413],[0.4994,0.3588,0.0413],[0.5012,0.335,0.0404],[0.5025,0.3825,0.0413],[0.495,0.32,0.0404],[0.4938,0.3275,0.0404],[0.4975,0.315,0.0404],[0.4963,0.3325,0.0404]]
+// Tiges : hauteur de la pointe, par bois pour la tige d'origine, par finition pour les autres. Bout à 0,969, centre à 0,5.
+const tips64=[[0.4976,0.5054,0.4932,0.5078,0.5088,0.5024,0.5166,0.5,0.5078,0.4946,0.5195,0.5161,0.5122,0.5151,0.5156,0.5098,0.5146,0.5171,0.52,0.5176,0.4902,0.5078,0.5015,0.5078,0.5054,0.5059,0.5127,0.5,0.5063,0.5059,0.4946,0.4966,0.5078,0.5063,0.5112,0.5098,0.5098,0.5024,0.5068,0.5078,0.4995,0.5015,0.4946,0.5088,0.5107],[0.5098,0.4971,0.5093,0.5068,0.5151]]
+function gripKey58(){const h=grips.indexOf(wandChoice.handle);return h?['h',h-1]:['n',timbers.indexOf(wandChoice.wood)]}
+const socket64=()=>{const [k,i]=gripKey58();return k==='n'?[.4994,.2762,.0404]:grips64[i]}
+// Les images : en ligne, un fichier par image (window.HD58). Dans la maquette, limitée en nombre de fichiers, elles voyagent par paquets de neuf.
+// Les vignettes sont toujours en paquets : un par sorte de poignée ou de tige.
 const packs58={},wait58='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#'
-window.pack58=(s,all)=>{
- packs58[s]=all.split(' ').map(x=>'data:image/webp;base64,'+x)
- document.querySelectorAll('img').forEach(img=>{const [a,b]=(img.getAttribute('src')||'').split(wait58);if(a===''&&b){const [f,w]=b.split('-');if(+f===s)img.src=packs58[s][w]}})
+const kind64=s=>s<0?'s':'f'+s
+window.pack58=(name,first,all)=>{
+ packs58[name]=Object.fromEntries(all.split(' ').map((x,i)=>[first+i,'data:image/webp;base64,'+x]))
+ document.querySelectorAll('img').forEach(img=>{const id=img.dataset.wait||((img.getAttribute('src')||'').split(wait58)[1]);if(!id)return;const [f,w]=id.split('.');if(f===name){img.src=packs58[f][w];delete img.dataset.wait}})
  if(rodStage.querySelector('canvas'))flexStep('flex')
 }
-// tiges0 à 4 : finitions de tige ; tiges5 : tige d'origine ; tiges6 : manche d'origine
-function wood58(w){const s=shaft55();return file58(s<0?5:s,w)}
-function file58(s,w){
- if(packs58[s])return packs58[s][w]
- if(packs58[s]===undefined){packs58[s]=null;const file=document.createElement('script');file.src='wands/tiges'+s+'.js';file.onerror=()=>{delete packs58[s]};document.head.append(file)}
- return wait58+s+'-'+w
+function pull64(name,i){
+ if(packs58[name])return packs58[name][i]
+ if(packs58[name]===undefined){packs58[name]=null;const file=document.createElement('script');file.src='wands/'+name+'.js';file.onerror=()=>{delete packs58[name]};document.head.append(file)}
+ return wait58+name+'.'+i
 }
-function fit56(){
- const shaft=shaft55(),width=Math.min(.265,Math.max(.185,sockets58[gripKey58()][1]*.62/120))
- if(shaft>=0)return [width*540/[119,118,117,126,117][shaft],0]
- 
- const [center,diameter]=joints56[timbers.indexOf(wandChoice.wood)]
- const scale=width*120/diameter
- return [scale,(.5-center/120)*scale]
-}
+const mini64=(kind,i)=>pull64('mini-'+kind,i)
+const big64=(kind,i)=>window.HD58?'wands/'+(kind[0]==='f'?'wood58/'+kind[1]+'-':kind)+i+'.webp':pull64(kind+'-'+Math.floor(i/9),i)
+// pendant qu'un paquet arrive, l'image précédente reste en place
+function put64(img,src){const id=src.split(wait58)[1];if(id&&img.getAttribute('src')){img.dataset.wait=id;return}delete img.dataset.wait;if(img.getAttribute('src')!==src)img.src=src}
+// la tige garde ses proportions ; sur le manche naturel, sans bague, elle en reprend l'épaisseur
+function fit56(){return [(gripKey58()[0]==='n'?.274:Math.min(.258,socket64()[1]*.86))/(shaft55()<0?.2207:.225),0]}
 function wandTip54(){
- const [x,y]=shaft55()>=0?[.949,[.507,.506,.504,.511,.502][shaft55()]]:tipMap[timbers.indexOf(wandChoice.wood)]
- const [scale,shift]=fit56()
- return [x,.5+shift+(y-.5)*scale]
+ const s=shaft55(),y=s<0?tips64[0][timbers.indexOf(wandChoice.wood)]:tips64[1][s]
+ return [.9688,.5+(y-.5)*fit56()[0]]
 }
 wandChoice.shaft=forms55[0]
 wandData.handle.values=grips
@@ -56,11 +73,10 @@ Object.assign(wandChoice,{handle:'Souveraine',wood:'Ébène'})
 const rodStage=document.querySelector('.wand-object')
 rodStage.className='artifact'
 rodStage.innerHTML='<div class="rod"><img alt=""><img alt=""><i></i></div><strong></strong>'
-const gripInset={"h0":5.54,"h1":4.11,"h10":3.95,"h11":3.68,"h12":3.8,"h13":3.57,"h14":3.42,"h15":3.65,"h16":3.68,"h17":3.53,"h18":3.76,"h19":3.53,"h2":5.66,"h20":4.01,"h21":3.79,"h22":3.15,"h23":3.53,"h24":3.01,"h25":3.69,"h26":2.81,"h27":2.18,"h28":2.96,"h29":4.24,"h3":3.63,"h30":4.85,"h31":3.79,"h32":5.97,"h33":4.51,"h34":4.04,"h35":4.25,"h36":5.96,"h37":5.38,"h38":6.33,"h39":6.18,"h4":3.71,"h40":5.91,"h41":6.65,"h5":4.01,"h6":2.98,"h7":3.76,"h8":3.47,"h9":3.67,"n0":6.17,"n1":6.04,"n10":5.83,"n11":5.58,"n12":4.31,"n13":4.44,"n14":4.56,"n15":4.31,"n16":4.18,"n17":4.44,"n18":4.44,"n19":4.18,"n2":5.82,"n20":4.44,"n21":5.58,"n22":5.45,"n23":5.83,"n24":6.08,"n25":5.32,"n26":5.7,"n27":6.72,"n28":6.08,"n29":5.96,"n3":6.08,"n30":5.83,"n31":5.45,"n32":5.32,"n33":6.08,"n34":5.58,"n35":5.58,"n36":5.58,"n37":5.96,"n38":5.96,"n39":6.08,"n4":5.83,"n40":6.08,"n41":5.96,"n42":5.58,"n43":5.58,"n44":5.45,"n5":5.83,"n6":6.08,"n7":5.96,"n8":6.08,"n9":5.7,"h47":1.6615384615384616,"h48":1.6615384615384616,"h49":1.6615384615384616}
 function paintWand(){
- const w=timbers.indexOf(wandChoice.wood),h=grips.indexOf(wandChoice.handle)
+ const w=timbers.indexOf(wandChoice.wood)
  const [tx,ty]=wandTip54()
- const key=gripKey58(), inset=(gripInset[key]??2)/36
+ const [kind,number]=gripKey58(),[center,,inset]=socket64()
  const delta=parseInt(wandChoice.length)-22,total=72+delta*1.1
  const grip=total*(.365-delta*.005)/(1-inset)
  const start=grip*inset,join=grip-.65,end=start+total,beam=(end-join)/tx
@@ -70,9 +86,9 @@ function paintWand(){
  spark.style.top=(ty*100)+'%'
  spark.style.transform='translate(-50%,-50%)'
  let [left,right]=rodStage.querySelectorAll('img')
- left.src=h?'wands/h'+(h-1)+'.webp':file58(6,w)
- left.style.transform='translateY('+((60-sockets58[key][0])/1.2)+'%)'
- right.src=wood58(w)
+ put64(left,big64(kind,number))
+ left.style.transform='translateY('+(.5-center)*100+'%)'
+ put64(right,big64(kind64(shaft55()),w))
  const [scale,shift]=fit56()
  right.style.transform='translateY('+shift*100+'%) scaleY('+scale+')'
 

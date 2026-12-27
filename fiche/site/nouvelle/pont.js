@@ -3,6 +3,7 @@
 const STAFF_SEUL = true // version de test : mettre false pour ouvrir à tous les joueurs
 const TOKEN = 'rv_fiche_jeton', FORUM = 'https://reveliorpg.forumactif.com/'
 const SCRIPTS = ['data.js', 'cores.js', 'flex.js', 'atelier.js', 'xviii.js', 'ollivander.js'], PAGE = ['registre.js', 'patron.js']
+window.HD58 = true // les baguettes en ligne : un fichier par image
 const token = () => { try { return localStorage.getItem(TOKEN) } catch { return memo } }
 let memo = null
 const setToken = t => { memo = t; try { t ? localStorage.setItem(TOKEN, t) : localStorage.removeItem(TOKEN) } catch {} }

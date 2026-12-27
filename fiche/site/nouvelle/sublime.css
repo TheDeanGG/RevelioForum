@@ -652,10 +652,13 @@ body:has(#patronus.active) .topbar{background:none!important;border-color:transp
 .rod img:first-child{width:var(--grip58)}
 .rod img+img{left:var(--join58);width:var(--beam58);transition:width .25s,left .25s}
 .rod canvas{left:var(--join58)!important;width:var(--canvas58)!important}
-.w46-forms{flex:none;display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 6px}
-.w46-forms button{cursor:pointer;min-height:44px;padding:0;border:0;background:none;color:#c9bea8;font:400 14.5px/1 var(--body);transition:color .2s}
-.w46-forms button:hover{color:#fff3dc}
-.w46-forms button[aria-pressed=true]{color:#ffe3a2;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+.w46-forms{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid rgba(217,179,106,.24)}
+.w46-forms button{cursor:pointer;display:grid;gap:7px;min-height:52px;padding:8px 0 7px;border:0;background:none;color:#c9bea8;font:400 14.5px/1.2 var(--body);text-align:left;transition:color .2s}
+.w46-forms img{display:block;width:100%;height:18px;object-fit:cover;object-position:left;border-radius:3px;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent);opacity:.72;transition:opacity .2s}
+.w46-forms button:hover{color:#fff3dc}.w46-forms button:is(:hover,[aria-pressed=true]) img{opacity:1}
+@media(min-width:901px) and (max-width:1199px){.w46-forms{margin-top:34px}}
+@media(min-width:1200px){.w46-forms{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px}.w46-forms button{font-size:13.5px}}
+.w46-forms button[aria-pressed=true]{color:#ffe3a2;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
 .shelves46{display:flex;flex-wrap:wrap;gap:0 26px;margin:-10px 0 16px}
 .shelves46 button{cursor:pointer;min-height:44px;padding:0;border:0;background:none;color:#c9bea8;font:400 15px/1 Poppins,sans-serif;transition:color .2s}
 .shelves46 button:hover{color:#fff3dc}

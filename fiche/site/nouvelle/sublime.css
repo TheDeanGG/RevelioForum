@@ -344,7 +344,9 @@ body:has(#wand.active):before{background:linear-gradient(90deg,rgba(6,7,8,.94) 0
 .w46-air{position:relative;flex:1;min-height:0}
 #wand .w46-air .artifact{position:absolute;inset:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;margin:0;overflow:visible;container-type:normal}
 #wand .w46-air .artifact :is(strong,.tryFlex,.orrery){display:none}
-#wand .w46-air .artifact .rod{width:130%;margin-inline:-15%;transform:rotate(-25deg) translateX(var(--balance));filter:drop-shadow(0 34px 22px rgba(0,0,0,.75));animation:w46float 8s ease-in-out infinite}
+#wand .w46-air .artifact .rod{width:130%;margin-inline:-15%;transform:rotate(-25deg) translateX(var(--balance));animation:w46float 8s ease-in-out infinite}
+/* l'ombre est sur les images : sur la baguette entière, l'éclat animé la ferait recalculer à chaque image */
+#wand .w46-air .rod img{filter:drop-shadow(8px 22px 14px rgba(0,0,0,.6))}
 @keyframes w46float{50%{translate:0 -9px}}
 #wand .w46-air .rod i{width:15%;transform-origin:0 0;box-shadow:none;z-index:3;filter:none;background:radial-gradient(closest-side,#fff 0 5%,var(--spark) 12%,color-mix(in srgb,var(--spark) 44%,transparent) 25%,color-mix(in srgb,var(--spark) 14%,transparent) 55%,transparent);animation:w46glow 3.4s ease-in-out infinite alternate}
 @keyframes w46glow{from{opacity:.85}to{opacity:1;scale:1.14}}
@@ -405,8 +407,9 @@ body:has(#wand.active):before{background:linear-gradient(90deg,rgba(6,7,8,.94) 0
 .w46-tray button>span:last-child{display:block;font:500 14.5px/1.25 var(--body)}
 .w46-img{display:block;position:relative;height:62px;margin-bottom:6px}
 .w46-img img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(0,0,0,.6));transition:transform .35s var(--sb-ease)}
-.w46-tray1 .w46-img{height:44px}.w46-tray1 .w46-img img{object-fit:cover;object-position:left}
+.w46-tray1 .w46-img{height:44px;overflow:hidden}.w46-tray1 .w46-img img{position:absolute;left:0;top:50%;height:360%;width:auto;max-width:none;translate:0 -50%}
 .w46-tray button:hover img{transform:scale(1.08) rotate(-6deg)}
+.w46-tray1 button:hover img{transform:none;filter:brightness(1.15)}
 .w46-tray button:hover{color:#fff3dc}
 .w46-tray button[aria-pressed=true]{background:radial-gradient(closest-side,rgba(240,195,110,.38),transparent);color:#ffe3a2}
 /* cœurs : une main de cartes */
@@ -654,7 +657,8 @@ body:has(#patronus.active) .topbar{background:none!important;border-color:transp
 .rod canvas{left:var(--join58)!important;width:var(--canvas58)!important}
 .w46-forms{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid rgba(217,179,106,.24)}
 .w46-forms button{cursor:pointer;display:grid;gap:7px;min-height:52px;padding:8px 0 7px;border:0;background:none;color:#c9bea8;font:400 14.5px/1.2 var(--body);text-align:left;transition:color .2s}
-.w46-forms img{display:block;width:100%;height:18px;object-fit:cover;object-position:left;border-radius:3px;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent);opacity:.72;transition:opacity .2s}
+.w46-forms img{display:block;width:100%;height:18px;object-fit:cover;object-position:left 50%;border-radius:3px;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent);opacity:.72;transition:opacity .2s}
+.w46-forms button:first-child img{transform:scaleY(3.4)}
 .w46-forms button:hover{color:#fff3dc}.w46-forms button:is(:hover,[aria-pressed=true]) img{opacity:1}
 @media(min-width:901px) and (max-width:1199px){.w46-forms{margin-top:34px}}
 @media(min-width:1200px){.w46-forms{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px}.w46-forms button{font-size:13.5px}}

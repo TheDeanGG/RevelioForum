@@ -164,7 +164,7 @@ const foot = quit => {
 }
 let entered = false
 async function enter() {
-  if (DEMO) return leave()
+  if (DEMO) { try { localStorage.setItem('revelio.porte', '1') } catch {} return leave() }
   const me = await call('GET', '/moi'); if (me.temporaire) return door('renew', 'Ton mot de passe est provisoire. Choisis le tien, dix caractères au moins.')
   PONT.me = String(me.uid); PONT.staff = me.staff; PONT.folk = [{ id: PONT.me, pseudo: me.pseudo }]
   if (STAFF_SEUL && !me.staff) return door('closed', 'Cette nouvelle fiche est en cours d’essai par le staff. La tienne t’attend toujours sur le forum.')
@@ -183,9 +183,9 @@ async function enter() {
   if (PONT.first.db.solde == null) notify('Le forum ne répond pas : ton solde s’affichera plus tard.', 1)
 }
 if (DEMO) {
-  const out = () => door('login')
+  const out = () => { try { localStorage.removeItem('revelio.porte') } catch {} door('login') }
   el('button', 'Quitter', document.querySelector('.topbar .character-mini').parentElement, { type: 'button', className: 'out51', onclick: out })
   foot(out)
-  door('login')
+  try { localStorage.getItem('revelio.porte') || door('login') } catch { door('login') }
 } else if (token()) { door('wait', 'Un instant…'); enter().catch(e => door('login', e.message)) } else door('login')
 })()

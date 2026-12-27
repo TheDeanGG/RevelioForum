@@ -46,7 +46,8 @@ const packs58={},wait58='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAA
 const kind64=s=>s<0?'s':'f'+s
 window.pack58=(name,first,all)=>{
  packs58[name]=Object.fromEntries(all.split(' ').map((x,i)=>[first+i,'data:image/webp;base64,'+x]))
- document.querySelectorAll('img').forEach(img=>{const id=img.dataset.wait||((img.getAttribute('src')||'').split(wait58)[1]);if(!id)return;const [f,w]=id.split('.');if(f===name){img.src=packs58[f][w];delete img.dataset.wait}})
+ const tag=wait58+name+'.'
+ document.querySelectorAll('img').forEach(img=>{const want=img.dataset.want||'',src=img.getAttribute('src')||'';if(src.startsWith(tag))img.src=packs58[name][src.slice(tag.length)];if(want.startsWith(tag)){img.src=packs58[name][want.slice(tag.length)];delete img.dataset.want}})
  if(rodStage.querySelector('canvas'))flexStep('flex')
 }
 function pull64(name,i){
@@ -56,8 +57,16 @@ function pull64(name,i){
 }
 const mini64=(kind,i)=>pull64('mini-'+kind,i)
 const big64=(kind,i)=>window.HD58?'wands/'+(kind[0]==='f'?'wood58/'+kind[1]+'-':kind)+i+'.webp':pull64(kind+'-'+Math.floor(i/9),i)
-// pendant qu'un paquet arrive, l'image précédente reste en place
-function put64(img,src){const id=src.split(wait58)[1];if(id&&img.getAttribute('src')){img.dataset.wait=id;return}delete img.dataset.wait;if(img.getAttribute('src')!==src)img.src=src}
+// la vignette s'affiche tout de suite, l'image nette la remplace dès qu'elle arrive
+const ready64=new Set()
+function land64(want,src){document.querySelectorAll('img').forEach(x=>{if(x.dataset.want===want){x.src=src;delete x.dataset.want}});if(rodStage.querySelector('canvas'))flexStep('flex')}
+function put64(img,kind,i){
+ const src=big64(kind,i),late=src.startsWith(wait58)||window.HD58&&!ready64.has(src)
+ if(!late){delete img.dataset.want;if(img.getAttribute('src')!==src)img.src=src;return}
+ if(img.dataset.want===src)return
+ img.dataset.want=src;const small=mini64(kind,i);if(!small.startsWith(wait58)||!img.getAttribute('src'))img.src=small
+ if(window.HD58){const big=new Image();big.onload=()=>{ready64.add(src);land64(src,src)};big.src=src}
+}
 // la tige garde ses proportions ; sur le manche naturel, sans bague, elle en reprend l'épaisseur
 function fit56(){return [(gripKey58()[0]==='n'?.274:Math.min(.258,socket64()[1]*.86))/(shaft55()<0?.2207:.225),0]}
 function wandTip54(){
@@ -86,9 +95,9 @@ function paintWand(){
  spark.style.top=(ty*100)+'%'
  spark.style.transform='translate(-50%,-50%)'
  let [left,right]=rodStage.querySelectorAll('img')
- put64(left,big64(kind,number))
+ put64(left,kind,number)
  left.style.transform='translateY('+(.5-center)*100+'%)'
- put64(right,big64(kind64(shaft55()),w))
+ put64(right,kind64(shaft55()),w)
  const [scale,shift]=fit56()
  right.style.transform='translateY('+shift*100+'%) scaleY('+scale+')'
 

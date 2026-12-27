@@ -857,7 +857,7 @@ window.sealedRod46=other=>{
  const look=db.wand||other;if(!look)return null
  const keep={...w},core=currentCore;Object.assign(w,look46(look));currentCore=arcana.findIndex(a=>a[0]===w.core);paintWand()
  const box=document.createElement('div'),rod=rodStage.querySelector('.rod').cloneNode(true),tip=rod.querySelector('i')
- box.style.cssText=rodStage.style.cssText;rod.querySelector('canvas')?.remove();rod.querySelectorAll('img').forEach(x=>{x.style.visibility='';if(x.dataset.wait){x.src=wait58+x.dataset.wait;delete x.dataset.wait}})
+ box.style.cssText=rodStage.style.cssText;rod.querySelector('canvas')?.remove();rod.querySelectorAll('img').forEach(x=>{x.style.visibility='';if(x.dataset.want){x.src=x.dataset.want;delete x.dataset.want}})
  box.dataset.x=parseFloat(tip.style.left);box.dataset.y=parseFloat(tip.style.top);tip.remove();box.append(rod);Object.assign(w,keep);currentCore=core;return box
 }
 let focusSpell
@@ -1031,7 +1031,7 @@ function welcome(){
  $('.w46-air').append(rodStage)
  const looks=[{handle:'Vanité',wood:'Acajou',length:'34 cm',k:3},{handle:'Souveraine',wood:'Pommier',length:'31 cm',k:0}]
  ;[['La baguette me choisit','Sept questions, puis une proposition que tu peux encore modifier.',()=>{answers=[];quiz()}],
- ['Je compose ma baguette','50 poignées ornementales, 45 bois, 6 finitions, 12 cœurs. Chaque détail est à toi.',()=>{mode='free';atelier(0)}]].forEach(([title,text,go],i)=>{
+ ['Je compose ma baguette','69 poignées ornementales, 45 bois, 6 finitions, 12 cœurs. Chaque détail est à toi.',()=>{mode='free';atelier(0)}]].forEach(([title,text,go],i)=>{
  const b=btn('',go,'w46-way');b.innerHTML='<strong>'+title+'</strong><span>'+text+'</span>'
  let shown=()=>{if($('.w46-ways').dataset.on===String(i))return;$('.w46-ways').dataset.on=i;display46(looks[i]);swap46()}
  b.onpointerenter=b.onfocus=shown
@@ -1261,6 +1261,7 @@ function atelier(k,focus){
  const row=document.createElement('div');row.className='w46-forms';row.setAttribute('role','group');row.setAttribute('aria-label','Finition de la tige')
  forms55.forEach(name=>{const b=btn(name,()=>{w.shaft=name;for(const x of row.children)x.setAttribute('aria-pressed',String(x===b));tray.querySelectorAll('img').forEach((img,i)=>img.src=mini64(kind64(shaft55()),i));update();swap46()});b.setAttribute('aria-pressed',String(name===w.shaft));b.insertAdjacentHTML('afterbegin','<img alt="">');row.append(b)})
  const looks=()=>[...row.children].forEach((b,i)=>b.firstChild.src=i?mini64('form',i-1):mini64('s',timbers.indexOf(w.wood)));looks()
+ ;['s','f0','f1','f2','f3','f4'].forEach((x,i)=>setTimeout(()=>mini64(x,0),800+i*500)) // les autres finitions d'avance
  pickBox.append(row);birthInput(pickBox)
  }
  pickBox.append(tray)

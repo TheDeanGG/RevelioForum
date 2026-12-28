@@ -1,6 +1,6 @@
 /* Relie la fiche au serveur : connexion, lecture et écriture. Les autres scripts lisent window.PONT ; sans lui ils tournent en démonstration. */
 (() => {
-const STAFF_SEUL = true // version de test : mettre false pour ouvrir à tous les joueurs
+const STAFF_SEUL = false // true ferme la page aux joueurs (staff seulement)
 const TOKEN = 'rv_fiche_jeton', FORUM = 'https://reveliorpg.forumactif.com/'
 const SCRIPTS = ['data.js', 'cores.js', 'flex.js', 'atelier.js', 'xviii.js', 'ollivander.js'], PAGE = ['registre.js', 'patron.js']
 const DEMO = window.DEMO51 // la maquette : tout s'ouvre, rien n'est envoyé

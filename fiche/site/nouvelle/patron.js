@@ -185,7 +185,7 @@ function tell(){
  h.classList.toggle('long',name.length>16);h.classList.toggle('short',name.length<9)
  story.textContent=scenes[animals.indexOf(chosen)]
  caption.querySelector('.p46-ring').style.setProperty('--v',Math.max(.03,pct/100));caption.querySelector('.p46-ring b').innerHTML=pct+'<i>%</i>'
- caption.querySelector('.p46-rare strong').textContent='Patronus '+rarity;caption.querySelector('.p46-rare small').textContent=ODDS[rarity]+'. Invoqué le '+stamp+'.'
+ caption.querySelector('.p46-rare strong').textContent='Patronus '+rarity;caption.querySelector('.p46-rare small').textContent=ODDS[rarity]+(stamp?'. Invoqué le '+stamp+'.':'.')
  mini.innerHTML='<img alt="" src="patronus/'+file+'"><div><small>Patronus</small><strong>'+name+'</strong><small>'+rarity+'</small></div>'
  event.hidden=false;event.innerHTML='<time></time><h3>Patronus invoqué</h3><p>'+name+' · '+rarity+'</p>';event.querySelector('time').textContent=stamp
  window.rememberSpirit(name,rarity,stamp)
@@ -211,7 +211,7 @@ async function cast(){
  try{const r=await PONT.spirit();chosen=animals.find(a=>a[1]===r.patronus);if(!chosen)throw Error('Ce Patronus n’a pas encore son image.');stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})}catch(e){view.classList.remove('casting');chosen=null;song(0,.9);return notify(e.message,1)}
  }
  if(!chosen){
- chosen=draw();stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})
+ chosen=window.destined46?.()||draw();stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})
  try{localStorage.setItem(key,JSON.stringify({id:chosen[0],date:stamp}))}catch{}
  }
  load(chosen[0]);load('biche.webp')

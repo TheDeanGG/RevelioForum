@@ -136,6 +136,7 @@ function identity49(){
  const f4=door('mem','history','Pensine',n+(n>1?' souvenirs':' souvenir'),'',mine?'Plonger dans la Pensine':'Voir ses souvenirs'),i4=el('img','',null,f4);i4.alt='';i4.src='pensine.webp'
  if(life?.motto){const end=el('footer','i49-end',null,root);el('p','',life.motto,end)}
 }
+window.destined46=()=>{const a=db.destined&&animals.find(x=>x[1]===db.destined);delete db.destined;return a}
 /* ===== Espace staff : la liste au milieu, l'intervention à droite, rien ne s'applique sans motif ni confirmation ===== */
 const HEAD48=[['Le coffre du personnage','Les Gallions','gemino'],['Le savoir du personnage','Les sortilèges','lumos-maxima'],['Le cabinet du personnage','Les objets','accio'],['Les rituels du personnage','Les rituels','spero-patronum-patronus'],['La mémoire du staff','Le journal','aparecium'],['Tous les personnages','Les fiches','homenum-revelio']]
 const TABS48=['Gallions','Sorts','Objets','Rituels','Journal','Fiches'],OPS48=[['Créditer','Débiter'],['Attribuer','Retirer'],['Ajouter','Retirer'],0,0,['Toutes','Avec fiche','Sans fiche']]
@@ -153,7 +154,7 @@ function details51(x,field){
  return ()=>Object.fromEntries(Object.entries(get).map(([k,g])=>[k,g()]))
 }
 function manage(page=0){
- Object.assign(s48,{page,op:0,pick:null,n:page===0?100:1,why:'',q:'',fam:'',step:'form',done:null})
+ Object.assign(s48,{page,op:0,pick:null,n:page===0?100:1,why:'',q:'',fam:'',step:'form',done:null,hush:false,secret:false})
  if(P){OPS48[5]=0;P.fill().then(n=>{if(n&&panel.open&&s48.page===5&&!s48.pick)draw()},tell)}
  const [over,name48,art]=HEAD48[page],who=sheet48(at48)
  panel.innerHTML=`<header><img class="s48-hero" src="peints/${art}.webp" alt=""><div><small></small><h2>${name48}</h2></div><button class="s48-who" type="button"><i class="s50-mini"><img alt=""></i><span><b></b><small>Changer de personnage</small></span></button><button class="x46-close" type="button" aria-label="Fermer">×</button></header>
@@ -183,7 +184,7 @@ function manage(page=0){
  if((page===0||page===2)&&!(Number.isInteger(s48.n)&&s48.n>=1&&s48.n<=999999))return {error:'Saisis un entier entre 1 et 999 999.'}
  if(page===0){
  if(balance+n<0)return {error:'Le débit dépasse le solde de la fiche.'}
- return {from:balance+' G',to:balance+n+' G',call:m=>P.post('/admin/fiches/'+at48+'/registre',{type:n>0?'gain':'depense',montant:Math.abs(n),motif:m}),detail:(n>0?'+':'')+n+' G · '+balance+' → '+(balance+n)+' G',apply:()=>db.ledger.unshift({name:'Intervention du staff',amount:n,after:balance+n,date:date()})}
+ return {from:balance+' G',to:balance+n+' G',call:m=>P.post('/admin/fiches/'+at48+'/registre',{type:n>0?'gain':'depense',montant:Math.abs(n),motif:m,discret:s48.hush}),detail:(n>0?'+':'')+n+' G · '+balance+' → '+(balance+n)+' G',apply:()=>db.ledger.unshift({name:'Intervention du staff',amount:n,after:balance+n,date:date()})}
  }
  if(page===1){
  const x=spells[i]
@@ -195,19 +196,28 @@ function manage(page=0){
  if(qty+n<0)return {error:'La quantité demandée dépasse le stock.'}
  return {from:qty,to:qty+n,call:m=>n>0?P.post('/admin/fiches/'+at48+'/objets',{objet:good51[i],qte:n,source:'Offert',motif:m}):P.del('/admin/fiches/'+at48+'/objets/'+good51[i]+'?qte='+-n+'&motif='+encodeURIComponent(m)),detail:goods[i][0]+' · '+qty+' → '+(qty+n),apply:()=>{db.items[i]=qty+n}}
  }
- if(i===0)return {from:'Scellée',to:'À composer',note:'La composition redevient modifiable.',call:m=>P.put(at48,{baguette_choisie:0,motif:m}),detail:'Baguette · '+Object.values(db.wand).join(' · ')+' → composition modifiable',apply:()=>{Object.assign(w,db.wand);delete db.wand;delete db.sealed;mode='free';step=0}}
+ if(i===0)return {from:'Scellée',to:'À composer',note:'La composition redevient modifiable.',call:m=>P.put(at48,{baguette_choisie:0,motif:m,discret:s48.hush}),detail:'Baguette · '+Object.values(db.wand).join(' · ')+' → composition modifiable',apply:()=>{if(s48.hush)erase('Baguette scellée');Object.assign(w,db.wand);delete db.wand;delete db.sealed;mode='free';step=0}}
  if(i===2){
  const v=s48.wand,say=x=>[x.handle,x.wood,x.shaft&&x.shaft!==forms55[0]?'tige '+x.shaft.toLowerCase():'',x.core,x.flex,x.length].filter(Boolean).join(', ')
  if(db.wand&&!db.wand.old&&say(look46(db.wand))===say(v))return {error:'C’est déjà sa baguette. Change au moins une partie.'}
- return {from:db.wand?say(look46(db.wand)):'Pas de baguette',to:say(v),note:'La baguette sera scellée tout de suite. Le personnage n’aura pas à passer chez Ollivander.',call:m=>P.post('/admin/fiches/'+at48+'/baguette',{...P.rod(v),motif:m}),detail:'Baguette attribuée · '+say(v),apply:()=>{db.wand={...v};db.sealed=date();log('Baguette scellée',say(v))}}
+ return {from:db.wand?say(look46(db.wand)):'Pas de baguette',to:say(v),note:'La baguette sera scellée tout de suite. Le personnage n’aura pas à passer chez Ollivander.',call:m=>P.post('/admin/fiches/'+at48+'/baguette',{...P.rod(v),motif:m,discret:s48.hush}),detail:'Baguette attribuée · '+say(v),apply:()=>{db.wand={...v};db.sealed=date();trace('Baguette scellée',say(v))}}
  }
  if(i===3){
  const a=s48.beast;if(!a)return {error:'Choisis un animal dans la liste.'}
+ if(s48.secret){
+ if(a[1]===db.destined)return {error:'Ce Patronus est déjà préparé.'}
+ return {from:db.spirit||(db.destined?'Préparé : '+db.destined:'Tirage au sort'),to:'Secret : '+a[1],note:(db.spirit?'Le rituel se rouvre. ':'')+'Le personnage ne voit rien. Il fera son rituel comme les autres et découvrira cet animal.'+(db.known.includes(pat.id)?'':' Il lui faudra d’abord apprendre Spero Patronum.'),call:m=>P.post('/admin/fiches/'+at48+'/patronus',{patronus:a[1],secret:true,motif:m,discret:s48.hush}),detail:'Patronus préparé en secret · '+a[1],apply:()=>{if(db.spirit){if(s48.hush)erase('Première invocation');delete db.spirit;localStorage.removeItem(spiritKey)}db.destined=a[1]}}
+ }
  if(a[1]===db.spirit)return {error:'C’est déjà son Patronus.'}
- return {from:db.spirit||'Non révélé',to:a[1],note:'Le Patronus sera révélé tout de suite, sans tirage.'+(db.known.includes(pat.id)?'':' Le sort Spero Patronum reste à apprendre.'),call:m=>P.post('/admin/fiches/'+at48+'/patronus',{patronus:a[1],motif:m}),detail:'Patronus attribué · '+a[1],apply:()=>{db.spirit=a[1];db.spiritDay=date();localStorage.setItem(spiritKey,JSON.stringify({id:a[0],date:db.spiritDay}));log('Première invocation',a[1]+' · '+a[2])}}
+ return {from:db.spirit||'Non révélé',to:a[1],note:'Le Patronus sera révélé tout de suite, sans tirage.'+(db.known.includes(pat.id)?'':' Le sort Spero Patronum reste à apprendre.'),call:m=>P.post('/admin/fiches/'+at48+'/patronus',{patronus:a[1],motif:m,discret:s48.hush}),detail:'Patronus attribué · '+a[1],apply:()=>{db.spirit=a[1];db.spiritDay=date();localStorage.setItem(spiritKey,JSON.stringify({id:a[0],date:db.spiritDay}));delete db.destined;trace('Première invocation',a[1]+' · '+a[2])}}
  }
- return {from:db.spirit,to:'Non révélé',note:'Le sort reste appris. Le prochain rituel fera un nouveau tirage.',call:m=>P.put(at48,{patronus_choisi:0,patronus:null,motif:m}),detail:'Patronus · '+db.spirit+' → non révélé. Le sort reste appris. Le prochain rituel fera un nouveau tirage.',apply:()=>{delete db.spirit;localStorage.removeItem(spiritKey)}}
+ if(i===4)return {from:'Préparé : '+db.destined,to:'Tirage au sort',note:'Le prochain rituel redeviendra un vrai tirage.',call:m=>P.post('/admin/fiches/'+at48+'/patronus',{patronus:null,secret:true,motif:m}),detail:'Patronus préparé annulé',apply:()=>{delete db.destined}
  }
+ return {from:db.spirit,to:'Non révélé',note:'Le sort reste appris. Le prochain rituel fera un nouveau tirage.',call:m=>P.put(at48,{patronus_choisi:0,patronus:null,motif:m,discret:s48.hush}),detail:'Patronus · '+db.spirit+' → non révélé. Le sort reste appris. Le prochain rituel fera un nouveau tirage.',apply:()=>{if(s48.hush)erase('Première invocation');delete db.spirit;localStorage.removeItem(spiritKey)}}
+ }
+ /* en démonstration : un changement discret corrige le souvenir en place, ou n'en crée aucun */
+ const erase=name=>{const i=db.events.findIndex(e=>e.name===name);if(i>=0)db.events.splice(i,1)}
+ const trace=(name,desc)=>{const old=db.events.find(e=>e.name===name);if(!s48.hush)log(name,desc);else if(old)old.desc=desc}
  async function commit(p){
  if(P){
  const old=db.wand;act.querySelectorAll('button').forEach(b=>b.disabled=true)
@@ -217,24 +227,26 @@ function manage(page=0){
  const old=JSON.stringify(db),oldSpirit=read(spiritKey)
  try{
  if(JSON.stringify(read(key))!==old)throw Error('conflict')
- p.apply()
- ;(db.audit??=[]).unshift({detail:p.detail,reason:s48.why.trim(),when:new Date().toLocaleString('fr-FR')})
- log('Staff · '+TABS48[page],p.detail)
+ const id=Date.now(),was=[db.events.length,db.ledger.length];p.apply()
+ if(page===0)log('Staff · '+TABS48[page],p.detail)
+ for(const x of [...db.events.slice(0,Math.max(0,db.events.length-was[0])),...db.ledger.slice(0,db.ledger.length-was[1])])x.aid=id
+ ;(db.audit??=[]).unshift({id:page===0||page===3&&(s48.pick===2||s48.pick===3&&!s48.secret)?id:null,quiet:!!s48.hush,detail:p.detail,reason:s48.why.trim(),when:new Date().toLocaleString('fr-FR')})
  localStorage.setItem(key,JSON.stringify(db))
  }catch(err){
  db=JSON.parse(old);if(oldSpirit)try{localStorage.setItem(spiritKey,JSON.stringify(oldSpirit))}catch{}
  s48.step='failed';return panelAct()
  }}
- if(page===3&&s48.pick%2)window.seatSpirit46(spiritKey)
- const view=['bank','grimoire','inventory',s48.pick%2?'patronus':'wand'][page],x=page===1&&s48.op===0?spells[s48.pick]:null
+ if(page===3&&[1,3,4].includes(s48.pick))window.seatSpirit46(spiritKey)
+ const view=['bank','grimoire','inventory',[1,3,4].includes(s48.pick)?'patronus':'wand'][page],x=page===1&&s48.op===0?spells[s48.pick]:null
  stats();if(at48===seen48)showView(view)
- Object.assign(s48,{step:'done',done:{...p,view,x,name:title()},pick:null,why:'',q:'',n:page===0?100:1})
+ Object.assign(s48,{step:'done',done:{...p,view,x,name:title()},pick:null,why:'',q:'',hush:false,secret:false,n:page===0?100:1})
  draw()
  }
- const title=()=>page===0?OPS48[0][s48.op]+' la fiche':page===1?spells[s48.pick].nom:page===2?goods[s48.pick][0]:['Rouvrir la baguette','Nouveau tirage du Patronus','Attribuer une baguette',s48.beast?s48.beast[1]:'Attribuer un Patronus'][s48.pick]
+ const title=()=>page===0?OPS48[0][s48.op]+' la fiche':page===1?spells[s48.pick].nom:page===2?goods[s48.pick][0]:['Rouvrir la baguette','Nouveau tirage du Patronus','Attribuer une baguette',s48.beast?s48.beast[1]:'Attribuer un Patronus','Annuler le Patronus préparé'][s48.pick]
 
  /* ----- la colonne de droite ----- */
  function change(p,parent){const c=el('div','s48-change',null,parent);for(const [k,v,cls] of [['Avant',p.from,''],['Après',p.to,'to']]){const d=el('div',cls,null,c);el('small','',k,d);el('b','',v,d)}if(p.note)el('p','s48-note',p.note,parent)}
+ const HUSH=[['Ne pas l’inscrire dans la Pensine','La Pensine n’en gardera aucune trace.'],['Effacer aussi l’ancien souvenir de la Pensine','L’ancien souvenir disparaîtra de la Pensine.']]
  function picture(parent){
  if(page===1){const f=el('div','s48-art',null,parent);f.append(paint46(spells[s48.pick]))}
  if(page===2){const f=el('div','s48-art item',null,parent),i=el('img','',null,f);i.alt='';i.src=goods[s48.pick][2]}
@@ -255,7 +267,7 @@ function manage(page=0){
  if(page&&s48.pick==null){el('p','s48-empty',page===3?'Attribue une baguette ou un Patronus précis'+(db.wand||db.spirit?', ou rouvre un rituel déjà accompli.':'.'):s48.op?'Choisis ce que tu veux retirer.':page===1?'Choisis le sort à attribuer.':'Choisis l’objet à ajouter.',act);return}
  if(st==='review'){
  const p=plan();el('small','s48-over','À confirmer',act);el('h3','',title(),act);if(p.error){s48.step='form';return panelAct()}
- change(p,act);el('small','s48-over','Motif',act);el('p','s48-why',s48.why.trim(),act)
+ change(p,act);if(s48.hush)el('p','s48-note',HUSH[+(page===3&&(s48.pick<2||!!s48.secret))][1],act);el('small','s48-over','Motif',act);el('p','s48-why',s48.why.trim(),act)
  const a=el('div','s48-btns',null,act),ok=btn('Confirmer',()=>commit(p),'x46-gold'),no=btn('Modifier',()=>{s48.step='form';panelAct()},'w46-link');ok.type=no.type='button';a.append(ok,no);ok.focus({preventScroll:true,focusVisible:false});return
  }
  if(page){const b=btn(page===1?'Changer de sort':page===2?'Changer d’objet':'Retour aux rituels',()=>{if(page===3&&s48.beast&&innerWidth<=900)s48.beast=null;else s48.pick=null;draw()},'w46-link s48-back'+(page===3&&s48.pick>1?' s48-exit':''));b.type='button';act.append(b)}
@@ -269,6 +281,12 @@ function manage(page=0){
  const set=n=>{s48.n=Math.max(1,Math.min(999999,n||1));i.value=s48.n;refresh()};i.oninput=()=>{s48.n=Number(i.value);refresh()};l.append(less,i,more)
  }
  const box=el('div','s48-plan',null,act);box.setAttribute('role','status')
+ if(page===3&&s48.pick===3){
+ const g=el('div','s48-ops s48-when',null);act.insertBefore(g,box);g.setAttribute('role','group');g.setAttribute('aria-label','Quand le révéler')
+ ;['Révéler maintenant','Garder secret'].forEach((t,i)=>{const b=btn(t,()=>{s48.secret=!!i;s48.hush=false;panelAct()},'');b.type='button';b.setAttribute('aria-pressed',String(!!s48.secret===!!i));g.append(b)})
+ }
+ const past=page===3&&(s48.pick<2||s48.secret)
+ if(page===0||page===3&&s48.pick<4&&!(s48.secret&&!db.spirit)){const l=el('label','s48-check',null,act),c=el('input','',null,l);c.type='checkbox';c.checked=!!s48.hush;c.onchange=()=>{s48.hush=c.checked};el('span','',HUSH[+!!past][0],l)}
  const lab=el('label','','Motif',act),why=el('input','',null,lab);why.maxLength=180;why.minLength=2;why.required=true;why.placeholder='Ex. Récompense d’intrigue';why.value=s48.why
  why.oninput=()=>{s48.why=why.value;why.setCustomValidity('')}
  const go=el('button','x46-gold','Vérifier l’intervention',act)
@@ -341,7 +359,7 @@ function manage(page=0){
  const fill=()=>{
  grid.replaceChildren()
  for(const a of animals){if(!plain48(a[1]).includes(plain48(s48.q))||s48.fam&&a[2]!==s48.fam)continue
- const b=btn('',()=>{s48.beast=a;s48.step='form';mark();panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'s48-tile');b.dataset.i=a[0];const f=el('span','s48-thumb',null,b),m=el('img','',null,f);m.alt='';m.loading='lazy';m.src='patronus/'+a[0];el('strong','',a[1],b);el('small',a[1]===db.spirit?'have':'',a[1]===db.spirit?'Son Patronus':a[2][0].toUpperCase()+a[2].slice(1),b);grid.append(b)}
+ const b=btn('',()=>{s48.beast=a;s48.step='form';mark();panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'s48-tile');b.dataset.i=a[0];const f=el('span','s48-thumb',null,b),m=el('img','',null,f);m.alt='';m.loading='lazy';m.src='patronus/'+a[0];el('strong','',a[1],b);el('small',a[1]===db.spirit||a[1]===db.destined?'have':'',a[1]===db.spirit?'Son Patronus':a[1]===db.destined?'Préparé en secret':a[2][0].toUpperCase()+a[2].slice(1),b);grid.append(b)}
  if(!grid.children.length)el('p','s48-empty','Aucun animal ne correspond.',grid);mark()
  }
  q.oninput=()=>{s48.q=q.value;fill()};sel.onchange=()=>{s48.fam=sel.value;fill()};fill()
@@ -352,17 +370,22 @@ function manage(page=0){
  const g=el('div','s48-rites',null,main),busy=!!$('#patronus.casting')
  const card=(i,name,state,text,off,label)=>{const a=el('article',off?'off':'',null,g),pic=el('div','s48-rpic',null,a);el('h3','',name,a);el('b','',state,a);el('p','',text,a)
  const b=btn(label,()=>{Object.assign(s48,{pick:i,step:'form',done:null});g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'w46-link');b.setAttribute('aria-pressed',String(s48.pick===i))
- const give=btn(off?'Attribuer '+(i?'un Patronus':'une baguette'):'Changer '+(i?'de Patronus':'de baguette'),()=>{Object.assign(s48,{pick:i+2,step:'form',done:null,q:'',fam:'',part:0,beast:null,wand:{...start48,...db.wand?look46(db.wand):{}}});delete s48.wand.old;draw();panel.scrollTop=0},'s48-give');give.disabled=i===1&&busy
- const row=el('div','s48-two',null,a);row.append(give);if(!off&&!(i&&busy))row.append(b);return pic}
+ const give=btn(off?'Attribuer '+(i?'un Patronus':'une baguette'):'Changer '+(i?'de Patronus':'de baguette'),()=>{Object.assign(s48,{pick:i+2,step:'form',done:null,q:'',fam:'',part:0,hush:false,secret:!!(i&&db.destined),beast:null,wand:{...start48,...db.wand?look46(db.wand):{}}});delete s48.wand.old;draw();panel.scrollTop=0},'s48-give');give.disabled=i===1&&busy
+ const row=el('div','s48-two',null,a);row.append(give);if(!off&&!(i&&busy))row.append(b);if(i&&db.destined){const no=btn('Annuler la préparation',()=>{Object.assign(s48,{pick:4,step:'form',done:null});panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'w46-link');row.append(no)}return pic}
  const a=card(0,'Baguette',db.wand?db.wand.handle+' en '+db.wand.wood:'Non scellée',db.wand?[db.wand.core,db.wand.flex,db.wand.length].filter(Boolean).join(', '):'Le personnage n’a pas encore scellé sa baguette.',!db.wand,'Rouvrir la baguette')
  const rod=db.wand&&sealedRod46();if(rod){rod.classList.add('s48-rod');a.append(rod)}
- const s=spirit(),c=card(1,'Patronus',db.spirit||'Non révélé',db.spirit?(busy?'Une invocation est en cours.':'Patronus '+(s?.[2]||'')+'.'):'Le personnage n’a pas encore invoqué son Patronus.',!db.spirit||busy,'Autoriser un nouveau tirage')
+ const s=spirit(),c=card(1,'Patronus',db.spirit||'Non révélé',db.spirit?(busy?'Une invocation est en cours.':'Patronus '+(s?.[2]||'')+'.'):db.destined?'Préparé en secret : '+db.destined+'. Le personnage le découvrira pendant son rituel.':'Le personnage n’a pas encore invoqué son Patronus.',!db.spirit||busy,'Autoriser un nouveau tirage')
  if(s){const m=el('img','',null,c);m.alt='';m.src='patronus/'+s[0]}
  }
  function journal(){
  if(!db.audit?.length){el('p','s48-empty','Aucune intervention sur cette fiche.',main);return}
  const u=el('ol','s48-rows log',null,main)
- for(const r of db.audit){const li=el('li','',null,u);el('strong','',r.reason,li);el('time','',r.when,li);el('p','',r.detail.replace(/ → /g,', puis '),li)}
+ for(const r of db.audit){const li=el('li','',null,u);el('strong','',r.reason,li);el('time','',r.when,li);el('p','',r.detail.replace(/ → /g,', puis '),li)
+ if(r.id)li.append(btn(r.quiet?'Remettre dans la Pensine':'Retirer de la Pensine',async e=>{
+ e.currentTarget.disabled=true
+ if(P)try{await P.post('/admin/fiches/'+at48+'/pensine',{journal:r.id,visible:!!r.quiet});db=(await P.open(at48,true)).db}catch(err){draw();return tell(err)}
+ else{r.quiet=!r.quiet;save()}
+ stats();draw()},'w46-link s48-quiet'))}
  }
  /* ----- les fiches : choisir, générer, modifier ----- */
  function sheets(){
@@ -511,12 +534,12 @@ window.rememberSpirit=(name,r,day)=>{if(P)return stats();if(!db.spirit){db.spiri
 function memories(){
  if(P){let wand=!!db.wand,spirit=!!db.spirit;for(const m of db.souvenirs)if(m.kind==='Événements'){m.status=m.wand?(wand?'Scellée':'Archivée'):(spirit?'Révélé':'Archivé');if(m.wand)wand=false;else spirit=false}return db.souvenirs}
  const months='janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' ')
- const remaining=db.ledger.slice(), audits=(db.audit||[]).slice()
+ const hid=new Set((db.audit||[]).filter(a=>a.quiet).map(a=>a.id)),remaining=db.ledger.filter(l=>!l.aid||!hid.has(l.aid)), audits=(db.audit||[]).slice()
  function transaction(l){
  const staff=l.name==='Intervention du staff'||l.name==='Dotation de départ'
  return {...l,kind:staff?'Staff':'Achats',title:l.name,sub:staff?'Solde après opération · '+l.after+' G':'Achat · Cabinet'}
  }
- const all=db.events.map(e=>{
+ const all=db.events.filter(e=>!e.aid||!hid.has(e.aid)).map(e=>{
  const staff=e.name.startsWith('Staff · '),spell=e.name==='Sort appris',wand=e.name==='Baguette scellée'
  const i=remaining.findIndex(l=>l.date===e.date&&((spell&&l.name===e.desc.split(' · ')[0]&&l.amount<0)||(e.name==='Staff · Gallions'&&l.name==='Intervention du staff')))
  const l=i<0?null:remaining.splice(i,1)[0]
@@ -1369,7 +1392,7 @@ function atelier(k,focus){
  actions.append(inspect,btn('Revoir le scellement',()=>rite(name46(),()=>{}),'w46-link'))
  $('.w46-side h2').textContent=name46()
  $('.w46-top').innerHTML='<small>Baguette '+of48(sheet48(seen48).name)+'</small>'
- pickBox.innerHTML='<p class="w46-line">'+line46()+'. Scellée le '+db.sealed+'.</p>'+(db.wand.old?'<p></p>':'')+'<p>'+arcana[currentCore][2]+' '+fine(FTXT[Math.floor(FLEX.indexOf(w.flex)*5/FLEX.length)])+'</p>'
+ pickBox.innerHTML='<p class="w46-line">'+line46()+(db.sealed?'. Scellée le '+db.sealed:'')+'.</p>'+(db.wand.old?'<p></p>':'')+'<p>'+arcana[currentCore][2]+' '+fine(FTXT[Math.floor(FLEX.indexOf(w.flex)*5/FLEX.length)])+'</p>'
  if(db.wand.old)pickBox.children[1].textContent='Choisie dans l’ancien atelier : '+db.wand.old+'. Certaines parties n’existent plus, l’image s’en approche.'
  update();flexStep('');return
  }

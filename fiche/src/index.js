@@ -156,13 +156,13 @@ export default {
 
       /* Patronus : tiré au sort une seule fois, une fois le sort Spero Patronum maîtrisé. Le staff peut rouvrir (patronus_choisi: 0). */
       if (M === 'POST' && chemin === '/moi/patronus') {
-        await trouver(db, moi.uid);
+        const f = await trouver(db, moi.uid);
         const possede = await db.prepare('SELECT 1 AS x FROM fiche_sorts WHERE uid = ? AND sort = ?').bind(moi.uid, PATRONUS_ID).first();
         if (!possede) throw new Refus('Maîtrise d\'abord le sort Spero Patronum.', 403);
         const v53 = (await corps(request).catch(() => ({}))).v53 === true;
-        const a = tirerPatronus(Math.random, v53);
+        const a = patronusV53(f.patronus_prevu) || tirerPatronus(Math.random, v53); // le staff a pu préparer l'animal en secret
         const r = await db.prepare(
-          `UPDATE fiches SET patronus = ?, patronus_choisi = 1, maj_le = ?, maj_par = ? WHERE uid = ? AND patronus_choisi = 0 AND supprimee_le IS NULL`)
+          `UPDATE fiches SET patronus = ?, patronus_choisi = 1, patronus_prevu = NULL, maj_le = ?, maj_par = ? WHERE uid = ? AND patronus_choisi = 0 AND supprimee_le IS NULL`)
           .bind(a.fr, iso(maintenant()), moi.uid, moi.uid).run();
         if ((r.meta && r.meta.changes) !== 1) throw new Refus('Ton Patronus est déjà révélé. Demande au staff de rouvrir le tirage.', 409);
         await noter(db, moi.uid, 'fiche.patronus', moi.uid, { patronus: a.fr, rarete: a.rarete });
@@ -253,7 +253,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
         const apres = (await db.prepare('SELECT allie FROM allies WHERE uid = ? ORDER BY allie').bind(uid).all()).results.map((x) => x.allie);
         if (JSON.stringify(apres) !== JSON.stringify(alliesAvant)) ch.allies = [alliesAvant, apres];
       }
-      await noter(db, a, 'fiche.modification', uid, { changements: ch, ...motifDe(i.motif) });
+      await noter(db, a, 'fiche.modification', uid, { changements: ch, ...motifDe(i.motif), ...discretDe(i.discret) });
       return [{ ok: true, changements: ch }];
     }
     if (M === 'DELETE') {
@@ -292,11 +292,11 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
     if (type === 'depense') montant = -Math.abs(montant);
     const pts = await points(uid);
     const r = await db.prepare(
-      `INSERT INTO registre (uid, montant, type, motif, par, le)
-       SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE ?7 + (SELECT COALESCE(SUM(montant), 0) FROM registre WHERE uid = ?1) + ?2 >= 0`
-    ).bind(uid, montant, type, motif, a, le(), pts).run();
+      `INSERT INTO registre (uid, montant, type, motif, par, le, discret)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?8 WHERE ?7 + (SELECT COALESCE(SUM(montant), 0) FROM registre WHERE uid = ?1) + ?2 >= 0`
+    ).bind(uid, montant, type, motif, a, le(), pts, i.discret === true ? 1 : 0).run();
     if (r.meta.changes !== 1) throw new Refus('Solde insuffisant : la bourse ne peut pas devenir négative.', 422);
-    await noter(db, a, 'bourse.mouvement', uid, { montant, type, motif });
+    await noter(db, a, 'bourse.mouvement', uid, { montant, type, motif, ...discretDe(i.discret) });
     const mv = await mouvements(db, uid);
     return [{ points: pts, depense: mv.depense, solde: Math.max(0, pts + mv.total) }, 201];
   }
@@ -304,7 +304,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
   /* Attribuer une baguette ou un Patronus précis : la fiche est scellée aussitôt, sans rituel ni tirage. */
   if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/(baguette|patronus)$/))) {
     const uid = +m[1]; await trouver(db, uid);
-    const i = await corps(request), motif = motifDe(i.motif);
+    const i = await corps(request), motif = { ...motifDe(i.motif), ...discretDe(i.discret) };
     if (m[2] === 'baguette') {
       const c = lireBaguette(i);
       await db.batch([
@@ -314,10 +314,21 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       ]);
       return [{ ok: true, baguette: { ...c, choisie: true } }];
     }
+    // En secret : l'animal attend le rituel du joueur, qui croira au tirage. Sans animal, le hasard reprend ses droits.
+    if (i.secret === true) {
+      const f = await trouver(db, uid), prevu = i.patronus == null ? null : patronusV53(V.str(i, 'patronus', 1, 60));
+      if (i.patronus != null && !prevu) throw new Refus('Ce Patronus n’existe pas.', 422);
+      const rouvert = !!(prevu && f.patronus_choisi);
+      await db.batch([
+        db.prepare(`UPDATE fiches SET patronus_prevu = ?, ${rouvert ? 'patronus = NULL, patronus_choisi = 0, ' : ''}maj_le = ?, maj_par = ? WHERE uid = ?`).bind(prevu && prevu.fr, le(), a, uid),
+        noteStmt(db, a, 'fiche.patronus_prevu', uid, { patronus: prevu && prevu.fr, ...(rouvert ? { rouvert } : {}), ...motif }, le()),
+      ]);
+      return [{ ok: true, prevu: prevu && prevu.fr }];
+    }
     const p = patronusV53(V.str(i, 'patronus', 1, 60));
     if (!p) throw new Refus('Ce Patronus n’existe pas.', 422);
     await db.batch([
-      db.prepare('UPDATE fiches SET patronus = ?, patronus_choisi = 1, maj_le = ?, maj_par = ? WHERE uid = ?').bind(p.fr, le(), a, uid),
+      db.prepare('UPDATE fiches SET patronus = ?, patronus_choisi = 1, patronus_prevu = NULL, maj_le = ?, maj_par = ? WHERE uid = ?').bind(p.fr, le(), a, uid),
       noteStmt(db, a, 'fiche.patronus', uid, { patronus: p.fr, rarete: p.rarete, attribue: true, ...motif }, le()),
     ]);
     return [{ ok: true, patronus: p.fr, rarete: p.rarete }];
@@ -409,6 +420,20 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
     return [{ mot_de_passe_temporaire: tmp, pseudo: p.pseudo, fiche_creee }];
   }
 
+  /* Retirer une intervention passée de la Pensine, ou l'y remettre. Le journal du staff la garde toujours. */
+  if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/pensine$/))) {
+    const uid = +m[1]; await trouver(db, uid);
+    const i = await corps(request);
+    const j = await db.prepare('SELECT * FROM journal WHERE id = ? AND cible = ?').bind(V.int(i, 'journal', 1, 1e12), uid).first();
+    const d = j && j.details ? JSON.parse(j.details) : null;
+    if (!d || !(j.action === 'bourse.mouvement' || (['fiche.baguette', 'fiche.patronus'].includes(j.action) && d.attribue))) throw new Refus('Cette ligne n’est pas dans la Pensine.', 422);
+    if (i.visible === false) d.discret = true; else delete d.discret;
+    const lot = [db.prepare('UPDATE journal SET details = ? WHERE id = ?').bind(JSON.stringify(d), j.id)];
+    if (j.action === 'bourse.mouvement') lot.push(db.prepare(`UPDATE registre SET discret = ?1 WHERE id = (SELECT id FROM registre WHERE uid = ?2 AND montant = ?3 AND motif = ?4 AND type != 'achat' ORDER BY ABS(julianday(le) - julianday(?5)) LIMIT 1)`).bind(d.discret ? 1 : 0, uid, d.montant, d.motif, j.le));
+    await db.batch(lot);
+    return [{ ok: true }];
+  }
+
   if (M === 'GET' && (m = chemin.match(/^\/fiches\/(\d+)\/historique$/))) {
     const r = await db.prepare('SELECT j.id, j.action, j.details, j.le, j.acteur, mb.pseudo FROM journal j LEFT JOIN membres mb ON mb.uid = j.acteur WHERE j.cible = ? ORDER BY j.id DESC LIMIT 500').bind(+m[1]).all();
     return [{ historique: r.results.map((h) => ({ ...h, details: h.details ? JSON.parse(h.details) : null })) }];
@@ -424,6 +449,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
 
 /* ---------- Utilitaires ---------- */
 // Motif facultatif d'une intervention du staff, gardé dans le journal.
+const discretDe = (v) => (v === true ? { discret: true } : {}); // le changement reste hors de la Pensine
 function motifDe(v) { const t = String(v ?? '').trim(); return t ? { motif: [...t].slice(0, 200).join('') } : {}; }
 
 function estStaff(env, uid) { return String(env.STAFF_UIDS || '').split(/[\s,]+/).filter(Boolean).map(Number).includes(uid); }

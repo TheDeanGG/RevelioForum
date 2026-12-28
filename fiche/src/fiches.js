@@ -166,6 +166,28 @@ export async function acces(db, viewer, uid, env) {
   throw new Refus('Tu ne peux pas consulter cette fiche.', 403);
 }
 
+/* Jalons de la fiche (Patronus invoqué, baguette scellée) lus dans le journal, du plus récent au plus ancien.
+   Une intervention discrète ne laisse pas de trace : elle corrige le souvenir en place, ou n'en crée aucun. */
+async function jalons(db, uid) {
+  const js = await db.prepare("SELECT action, details, le FROM journal WHERE cible = ? AND action IN ('fiche.patronus', 'fiche.baguette', 'fiche.patronus_prevu', 'fiche.modification') ORDER BY id").bind(uid).all();
+  const out = [], place = (type) => out.findIndex((x) => x.type === type);
+  for (const j of js.results) {
+    let d = null; try { d = j.details ? JSON.parse(j.details) : null; } catch (e) { d = null; }
+    const discret = !!(d && d.discret), ch = (d && d.changements) || {};
+    if (j.action === 'fiche.modification' || j.action === 'fiche.patronus_prevu') {
+      if (!discret) continue;
+      if (ch.baguette_choisie && place('baguette') >= 0) out.splice(place('baguette'), 1);
+      if ((ch.patronus_choisi || d.rouvert) && place('patronus') >= 0) out.splice(place('patronus'), 1);
+      continue;
+    }
+    const type = j.action === 'fiche.patronus' ? 'patronus' : 'baguette';
+    if (d) for (const k of ['motif', 'attribue', 'discret']) delete d[k]; // réservé au staff
+    if (!discret) out.unshift({ type, le: j.le, details: d });
+    else if (place(type) >= 0) out[place(type)].details = d;
+  }
+  return out;
+}
+
 export async function fiche(db, env, uid, niveau, points, { supprimees = false } = {}) {
   const f = await trouver(db, uid, { supprimees });
   const [sorts, evts, allies] = await Promise.all([
@@ -181,12 +203,12 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     if ((niveau === 'allie' || niveau === 'public') && e.etat !== 'maitrise') continue;
     grimoire.push({ ...s, ...e });
   }
-  const jp = f.patronus_choisi ? await db.prepare("SELECT le FROM journal WHERE cible = ? AND action = 'fiche.patronus' ORDER BY id DESC LIMIT 1").bind(uid).first() : null;
-  const jb = f.baguette_choisie ? await db.prepare("SELECT le FROM journal WHERE cible = ? AND action = 'fiche.baguette' ORDER BY id DESC LIMIT 1").bind(uid).first() : null;
+  const souvenirs = await jalons(db, uid);
+  const dernier = (type) => (souvenirs.find((x) => x.type === type) || {}).le || null;
   const out = {
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
     fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
-    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null, le: jp ? jp.le : null }, avatar_url: f.avatar_url, avatar_cadre: f.avatar_cadre, cree_le: f.cree_le, baguette_le: jb ? jb.le : null, presentation: f.presentation,
+    motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null, le: f.patronus_choisi ? dernier('patronus') : null }, avatar_url: f.avatar_url, avatar_cadre: f.avatar_cadre, cree_le: f.cree_le, baguette_le: f.baguette_choisie ? dernier('baguette') : null, presentation: f.presentation,
     baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur, style: f.baguette_style, variante: f.baguette_variante, souplesse: f.baguette_souplesse, choisie: !!f.baguette_choisie },
     grimoire, allies: allies.results, acces: niveau,
   };
@@ -197,20 +219,15 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
       .results.map((r) => ({ ...r, nom: (OBJETS.get(r.objet) || {}).nom || r.objet }));
   }
   if (niveau === 'proprietaire' || niveau === 'admin') {
-    // Jalons de la fiche (Patronus invoqué, baguette choisie), lus dans le journal.
-    const js = await db.prepare("SELECT action, details, le FROM journal WHERE cible = ? AND action IN ('fiche.patronus', 'fiche.baguette') ORDER BY id DESC").bind(uid).all();
-    out.jalons = js.results.map((j) => {
-      let d = null; try { d = j.details ? JSON.parse(j.details) : null; } catch (e) { d = null; }
-      if (d && niveau !== 'admin') { delete d.motif; delete d.attribue; } // le motif reste entre membres du staff
-      return { type: j.action === 'fiche.patronus' ? 'patronus' : 'baguette', le: j.le, details: d };
-    });
+    out.jalons = souvenirs;
   }
   if (niveau === 'proprietaire') {
     // Historique de la bourse (achats + corrections du staff), sans l'auteur du mouvement.
-    out.registre = (await db.prepare('SELECT id, montant, type, motif, le FROM registre WHERE uid = ? ORDER BY id DESC').bind(uid).all()).results;
+    out.registre = (await db.prepare('SELECT id, montant, type, motif, le, discret FROM registre WHERE uid = ? ORDER BY id DESC').bind(uid).all()).results;
   }
   if (niveau === 'admin') {
-    out.registre = (await db.prepare('SELECT id, montant, type, motif, par, le FROM registre WHERE uid = ? ORDER BY id DESC').bind(uid).all()).results;
+    out.registre = (await db.prepare('SELECT id, montant, type, motif, par, le, discret FROM registre WHERE uid = ? ORDER BY id DESC').bind(uid).all()).results;
+    out.patronus_prevu = f.patronus_prevu || null; // jamais envoyé au joueur
     out.evenements = noms; out.archivee = !!f.archivee; out.supprimee_le = f.supprimee_le; out.maj_le = f.maj_le;
   }
   return out;

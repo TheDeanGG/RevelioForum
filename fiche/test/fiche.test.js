@@ -379,3 +379,41 @@ test('V53 : le staff attribue une baguette et un Patronus précis, sans rituel',
   const h = await appel('GET', '/admin/fiches/2/historique', null, s);
   assert.equal(h.historique[0].details.motif, 'Intrigue'); assert.equal(h.historique[0].action, 'fiche.patronus');
 });
+
+test('V53 : changement discret, absent de la Pensine mais gardé au journal ; réversible', async () => {
+  profils[2].points = 100;
+  const s = await lier(1), j = await lier(2), vue = async () => (await appel('GET', '/fiche?uid=2', null, j));
+  const b = { bois: 'Ébène', coeur: 'Crin de licorne', style: 'Souveraine', variante: 'Naturelle', souplesse: 'Solide', longueur: 11.8, motif: 'Correction' };
+  await appel('POST', '/admin/fiches/2/baguette', { ...b, discret: true }, s);
+  let f = await vue(); assert.equal(f.jalons.length, 0); assert.equal(f.baguette.bois, 'Ébène'); assert.equal(f.baguette_le, null);
+  await appel('POST', '/admin/fiches/2/baguette', { ...b, bois: 'If' }, s);
+  await appel('POST', '/admin/fiches/2/baguette', { ...b, bois: 'Houx', discret: true }, s);
+  f = await vue(); assert.equal(f.jalons.length, 1); assert.equal(f.jalons[0].details.bois, 'Houx');
+  await appel('POST', '/admin/fiches/2/registre', { type: 'gain', montant: 50, motif: 'Erreur réparée', discret: true }, s);
+  assert.equal((await vue()).registre[0].discret, 1);
+  const h = (await appel('GET', '/admin/fiches/2/historique', null, s)).historique;
+  assert.equal(h[0].details.discret, true);
+  assert.equal((await appel('POST', '/admin/fiches/2/pensine', { journal: h[0].id, visible: true }, s)).statut, 200);
+  assert.equal((await vue()).registre[0].discret, 0);
+  assert.equal((await appel('POST', '/admin/fiches/2/pensine', { journal: h[1].id, visible: true }, s)).statut, 200);
+  assert.equal((await vue()).jalons.length, 2);
+  assert.equal((await appel('POST', '/admin/fiches/2/pensine', { journal: h[1].id, visible: false }, j)).statut, 403);
+  await appel('PUT', '/admin/fiches/2', { baguette_choisie: 0, discret: true, motif: 'Reprise' }, s);
+  assert.equal((await vue()).jalons.length, 1);
+});
+
+test('V53 : Patronus préparé en secret, invisible du joueur, révélé par son rituel', async () => {
+  const s = await lier(1), j = await lier(2);
+  await appel('POST', '/admin/fiches/2/sorts', { sort: 'sort-spero-patronum-patronus', forcer: true }, s);
+  assert.equal((await appel('POST', '/admin/fiches/2/patronus', { patronus: 'Aigle', secret: true }, j)).statut, 403);
+  assert.equal((await appel('POST', '/admin/fiches/2/patronus', { patronus: 'Phénix', secret: true, motif: 'Canon' }, s)).statut, 200);
+  const f = await appel('GET', '/fiche?uid=2', null, j);
+  assert.ok(!JSON.stringify(f).includes('Phénix')); assert.equal(f.patronus_info.choisi, false); assert.equal(f.jalons.length, 0);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, s)).patronus_prevu, 'Phénix');
+  const r = await appel('POST', '/moi/patronus', { v53: true }, j);
+  assert.equal(r.patronus, 'Phénix'); assert.equal((await appel('GET', '/fiche?uid=2', null, s)).patronus_prevu, null);
+  await appel('POST', '/admin/fiches/2/patronus', { patronus: 'Aigle', secret: true, discret: true }, s);
+  const g = await appel('GET', '/fiche?uid=2', null, j); assert.equal(g.patronus, null); assert.equal(g.jalons.length, 0);
+  assert.equal((await appel('POST', '/admin/fiches/2/patronus', { patronus: null, secret: true }, s)).statut, 200);
+  assert.equal((await appel('GET', '/fiche?uid=2', null, s)).patronus_prevu, null);
+});

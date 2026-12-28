@@ -59,26 +59,29 @@ function auditOf(h) {
     'objet.ajout': () => ['Objet ajouté', names.thing(d.objet) + ' × ' + d.qte], 'objet.retrait': () => ['Objet retiré', names.thing(d.objet) + (d.qte ? ' × ' + d.qte : '')],
     'fiche.modification': () => { const k = Object.keys(d.changements || {}); return [k.includes('baguette_choisie') ? 'Baguette rouverte' : k.includes('patronus_choisi') ? 'Patronus rouvert' : 'Fiche modifiée', k.length ? 'Champs : ' + k.map(x => x.replace(/_/g, ' ')).join(', ') : 'Aucun changement'] },
     'fiche.baguette': () => d.attribue && ['Baguette attribuée', [d.style, d.bois, d.coeur].join(', ')], 'fiche.patronus': () => d.attribue && ['Patronus attribué', d.patronus],
+    'fiche.patronus_prevu': () => d.patronus ? ['Patronus préparé en secret', d.patronus] : ['Patronus préparé annulé', 'le tirage redevient libre'],
     'fiche.creation': () => ['Fiche générée', ''], 'compte.mot_de_passe_temporaire': () => ['Mot de passe provisoire donné', ''], 'fiche.archivage': () => ['Fiche archivée', ''], 'fiche.restauration': () => ['Fiche restaurée', ''],
   }[h.action]?.()
-  return text && { reason: d.motif || text[0], detail: [d.motif ? text[0] : '', text[1]].filter(Boolean).join(' : ') + (h.pseudo ? (text[1] || d.motif ? '. ' : '') + 'Par ' + h.pseudo : ''), when: new Date(h.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) }
+  const kept = h.action === 'bourse.mouvement' || d.attribue // ces lignes ont un souvenir dans la Pensine
+  return text && { id: kept ? h.id : null, quiet: !!d.discret, reason: d.motif || text[0], detail: [d.motif ? text[0] : '', text[1]].filter(Boolean).join(' : ') + (h.pseudo ? (text[1] || d.motif ? '. ' : '') + 'Par ' + h.pseudo : ''), when: new Date(h.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) }
 }
 function bookOf(f, history) {
   const reg = f.registre || [], known = f.grimoire.filter(s => s.etat === 'maitrise').map(s => s.id), bought = [...reg].reverse().filter(r => r.type === 'achat').map(r => spells.find(s => 'Achat : ' + s.nom === r.motif)?.id).filter(Boolean)
   const solde = f.bourse ? f.bourse.solde : null, db = {
     known: [...known.filter(id => !bought.includes(id)), ...bought.filter(id => known.includes(id))], raw: f.inventaire || [], items: {}, events: [], solde,
     locked: Object.fromEntries(f.grimoire.filter(s => s.etat === 'verrouille').map(s => [s.id, s.manques.join(', ')])),
+    destined: f.patronus_prevu || undefined,
     audit: (history || []).map(auditOf).filter(Boolean),
   }
   if (PONT.goods) db.items = PONT.items(db.raw)
-  const wand = wandOf(f.baguette); if (wand) { db.wand = wand; db.sealed = f.baguette_le ? day(f.baguette_le) : 'date inconnue' }
-  if (f.patronus_info.choisi && f.patronus) { const p = f.patronus.split(' / '); db.spirit = p[0] === 'Jument' && p[1] ? p[1] : p[0]; db.spiritDay = f.patronus_info.le ? day(f.patronus_info.le) : 'date inconnue' }
+  const wand = wandOf(f.baguette); if (wand) { db.wand = wand; db.sealed = f.baguette_le ? day(f.baguette_le) : '' }
+  if (f.patronus_info.choisi && f.patronus) { const p = f.patronus.split(' / '); db.spirit = p[0] === 'Jument' && p[1] ? p[1] : p[0]; db.spiritDay = f.patronus_info.le ? day(f.patronus_info.le) : '' }
   // Gringotts : les Gallions du forum en premier, puis chaque mouvement de la fiche
   let after = f.bourse ? f.bourse.points : 0
   const rows = [{ name: 'Gallions du forum', amount: after, after, date: 'Depuis l’inscription', kind: 'forum' }]
-  for (const r of [...reg].reverse()) { after += r.montant; const buy = r.type === 'achat'; rows.unshift({ name: buy ? r.motif.replace(/^Achat : /, '').replace(/ x\d+$/, '') : r.motif || 'Intervention du staff', amount: r.montant, after, date: day(r.le), kind: buy ? 'achat' : 'staff', at: Date.parse(r.le) }) }
+  for (const r of [...reg].reverse()) { after += r.montant; const buy = r.type === 'achat'; rows.unshift({ name: buy ? r.motif.replace(/^Achat : /, '').replace(/ x\d+$/, '') : r.motif || 'Intervention du staff', amount: r.montant, after, date: day(r.le), kind: buy ? 'achat' : 'staff', at: Date.parse(r.le), quiet: !!r.discret }) }
   db.ledger = rows
-  const past = rows.filter(r => r.kind !== 'forum').map(r => {
+  const past = rows.filter(r => r.kind !== 'forum' && !r.quiet).map(r => {
     const s = r.kind === 'achat' && spells.find(x => x.nom === r.name)
     return { ...r, kind: r.kind === 'achat' ? 'Achats' : 'Staff', title: r.name, sub: r.kind === 'achat' ? s ? 'Sort appris · ' + s.famille : 'Achat · Boutique' : 'Solde après opération · ' + r.after + ' G' }
   })

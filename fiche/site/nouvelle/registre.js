@@ -873,7 +873,9 @@ window.sealedRod46=other=>{
  box.dataset.x=parseFloat(tip.style.left);box.dataset.y=parseFloat(tip.style.top);tip.remove();box.append(rod);Object.assign(w,keep);currentCore=core;return box
 }
 let focusSpell
-const prefs32={q:'',fam:'',year:'',state:'',spell:''}
+const prefs32={tab:'fam',q:'',fam:'',year:'',hide:false,spell:''}
+// une peinture par famille et par année, pour les portes du Grimoire
+const doors53={'Boucliers et défense':'spero-patronum-patronus','Contre-sorts':'finite-incantatem','Détection et sons':'homenum-revelio','Eau, feu, lumière':'incendio','Entretien et réparation':'reparo','Esprit':'legilimens','Malédictions':'avada-kedavra','Maléfices':'stupefix','Métamorphose':'avis','Mouvement':'wingardium-leviosa','Nature, balais, créatures':'herbivicus','Ouverture et destruction':'alohomora','Protections durables':'fidelitas-fidelius','Soins':'episkey'}
 const ART46='protego arania-exumai fianto-duri protego-totalum spero-patronum-patronus cave-inimicum protego-duo protego-maxima repello-inimicum salvio-hexia protego-horribilis enervatum finite-incantatem deletrius meteolojinx-recanto liberacorpus pointe-au-nord quietus revelio sonorus aparecium homenum-revelio illegibilus silencio flagrate prior-incanto scarpin-s-revelaspell assurdiato-muffliato charme-du-homonculus sortilege-de-supersensibilite lumos nox aguamenti flammes-bleues incendio vermillious glacius lumos-maxima sortilege-de-gele-flammes aqua-eructo fumos lacarnum-inflamari lumos-solem charme-atmospherique oculus-reparo recurvite-scourgify reparo tergeo chauffe-eau skurge sortilege-de-remplissage vaisselle-automatique epoximise impervius sortilege-d-allegement sortilege-de-collage erigo sortilege-de-protee confundo riddikulus sortilege-de-bonne-humeur enchantements-d-envoutement fausse-memoire legilimens oubliettes avada-kedavra endoloris impero sectumsempra expelliarmus flipendo immobilus rictusempra jambencoton obscuro petrificus-totalus tarantallegra bloclang dentesaugmento-densaugeo furnunculus impedimenta levicorpus mucus-ad-nauseam stupefix conjonctivitus incarcerem colovaria molliare avis diminuendo engorgio lapifors orchideous reducio vera-verto avifors duro evanesco serpensortia sortilege-de-croissance spongify vipera-evanesca gemino capacious-extremis wingardium-leviosa accio depulso locomotor sortilege-de-placement arresto-momentum ascendio descendo glisseo waddiwasi carpe-retractum failamalle mobiliarbus mobilicorpus portus piertotum-locomotor herbivicus horton-keitch sortilege-contre-les-marche-arriere croissance-des-roses taille-griffes tetenbulle harmonia-nectere-passus aberto alohomora collaporta diffindo portaberto cistem-aperio finestra bombarda dissendium confringo defodio expulso reducto bombarda-maxima deprimo partis-temporus sortilege-d-incassabilite anti-alohomora charme-du-cridurut repello-moldus sortilege-de-desillusion anti-transplanage sortilege-d-imperturbabilite sortilege-d-invisibilite anti-triche brouillard-du-ministere fidelitas-fidelius incartable ligne-d-age trace anapneo episkey ferula brackium-emendo vulnera-sanentur'.split(' ').map(x=>'sort-'+x)
 /* Les images peintes : peints/<sort>.webp en grand, peints/cartes-<planche>.webp pour les cartes (une planche par famille).
  Pour chaque sort : planche, rang, nombre de cartes dans la planche, puis en % : source de la magie (x, y), centre de la carte (x, y), cadrage du bandeau */
@@ -928,24 +930,18 @@ function book(){
  const root=$('#grimoire')
  root.innerHTML=`<div class="g53">
  <header class="g53-top"><span class="eyebrow" role="status"></span><h2><span>Le Grimoire</span> <span>des sorts</span></h2><p>Tous les sorts du registre. Ouvre-en un pour lire son effet, l’apprendre ou le copier dans ton RP.</p></header>
- <div class="g53-bar"><input type="search" aria-label="Recherche" placeholder="Rechercher un sort"><div class="g53-states" role="group" aria-label="État"></div>
- <div class="g53-years" role="group" aria-label="Année"><span>Année</span></div><select class="g53-pick" aria-label="Famille"></select></div>
- <nav class="g53-fams" aria-label="Familles"></nav><div class="stalls46"></div>
+ <div class="g53-bar"><div class="g53-tabs" role="group" aria-label="Ranger les sorts"></div><input type="search" aria-label="Recherche" placeholder="Rechercher un sort"></div>
+ <div class="g53-line"></div><div class="g53-wall"></div>
  <dialog id="spell46" aria-labelledby="name46" tabindex="-1"></dialog></div>`
- const wall=root.querySelector('.stalls46'),top=root.querySelector('.g53-top'),nav=root.querySelector('nav'),select=root.querySelector('select'),d=$('#spell46'),q=root.querySelector('input'),count=root.querySelector('.eyebrow')
- const toggles=[]
- const toggle=(box,label,key,value,aria)=>{const b=btn(label,()=>{pref[key]=pref[key]===value?'':value;draw()});b.className='';if(aria)b.setAttribute('aria-label',aria);toggles.push(()=>b.setAttribute('aria-pressed',String(pref[key]===value)));root.querySelector(box).append(b)}
- for(let i=1;i<=7;i++)toggle('.g53-years',String(i),'year',String(i),year46(i))
- for(const [label,value] of [['Tout',''],['À apprendre','Inconnu'],['Appris','Appris']])toggle('.g53-states',label,'state',value)
- const family=f=>{pref.fam=f;draw();const y=root.querySelector('.g53-bar').getBoundingClientRect().top+scrollY-100;if(scrollY>y)scrollTo({top:Math.max(0,y),behavior:'instant'})}
- for(const f of ['',...families]){
- const b=btn('',()=>family(f),'');b.textContent=f||'Toutes';nav.append(b);select.add(new Option(f||'Toutes les familles',f))
- toggles.push(()=>b.setAttribute('aria-pressed',String(pref.fam===f)))
- }
- select.onchange=()=>family(select.value)
- const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
- const pick=()=>catalogue.filter(x=>(!pref.fam||x.famille===pref.fam)&&(!pref.year||x.annee_min==pref.year)&&(!pref.state||known(x)===(pref.state==='Appris'))&&norm(x.nom+' '+(x.court||'')).includes(norm(pref.q)))
- let current=null,shown=[]
+ const wall=root.querySelector('.g53-wall'),line=root.querySelector('.g53-line'),top=root.querySelector('.g53-top'),d=$('#spell46'),q=root.querySelector('input')
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),yearOf=x=>String(x.annee_min||0),said=n=>n+(n>1?' sorts':' sort')
+ let current=null,shown=[],left=0
+ // trois façons d'entrer : par famille, par année, ou ses propres sorts
+ const tabs=[['fam','Par famille'],['year','Par année'],['mine','Mes sorts']].map(([k,label])=>{
+ const b=btn(label,()=>{Object.assign(pref,{tab:k,q:'',fam:'',year:'',hide:false});q.value='';left=0;draw()},'');root.querySelector('.g53-tabs').append(b);return [k,b]
+ })
+ const enter=(key,value)=>{left=scrollY;pref[key]=value;pref.hide=false;draw();scrollTo({top:0,behavior:'instant'});line.querySelector('button')?.focus({preventScroll:true,focusVisible:false})}
+ const back=()=>{const from=pref.fam||pref.year;Object.assign(pref,{fam:'',year:'',hide:false});draw();scrollTo({top:left,behavior:'instant'});[...wall.querySelectorAll('.door53')].find(b=>b.dataset.to===from)?.focus({preventScroll:true,focusVisible:false})}
 
  /* ----- les cartes ----- */
  // une planche n'est chargée qu'à l'approche de ses cartes
@@ -959,28 +955,42 @@ function book(){
  a.querySelector('h3').append(b);a.querySelector('p').textContent=x.court||'';if(!x.court)a.querySelector('p').remove()
  return a
  }
- /* ----- le bandeau : une peinture de la famille ouverte ----- */
- function banner(){
- const x=pref.fam?catalogue.find(x=>x.famille===pref.fam):catalogue.find(x=>x.id==='sort-lumos'),old=top.querySelector('img')
- if(old?.dataset.of===x.id)return
- const img=paint46(x);img.dataset.of=x.id;top.append(img)
- const done=()=>{if(!img.isConnected)return;if(old&&!calm.matches)img.animate([{opacity:0},{opacity:1}],{duration:500}).finished.then(()=>old.remove(),()=>{});else old?.remove()}
+ /* ----- les portes : une famille ou une année, en peinture ----- */
+ function door(key,value,name,list,id){
+ const b=btn('',()=>enter(key,value),'door53'),n=list.filter(known).length,img=paint46(spells.find(x=>x.id==='sort-'+id));img.loading='lazy'
+ b.dataset.to=value;b.innerHTML='<span><strong></strong><small></small></span>';b.prepend(img)
+ b.querySelector('strong').textContent=name;b.querySelector('small').textContent=said(list.length)+(n?', '+n+(n>1?' appris':' appris'):'');return b
+ }
+ /* ----- le bandeau : il porte le nom de ce qu'on a ouvert ----- */
+ function banner(over,name,text,id){
+ top.querySelector('.eyebrow').textContent=over;top.querySelector('h2').innerHTML=name;top.querySelector('p').textContent=text;top.classList.toggle('in53',!!(pref.fam||pref.year))
+ const old=[...top.querySelectorAll('img')];if(old.at(-1)?.dataset.of===id)return
+ const img=paint46(spells.find(x=>x.id==='sort-'+id));img.dataset.of=id;top.append(img)
+ const done=()=>{if(!img.isConnected)return;const clear=()=>old.forEach(o=>o.remove());if(old.length&&!calm.matches)img.animate([{opacity:0},{opacity:1}],{duration:500}).finished.then(clear,clear);else clear()}
  img.decode().then(done,done)
  }
+ const years53=['avada-kedavra','lumos','expelliarmus','accio','serpensortia','bombarda','piertotum-locomotor','cave-inimicum']
  function draw(){
- toggles.forEach(f=>f());select.value=pref.fam;banner()
- shown=pick();wall.replaceChildren()
- const sifted=pref.year||pref.state||pref.q,said=n=>n+(n>1?' sorts':' sort')
- count.textContent=sifted?said(shown.length)+(shown.length>1?' trouvés':' trouvé'):db.known.length+(db.known.length>1?' sorts appris':' sort appris')+' sur '+spells.length
- // vue d'ensemble : une rangée par famille ; une famille ouverte ou une recherche montre tout
- for(const f of families){
- const a=shown.filter(x=>x.famille===f);if(!a.length)continue
- const few=!pref.fam&&!sifted&&a.length>4,s=document.createElement('section')
- s.innerHTML='<header><h3></h3></header><div class="grid46'+(few?' few':'')+'"></div>';s.querySelector('h3').textContent=f
- if(few)s.firstChild.append(btn('Voir les '+a.length+' sorts',()=>family(f),''));else{const n=document.createElement('span');n.textContent=said(a.length);s.firstChild.append(n)}
- s.lastChild.append(...(few?a.slice(0,4):a).map(tile));wall.append(s)
+ const word=norm(pref.q),inside=!word&&(pref.fam||pref.year),mine=pref.tab==='mine',n=db.known.length
+ for(const [k,b] of tabs)b.setAttribute('aria-pressed',String(!word&&k===pref.tab))
+ line.replaceChildren();wall.replaceChildren()
+ const all=word?catalogue.filter(x=>norm([x.nom,x.court||'',x.famille,year46(x.annee_min)].join(' ')).includes(word)):pref.fam?catalogue.filter(x=>x.famille===pref.fam):pref.year?catalogue.filter(x=>yearOf(x)===pref.year):mine?catalogue.filter(known):catalogue
+ const got=all.filter(known).length;shown=pref.hide?all.filter(x=>!known(x)):all
+ const total=n+(n>1?' sorts appris':' sort appris')+' sur '+spells.length
+ if(inside)banner('Le Grimoire des sorts',pref.fam||(pref.year==='0'?'Hors cursus':year46(+pref.year)),said(all.length)+(got?', dont '+got+(got>1?' appris.':' appris.'):'. Tu n’en connais encore aucun.'),pref.fam?doors53[pref.fam]:years53[pref.year])
+ else banner(total,'<span>Le Grimoire</span> <span>des sorts</span>','Tous les sorts du registre. Ouvre-en un pour lire son effet, l’apprendre ou le copier dans ton RP.','lumos')
+ if(!word&&!inside&&!mine){
+ const g=document.createElement('div');g.className='doors53 '+pref.tab
+ if(pref.tab==='fam')g.append(...families.map(f=>door('fam',f,f,catalogue.filter(x=>x.famille===f),doors53[f])))
+ else g.append(...[1,2,3,4,5,6,7,0].map(y=>door('year',String(y),y?year46(y):'Hors cursus',catalogue.filter(x=>yearOf(x)===String(y)),years53[y])))
+ wall.append(g);return
  }
- if(!shown.length){const s=document.createElement('section'),p=document.createElement('p');p.className='g53-none';p.textContent=pref.state==='Appris'&&!db.known.length?'Tu n’as encore appris aucun sort.':'Aucun sort ne correspond.';s.append(p,btn('Voir tous les sorts',()=>{Object.assign(pref,{q:'',year:'',state:'',fam:''});q.value='';draw()},'w46-link'));wall.append(s)}
+ if(inside){
+ line.append(btn(pref.fam?'Toutes les familles':'Toutes les années',back,'back53'))
+ if(got&&got<all.length)line.append(btn(pref.hide?'Montrer les sorts appris':'Cacher les sorts appris',()=>{pref.hide=!pref.hide;draw();line.lastChild.focus({preventScroll:true,focusVisible:false})},'hide53'))
+ }else if(word&&shown.length){const s=document.createElement('span');s.setAttribute('role','status');s.textContent=said(shown.length)+(shown.length>1?' trouvés':' trouvé');line.append(s)}
+ if(shown.length){const g=document.createElement('div');g.className='grid46';g.append(...shown.map(tile));wall.append(g)}
+ else{const p=document.createElement('p');p.className='g53-none';p.setAttribute('role','status');p.textContent=word?'Aucun sort ne correspond à cette recherche.':'Tu n’as encore appris aucun sort.';wall.append(p,btn('Voir les familles de sorts',()=>tabs[0][1].click(),'w46-link'))}
  }
 
  /* ----- la fiche ----- */
@@ -1014,9 +1024,9 @@ function book(){
  d.onclose=()=>{document.documentElement.style.overflow='';wall.querySelector('[data-id="'+current?.id+'"]')?.focus({preventScroll:true,focusVisible:false})}
  d.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
  let sx=null;d.ontouchstart=e=>{sx=e.touches[0].clientX};d.ontouchend=e=>{if(sx==null)return;const m=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(m)>70)step(m>0?-1:1)}
- q.value=pref.q;q.oninput=()=>{pref.q=q.value;if(q.value)pref.fam='';draw()}
+ q.value=pref.q;q.oninput=()=>{pref.q=q.value;draw()}
  const initial=focusSpell;focusSpell=null
- if(initial)Object.assign(pref,{q:'',year:'',state:'',fam:initial.famille}),q.value=''
+ if(initial)Object.assign(pref,{tab:'fam',q:'',year:'',hide:false,fam:initial.famille}),q.value=''
  draw()
  if(initial)requestAnimationFrame(()=>{if(d.isConnected&&root.classList.contains('active'))open(initial)})
 }

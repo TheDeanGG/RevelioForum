@@ -926,91 +926,89 @@ function book(){
  const catalogue=ART46.map(id=>spells.find(x=>x.id===id)).filter(Boolean),families=[...new Set(catalogue.map(x=>x.famille))]
  const price=x=>known(x)?'Appris':x.interdit?'Interdit':x.evenement||!x.prix?'Staff':x.prix+' G'
  const root=$('#grimoire')
- root.innerHTML=`<div class="g47">
- <header class="g47-top"><div class="g47-title"><h2>Le Grimoire des sorts</h2><p>Tous les sorts du registre. Ouvre-en un pour lire son effet, l’apprendre ou le copier dans ton RP.</p></div><p class="g47-count" role="status"></p>
- <input type="search" aria-label="Recherche" placeholder="Rechercher un sort"><select aria-label="Famille"></select>
- <div class="g47-years" role="group" aria-label="Année"><span>Année</span></div><div class="g47-states" role="group" aria-label="État"></div></header>
- <nav class="g47-fams" aria-label="Familles"></nav>
- <div class="g47-main"><div class="g47-stage"></div><div class="g47-wall"></div></div>
- <dialog id="spell46" aria-labelledby="name46"></dialog></div>`
- const wall=root.querySelector('.g47-wall'),nav=root.querySelector('nav'),select=root.querySelector('select'),d=$('#spell46'),q=root.querySelector('input'),count=root.querySelector('.g47-count')
+ root.innerHTML=`<div class="g53">
+ <header class="g53-top"><span class="eyebrow" role="status"></span><h2><span>Le Grimoire</span> <span>des sorts</span></h2><p>Tous les sorts du registre. Ouvre-en un pour lire son effet, l’apprendre ou le copier dans ton RP.</p></header>
+ <div class="g53-bar"><input type="search" aria-label="Recherche" placeholder="Rechercher un sort"><div class="g53-states" role="group" aria-label="État"></div>
+ <div class="g53-years" role="group" aria-label="Année"><span>Année</span></div><select class="g53-pick" aria-label="Famille"></select></div>
+ <nav class="g53-fams" aria-label="Familles"></nav><div class="stalls46"></div>
+ <dialog id="spell46" aria-labelledby="name46" tabindex="-1"></dialog></div>`
+ const wall=root.querySelector('.stalls46'),top=root.querySelector('.g53-top'),nav=root.querySelector('nav'),select=root.querySelector('select'),d=$('#spell46'),q=root.querySelector('input'),count=root.querySelector('.eyebrow')
  const toggles=[]
  const toggle=(box,label,key,value,aria)=>{const b=btn(label,()=>{pref[key]=pref[key]===value?'':value;draw()});b.className='';if(aria)b.setAttribute('aria-label',aria);toggles.push(()=>b.setAttribute('aria-pressed',String(pref[key]===value)));root.querySelector(box).append(b)}
- for(let i=1;i<=7;i++)toggle('.g47-years',String(i),'year',String(i),year46(i))
- toggle('.g47-states','À apprendre','state','Inconnu');toggle('.g47-states','Appris','state','Appris')
- const family=f=>{pref.fam=f;draw();const y=root.getBoundingClientRect().top+scrollY-90;if(scrollY>y)scrollTo({top:Math.max(0,y),behavior:'instant'})}
+ for(let i=1;i<=7;i++)toggle('.g53-years',String(i),'year',String(i),year46(i))
+ for(const [label,value] of [['Tout',''],['À apprendre','Inconnu'],['Appris','Appris']])toggle('.g53-states',label,'state',value)
+ const family=f=>{pref.fam=f;draw();const y=root.querySelector('.g53-bar').getBoundingClientRect().top+scrollY-100;if(scrollY>y)scrollTo({top:Math.max(0,y),behavior:'instant'})}
  for(const f of ['',...families]){
- const b=btn('',()=>family(f),'');b.innerHTML='<span>'+(f||'Tous les sorts')+'</span><small></small>';nav.append(b);select.add(new Option(f||'Toutes les familles',f))
- toggles.push(()=>{const all=catalogue.filter(x=>!f||x.famille===f),n=all.filter(known).length;b.setAttribute('aria-pressed',String(pref.fam===f));b.lastChild.textContent=n?n+' / '+all.length:all.length})
+ const b=btn('',()=>family(f),'');b.textContent=f||'Toutes';nav.append(b);select.add(new Option(f||'Toutes les familles',f))
+ toggles.push(()=>b.setAttribute('aria-pressed',String(pref.fam===f)))
  }
  select.onchange=()=>family(select.value)
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
  const pick=()=>catalogue.filter(x=>(!pref.fam||x.famille===pref.fam)&&(!pref.year||x.annee_min==pref.year)&&(!pref.state||known(x)===(pref.state==='Appris'))&&norm(x.nom+' '+(x.court||'')).includes(norm(pref.q)))
  let current=null,shown=[]
 
- /* ----- le mur de cartes ----- */
+ /* ----- les cartes ----- */
  // une planche n'est chargée qu'à l'approche de ses cartes
  const near=new IntersectionObserver(a=>{for(const e of a)if(e.isIntersecting){e.target.style.backgroundImage='url(peints/cartes-'+e.target.dataset.sheet+'.webp)';near.unobserve(e.target)}},{rootMargin:'500px'})
  function tile(x){
- const b=btn('',()=>open(x),'g47-card'+(known(x)?' known':'')+(x.interdit?' banned':'')+(!known(x)&&x.prix>balance?' dear':''));b.dataset.id=x.id
- const p=PAINT46[x.id]
- b.innerHTML='<span class="g47-pic"><i></i></span><span class="g47-cap"><strong></strong><small>'+year46(x.annee_min)+'</small><b>'+price(x)+'</b></span>'
- const i=b.querySelector('i');i.dataset.sheet=p[0];i.style.backgroundPosition='0 '+p[1]/(p[2]-1)*100+'%';near.observe(i)
- b.onpointerenter=e=>{if(e.pointerType==='mouse')b.wait=setTimeout(()=>follow(x),110)};b.onpointerleave=()=>clearTimeout(b.wait)
- b.querySelector('strong').textContent=x.nom.replace(/ \(.*\)$/,'')
- return b
+ const a=document.createElement('article'),p=PAINT46[x.id],own=known(x)
+ a.className='ware46 spell53'+(own?' known':!x.prix||x.evenement||x.interdit?' staff':x.prix>balance?' short46':'')+(x.interdit?' banned':'')
+ a.innerHTML='<span class="pic53"><i></i></span><div class="tag46"><h3></h3><p></p><div class="foot46"><b>'+price(x)+'</b><span>'+year46(x.annee_min)+'</span></div></div>'
+ const i=a.querySelector('i');i.dataset.sheet=p[0];i.style.backgroundPosition='0 '+p[1]/(p[2]-1)*100+'%';near.observe(i)
+ const b=btn(x.nom.replace(/ \(.*\)$/,''),()=>open(x),'open46');b.dataset.id=x.id;b.setAttribute('aria-haspopup','dialog')
+ a.querySelector('h3').append(b);a.querySelector('p').textContent=x.court||'';if(!x.court)a.querySelector('p').remove()
+ return a
  }
- /* ----- la scène : une peinture en grand, qui suit la carte survolée ----- */
- const scene=root.querySelector('.g47-stage')
- let staged=null
- function stage(x){
- if(staged===x)return;staged=x
- const e=document.createElement('div');e.innerHTML='<div class="g47-stext"><small></small><h3></h3><p></p></div>';e.prepend(paint46(x))
- e.querySelector('small').textContent=x.famille;e.querySelector('h3').textContent=x.nom.replace(/ \(.*\)$/,'');e.querySelector('p').textContent=x.court||''
- e.querySelector('.g47-stext').append(btn('Ouvrir la fiche',()=>open(x),'w46-link'))
- const enter=()=>{if(staged!==x)return;const old=[...scene.children];scene.append(e)
- if(old.length&&!calm.matches)e.animate([{opacity:0},{opacity:1}],{duration:520,easing:'ease-out'}).finished.then(()=>old.forEach(o=>o.remove()),()=>{});else old.forEach(o=>o.remove())}
- e.firstChild.decode().then(enter,enter)
+ /* ----- le bandeau : une peinture de la famille ouverte ----- */
+ function banner(){
+ const x=pref.fam?catalogue.find(x=>x.famille===pref.fam):catalogue.find(x=>x.id==='sort-lumos'),old=top.querySelector('img')
+ if(old?.dataset.of===x.id)return
+ const img=paint46(x);img.dataset.of=x.id;top.append(img)
+ const done=()=>{if(!img.isConnected)return;if(old&&!calm.matches)img.animate([{opacity:0},{opacity:1}],{duration:500}).finished.then(()=>old.remove(),()=>{});else old?.remove()}
+ img.decode().then(done,done)
  }
- const follow=x=>{if(!scene.hidden&&scene.getBoundingClientRect().bottom>200)stage(x)}
- const edge=()=>{const r=root.firstElementChild.getBoundingClientRect();if(r.width)root.firstElementChild.style.setProperty('--gut',Math.max(0,document.documentElement.clientWidth-r.right)+'px')}
- new ResizeObserver(edge).observe(root)
  function draw(){
- toggles.forEach(f=>f());select.value=pref.fam
- shown=pick();wall.replaceChildren();scene.hidden=!!(pref.year||pref.state||pref.q)
- if(!scene.hidden&&!(staged&&(!pref.fam||staged.famille===pref.fam)))stage(pref.fam?shown[0]:catalogue.find(x=>x.id===pref.spell)||catalogue.find(x=>x.id==='sort-spero-patronum-patronus'))
- count.textContent=pref.q||pref.year||pref.state?shown.length+(shown.length>1?' sorts trouvés':' sort trouvé'):spells.length+' sorts, '+db.known.length+' appris'
+ toggles.forEach(f=>f());select.value=pref.fam;banner()
+ shown=pick();wall.replaceChildren()
+ const sifted=pref.year||pref.state||pref.q,said=n=>n+(n>1?' sorts':' sort')
+ count.textContent=sifted?said(shown.length)+(shown.length>1?' trouvés':' trouvé'):db.known.length+(db.known.length>1?' sorts appris':' sort appris')+' sur '+spells.length
+ // vue d'ensemble : une rangée par famille ; une famille ouverte ou une recherche montre tout
  for(const f of families){
  const a=shown.filter(x=>x.famille===f);if(!a.length)continue
- const s=document.createElement('section'),h=document.createElement('h3'),g=document.createElement('div');h.textContent=f;g.className='g47-cards';g.append(...a.map(tile));s.append(h,g);wall.append(s)
+ const few=!pref.fam&&!sifted&&a.length>4,s=document.createElement('section')
+ s.innerHTML='<header><h3></h3></header><div class="grid46'+(few?' few':'')+'"></div>';s.querySelector('h3').textContent=f
+ if(few)s.firstChild.append(btn('Voir les '+a.length+' sorts',()=>family(f),''));else{const n=document.createElement('span');n.textContent=said(a.length);s.firstChild.append(n)}
+ s.lastChild.append(...(few?a.slice(0,4):a).map(tile));wall.append(s)
  }
- if(!shown.length){const p=document.createElement('p');p.className='g47-none';p.textContent='Aucun sort ne correspond.';wall.append(p,btn('Effacer les filtres',()=>{Object.assign(pref,{q:'',year:'',state:'',fam:''});q.value='';draw()},'w46-link'))}
+ if(!shown.length){const s=document.createElement('section'),p=document.createElement('p');p.className='g53-none';p.textContent=pref.state==='Appris'&&!db.known.length?'Tu n’as encore appris aucun sort.':'Aucun sort ne correspond.';s.append(p,btn('Voir tous les sorts',()=>{Object.assign(pref,{q:'',year:'',state:'',fam:''});q.value='';draw()},'w46-link'));wall.append(s)}
  }
 
  /* ----- la fiche ----- */
  function step(way){const a=shown.includes(current)?shown:catalogue,i=a.indexOf(current);show(a[(i+way+a.length)%a.length],way)}
- function open(x){show(x);if(!d.open){d.showModal();document.documentElement.style.overflow='hidden'}}
+ function open(x){show(x);if(!d.open){d.showModal();d.focus();document.documentElement.style.overflow='hidden'}}
  function show(x,way=0,learning=false){
  current=x;pref.spell=x.id
- d.className=(known(x)?'known':'')+(x.interdit?' banned':'')+(learning?' learning':'');d.style.setProperty('--hue',hues46[x.famille])
- d.innerHTML='<div class="g47-art"><div class="g47-dim"></div><div class="g47-lit"></div></div><div class="g47-text"><small></small><h2 id="name46"></h2><p></p><div class="g47-acts"></div></div>'
+ d.className=(known(x)?'known':'')+(x.interdit?' banned':'')+(learning?' learning':'')
+ d.innerHTML='<div class="g47-art"><div class="g47-dim"></div><div class="g47-lit"></div></div><div class="info46"><small></small><h2 id="name46"></h2><p></p><dl></dl><div class="act46"></div></div>'
  const art=d.querySelector('.g47-art'),p=PAINT46[x.id];d.querySelector('.g47-dim').append(paint46(x));d.querySelector('.g47-lit').append(paint46(x));art.style.cssText='--px:'+p[3]+'%;--py:'+p[4]+'%'
  d.querySelector('small').textContent=x.famille+', '+(x.annee_min?year46(x.annee_min):'hors cursus')
- const h=d.querySelector('h2');h.textContent=x.nom;h.classList.toggle('long',x.nom.length>17)
+ const h=d.querySelector('h2');h.textContent=x.nom;h.classList.toggle('long',x.nom.length>17||x.nom.split(' ').some(w=>w.length>13))
  d.querySelector('p').textContent=x.long||x.court||'L’effet de ce sort reste à écrire.'
- for(const [s,cls,label] of [[-1,'w46-left','Sort précédent'],[1,'w46-right','Sort suivant']]){const b=btn('',()=>{step(s);d.querySelector('.'+cls).focus({preventScroll:true,focusVisible:false})},'w46-arrow '+cls);b.setAttribute('aria-label',label);d.append(b)}
- const close=btn('×',()=>d.close(),'x46-close');close.setAttribute('aria-label','Fermer');d.prepend(close)
- const acts=d.querySelector('.g47-acts'),say=t=>{const s=document.createElement('span');s.textContent=t;acts.append(s)},look=btn('Voir le rendu sur le forum',()=>post46('sort',x,known(x)),'w46-link')
- if(known(x)){acts.append(copyBtn46('sort',x));if(x===pat)acts.append(btn('Invoquer mon Patronus',()=>{d.close();showView('patronus')},'w46-link'))}
- else if(!x.prix||x.interdit||x.evenement)say(x.interdit?'Sort interdit : il ne s’achète pas.':'Attribué par le staff, il ne s’achète pas.')
- else if(P&&db.locked?.[x.id])say('Verrouillé : '+db.locked[x.id]+'.')
- else if(x.prix>balance)say(x.prix+' G. Il te manque '+(x.prix-balance)+' G.')
+ const bar=document.createElement('nav')
+ for(const [s,label,line] of [[-1,'Sort précédent','M15 5l-7 7 7 7'],[1,'Sort suivant','M9 5l7 7-7 7']]){const b=btn('',()=>{step(s);d.querySelector('[aria-label="'+label+'"]').focus({preventScroll:true,focusVisible:false})},'');b.innerHTML=icon46(line);b.setAttribute('aria-label',label);bar.append(b)}
+ const close=btn('',()=>d.close(),'');close.innerHTML=icon46('M6 6l12 12M18 6L6 18');close.setAttribute('aria-label','Fermer');bar.append(close);d.append(bar)
+ const acts=d.querySelector('.act46'),facts=d.querySelector('dl'),look=btn('Voir le rendu sur le forum',()=>post46('sort',x,known(x)),'more46')
+ const fact=(k,v,cls)=>{const r=document.createElement('div');if(cls)r.className=cls;r.innerHTML='<dt></dt><dd></dd>';r.firstChild.textContent=k;r.lastChild.textContent=v;facts.append(r)}
+ if(known(x)){fact('Dans ton grimoire','Appris');acts.append(copyBtn46('sort',x));if(x===pat)acts.append(btn('Invoquer mon Patronus',()=>{d.close();showView('patronus')},'more46'))}
+ else if(!x.prix||x.interdit||x.evenement)fact(x.interdit?'Sort interdit':'Attribué par le staff','Hors vente',x.interdit?'bad46':'')
+ else if(P&&db.locked?.[x.id]){fact('Prix',gold(x.prix));const n=document.createElement('span');n.className='note46';n.textContent='Verrouillé : '+db.locked[x.id]+'.';acts.append(n)}
+ else if(x.prix>balance){fact('Prix',gold(x.prix));fact('Dans ton coffre',gold(balance));fact('Il te manque',gold(x.prix-balance),'bad46');const no=btn('Solde insuffisant',null,'x46-gold');no.disabled=true;acts.append(no)}
  else{
  const b=btn('Apprendre',()=>buy(x.nom,x.prix,real=>{if(!real){db.known.push(x.id);log('Sort appris',x.nom+' · '+x.famille)}const y=scrollY;draw();scrollTo({top:y,behavior:'instant'});show(x,0,true)},['sort',x.id]),'x46-gold learn46')
- const c=document.createElement('i');c.textContent=x.prix+' G';b.append(c);acts.append(b);say('Solde : '+balance+' G')
+ fact('Prix',gold(x.prix));fact('Dans ton coffre',gold(balance));fact('Il te restera',gold(balance-x.prix),'rest46');acts.append(b)
  }
  acts.append(look)
- if(way&&!calm.matches)for(const e of d.querySelectorAll('.g47-art,.g47-text'))e.animate([{opacity:0,transform:'translateX('+way*22+'px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'})
+ if(way&&!calm.matches)for(const e of d.querySelectorAll('.g47-art,.info46'))e.animate([{opacity:0,transform:'translateX('+way*22+'px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'})
  }
  d.onclick=e=>{if(e.target===d)d.close()}
  d.onclose=()=>{document.documentElement.style.overflow='';wall.querySelector('[data-id="'+current?.id+'"]')?.focus({preventScroll:true,focusVisible:false})}

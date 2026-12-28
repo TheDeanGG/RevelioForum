@@ -1280,7 +1280,7 @@ function welcome(){
  $('.w46-air').append(rodStage)
  const looks=[{handle:'Vanité',wood:'Acajou',length:'34 cm',k:3},{handle:'Souveraine',wood:'Pommier',length:'31 cm',k:0}]
  ;[['La baguette me choisit','Sept questions, puis une proposition que tu peux encore modifier.',()=>{answers=[];quiz()}],
- ['Je compose ma baguette','69 poignées ornementales, 45 bois, 6 finitions, 12 cœurs. Chaque détail est à toi.',()=>{mode='free';atelier(0)}]].forEach(([title,text,go],i)=>{
+ ['Je compose ma baguette','70 poignées ornementales, 45 bois, 6 finitions, 12 cœurs. Chaque détail est à toi.',()=>{mode='free';atelier(0)}]].forEach(([title,text,go],i)=>{
  const b=btn('',go,'w46-way');b.innerHTML='<strong>'+title+'</strong><span>'+text+'</span>'
  let shown=()=>{if($('.w46-ways').dataset.on===String(i))return;$('.w46-ways').dataset.on=i;display46(looks[i]);swap46()}
  b.onpointerenter=b.onfocus=shown

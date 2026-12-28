@@ -186,7 +186,7 @@ function tell(){
  const h=caption.querySelector('h3');let n=0;h.setAttribute('aria-label',name)
  h.innerHTML=name.split(' ').map(x=>'<span aria-hidden="true">'+[...x].map(c=>'<i style="--n:'+n+++'">'+c+'</i>').join('')+'</span>').join(' ')
  let en=caption.querySelector('.p46-en');if(!en){en=document.createElement('p');en.className='p46-en';en.lang='en';h.after(en)}
- en.textContent=chosen[3];en.hidden=!chosen[3]
+ const english=chosen[3]||name;en.innerHTML='<b aria-hidden="true">EN</b><span></span>';en.lastChild.textContent=english;en.classList.toggle('long',english.length>14)
  h.classList.toggle('long',name.length>16);h.classList.toggle('short',name.length<9)
  story.textContent=scenes[animals.indexOf(chosen)]
  caption.querySelector('.p46-ring').style.setProperty('--v',Math.max(.03,pct/100));caption.querySelector('.p46-ring b').innerHTML=pct+'<i>%</i>'

@@ -136,14 +136,22 @@ function pageTitle(id){const label=nav.find(n=>n.dataset.view===id)?.getAttribut
 pageTitle("identity")
 function showView(id){pageTitle(id);window.route17?.(id);views.forEach(v=>v.classList.toggle('active',v.id===id));nav.forEach(n=>n.classList.toggle('active',n.dataset.view===id));scrollTo({top:0,behavior:'instant'});tone(410,.18)}
 function notify(message,refus){refus||chime();toast.querySelector('span').textContent=message;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2800)}
-// les sons : son.js (notifications) et scelle.js (scellement), chargés seulement si le son est activé
+// les sons : son.js (notifications), scelle.js (scellement), invocation.js (Patronus), chargés seulement si le son est activé
 const ear=()=>{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio};
 const bells={};let ringing;
 function ring(name){return bells[name]=bells[name]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=name+'.js';s.onload=()=>ear().decodeAudioData(Uint8Array.from(atob(window.SONS[name]),c=>c.charCodeAt()).buffer,ok,no);s.onerror=no;document.head.append(s)}).catch(()=>{bells[name]=null})}
 function hush(){if(!ringing)return;const {s,g}=ringing,t=audio.currentTime;ringing=null;try{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch{}}
 async function play(name,volume){if(!soundOn)return;const b=await ring(name);if(!b||!soundOn)return;hush();const s=ear().createBufferSource(),g=audio.createGain();s.buffer=b;g.gain.value=volume;s.connect(g).connect(audio.destination);s.start();ringing={s,g};window.dispatchEvent(new CustomEvent('son',{detail:name}))}
 const chime=()=>play('son',.55);
-function setSound(on){soundOn=on;try{localStorage.setItem('revelio.son',on?'1':'')}catch{}if(!on)hush();showSound()}
+// une musique en boucle : on ne règle que son volume et le temps pour l'atteindre ; 0 l'arrête
+const tune={want:0,s:null};
+function music(name,volume,glide=1){
+ tune.want=volume;const go=()=>{const {g,s}=tune,t=audio.currentTime,v=tune.want;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+glide);if(!v){s.stop(t+glide+.05);tune.s=null}};
+ if(tune.s)return go();if(!volume||!soundOn)return;
+ ring(name).then(b=>{if(!b||!soundOn||!tune.want||tune.s)return;const s=tune.s=ear().createBufferSource(),g=tune.g=audio.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(audio.destination);s.start();go()})
+}
+document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()});
+function setSound(on){soundOn=on;try{localStorage.setItem('revelio.son',on?'1':'')}catch{}if(!on){hush();music('',0,.3)}showSound()}
 function showSound(){const b=document.querySelector('.sound');b.classList.toggle('on',soundOn);b.title=soundOn?'Couper le son':'Activer le son';b.setAttribute('aria-pressed',soundOn);document.querySelectorAll('.son51').forEach(x=>x.textContent=b.title)}
 function flipSound(){setSound(!soundOn);notify(soundOn?'Son activé':'Son coupé')}
 function tone(freq=440,dur=.25){if(!soundOn)return;audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.05,audio.currentTime+.03);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}

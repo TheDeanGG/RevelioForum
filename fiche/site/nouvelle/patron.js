@@ -171,7 +171,10 @@ function frame(ms){
 }
 
 /* ---------- le parcours ---------- */
+const hum=(f,d)=>tune.s||tone(f,d)
+const song=(v,g)=>music('invocation',v,g)
 function tell(){
+ song(0,5)
  const [file,name,rarity]=chosen,pct=PCT[rarity]||75
  view.classList.remove('casting');view.classList.add('revealed');view.dataset.rarity=rarity
  caption.style.setProperty('--aura','rgb('+AURA[rarity]+')')
@@ -189,7 +192,7 @@ function tell(){
 }
 const hint=()=>{button.querySelector('b').textContent='Maintiens le souvenir';button.querySelector('small').textContent='Garde le doigt ou la souris appuyé 4 secondes'}
 const startMini=mini.innerHTML
-window.resetSpirit22=()=>{chosen=stamp=null;mini.innerHTML=startMini;spirit.hidden=caption.hidden=event.hidden=true;spirit.removeAttribute('src');spirit.alt='';rite.hidden=false;view.classList.remove('revealed','casting');mode='idle';charge=0;hint()}
+window.resetSpirit22=()=>{song(0,.5);chosen=stamp=null;mini.innerHTML=startMini;spirit.hidden=caption.hidden=event.hidden=true;spirit.removeAttribute('src');spirit.alt='';rite.hidden=false;view.classList.remove('revealed','casting');mode='idle';charge=0;hint()}
 window.seatSpirit46=k=>{
  resetSpirit22();key=k
  recall()
@@ -197,7 +200,7 @@ window.seatSpirit46=k=>{
  dressWand()
 }
 function birth(){
- mode='born';t0=now;verse.hidden=true;view.classList.remove('spoken');swarm=brew(images[chosen[0]]||{},null);tone(760,.9)
+ mode='born';t0=now;song(.8,.2);verse.hidden=true;view.classList.remove('spoken');swarm=brew(images[chosen[0]]||{},null);hum(760,.9)
  const o=images[chosen[0]];for(let i=0;i<(calm.matches?0:phone?70:150);i++)puff(px,py,520,1.9,1.6,AURA[chosen[2]],1,-20)
  if(!o?.ok){o?.ready.then(()=>{if(mode==='born'){swarm=brew(o,null);t0=now}})}
 }
@@ -205,7 +208,7 @@ async function cast(){
  if(!window.canCast()||view.classList.contains('casting')||(!chosen&&window.guest48?.()))return
  if(!chosen&&window.PONT){
  view.classList.add('casting')
- try{const r=await PONT.spirit();chosen=animals.find(a=>a[1]===r.patronus);if(!chosen)throw Error('Ce Patronus n’a pas encore son image.');stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})}catch(e){view.classList.remove('casting');chosen=null;return notify(e.message,1)}
+ try{const r=await PONT.spirit();chosen=animals.find(a=>a[1]===r.patronus);if(!chosen)throw Error('Ce Patronus n’a pas encore son image.');stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})}catch(e){view.classList.remove('casting');chosen=null;song(0,.9);return notify(e.message,1)}
  }
  if(!chosen){
  chosen=draw();stamp=new Date().toLocaleDateString('fr-FR',{dateStyle:'long'})
@@ -215,12 +218,13 @@ async function cast(){
  view.classList.remove('revealed');view.classList.add('casting');rite.hidden=caption.hidden=spirit.hidden=true
  scrollTo({top:0,behavior:'instant'})
  if(calm.matches){await load(chosen[0]).ready;mode='shown';t0=now;tell();caption.querySelector('.copy-patronus').focus({preventScroll:true});return}
- dressWand();mode='cast';t0=now;charge=0;holding=false;skip.hidden=false;skip.focus({preventScroll:true,focusVisible:false});tone(260,1)
+ dressWand();mode='cast';t0=now;song(.45,.6);charge=0;holding=false;skip.hidden=false;skip.focus({preventScroll:true,focusVisible:false});hum(260,1)
  let at=0
  for(const [i,[title,line,len]] of lines.entries()){
  const due=at;at+=len
  await until(due);if(mode!=='cast')return
- verse.hidden=false;verse.classList.toggle('shout',i===3);verse.innerHTML=(title?'<small>'+title+'</small>':'')+'<p>'+line+'</p>';tone([330,392,196,587][i],.5)
+ if(i===2)song(.2,2.4);if(i===3)song(.75,1.6)
+ verse.hidden=false;verse.classList.toggle('shout',i===3);verse.innerHTML=(title?'<small>'+title+'</small>':'')+'<p>'+line+'</p>';hum([330,392,196,587][i],.5)
  await until(at-(i<3?.45:.1));if(mode!=='cast')return
  verse.firstElementChild&&verse.classList.add('gone');await until(at-.02);verse.classList.remove('gone')
  }
@@ -232,7 +236,7 @@ const arc=button.querySelector('.arc')
 function begin(e){
  if(!window.canCast()||held||chosen||mode!=='idle'||e.button>0||e.isPrimary===false)return
  if(e.pointerId!=null)button.setPointerCapture(e.pointerId)
- held={start:performance.now(),id:e.pointerId};holding=true;view.classList.add('charging');tick()
+ held={start:performance.now(),id:e.pointerId};holding=true;song(.45,4);view.classList.add('charging');tick()
 }
 function tick(){
  if(!held)return
@@ -244,7 +248,7 @@ function end(e,abort=false){
  if(!held||(!abort&&held.id!==e.pointerId))return
  const ok=!abort&&performance.now()-held.start>=4000&&view.classList.contains('active')
  held=null;holding=false;view.classList.remove('charging');arc.style.strokeDashoffset=1;hint()
- if(ok)cast();else{const from=charge,s=performance.now(),fall=()=>{if(holding||mode!=='idle')return;const k=(performance.now()-s)/700;charge=from*(1-cl(k));if(k<1)requestAnimationFrame(fall)};fall()}
+ if(ok)cast();else{song(0,.9);const from=charge,s=performance.now(),fall=()=>{if(holding||mode!=='idle')return;const k=(performance.now()-s)/700;charge=from*(1-cl(k));if(k<1)requestAnimationFrame(fall)};fall()}
 }
 button.onpointerdown=begin;button.onpointerup=e=>end(e);button.onlostpointercapture=button.onpointercancel=e=>end(e,true);button.oncontextmenu=e=>e.preventDefault()
 addEventListener('blur',e=>end(e,true))
@@ -258,7 +262,7 @@ const sheet=()=>({nom:chosen[1],img:'patronus/'+chosen[0],tag:'Patronus '+chosen
  copy.textContent='Copier pour le RP';copy.onclick=()=>copy46(copy,'patronus',sheet())();look.onclick=()=>post46('patronus',sheet());copy.after(look)}
 addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1},{passive:true})
 // quitter la page pendant le rituel : on retrouve directement le résultat
-new MutationObserver(()=>{const on=view.classList.contains('active');if(on)dressWand();else if(view.classList.contains('casting')&&chosen){mode='shown';t0=now;tell()}}).observe(view,{attributes:true,attributeFilter:['class']})
+new MutationObserver(()=>{const on=view.classList.contains('active');if(on){dressWand();if(soundOn&&!view.classList.contains('locked'))ring('invocation')}else if(view.classList.contains('casting')&&chosen){mode='shown';t0=now;tell()}}).observe(view,{attributes:true,attributeFilter:['class']})
 hint();resize();if(chosen){load(chosen[0]).ready.then(()=>t0=now);mode='shown';tell()}
 dressWand();requestAnimationFrame(frame)
 if(location.hash==='#patronus')showView('patronus')

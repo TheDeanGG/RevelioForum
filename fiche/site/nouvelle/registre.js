@@ -649,7 +649,7 @@ function buy(name,cost,fn,real){
  d.onclose=()=>{d.removeAttribute('aria-labelledby');d.className='';d.onclose=null}
  d.showModal()
 }
-const goods=[['Plume à papote',40,'deco/papote-verte.webp'],...['amortentia','felix-felicis','potion-wiggenweld','pimentine','veritaserum','pousse-os','potion-de-concentration'].map((f,i)=>[['Amortentia','Felix Felicis','Wiggenweld','Pimentine','Veritaserum','Pousse-Os','Potion de concentration'][i],[120,180,45,30,160,80,65][i],'potions/'+f+'.png'])]
+const goods=[['Plume à papote',40,'deco/papote-nette.webp'],...['amortentia','felix-felicis','potion-wiggenweld','pimentine','veritaserum','pousse-os','potion-de-concentration'].map((f,i)=>[['Amortentia','Felix Felicis','Wiggenweld','Pimentine','Veritaserum','Pousse-Os','Potion de concentration'][i],[120,180,45,30,160,80,65][i],'potions/'+f+'.png'])]
 const descriptions41=[
  'La pointe de cette plume court sur le papier au fil de la conversation. Mieux vaut relire ses envolées avant de signer.',
  'Un éclat nacré, une vapeur en spirale et un parfum différent pour chaque personne qui s’en approche. Cette potion provoque une obsession passagère.',

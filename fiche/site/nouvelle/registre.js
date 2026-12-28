@@ -940,6 +940,8 @@ function book(){
  }
  const state=x=>known(x)?'known':wait(x)?'later':'todo',TABS=[['known','Mes sorts'],['todo','À apprendre'],['later','Plus tard']]
 
+ // une autre fiche consultée par le staff repart de zéro
+ if(pref.who!==seen48)Object.assign(pref,{who:seen48,spell:'',tab:'',family:'',open:false,y:0})
  const root=$('#grimoire');pref.keys?.abort();pref.keys=new AbortController()
  root.innerHTML=`<div class="g55">
  <div class="g55-scene" aria-hidden="true"><div class="g55-room"></div><div class="g55-paint"></div></div>

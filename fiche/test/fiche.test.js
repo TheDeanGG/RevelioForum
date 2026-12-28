@@ -428,3 +428,20 @@ test('Fonction écrite librement par le staff', async () => {
   assert.equal((await appel('PUT', '/admin/fiches/2', { fonction: 'directeur' }, s)).statut, 200);
   assert.equal((await lire()).poste, null);
 });
+
+test('Le joueur modifie son histoire et son portrait, jamais le reste', async () => {
+  const s = await lier(1), j = await lier(2);
+  const lire = () => appel('GET', '/fiche?uid=2', null, j), avant = await lire();
+  assert.equal((await appel('PUT', '/moi/fiche', { resume: 'Une enfance à Pré-au-Lard.' })).statut, 401);
+  assert.equal((await appel('PUT', '/moi/fiche', { resume: 'Une enfance à Pré-au-Lard.', alias: 'La Chouette', presentation: '/t84-x', avatar_url: 'https://exemple.com/a.jpg', avatar_cadre: '50,18,1.2' }, j)).statut, 200);
+  let f = await lire();
+  assert.deepEqual([f.resume, f.alias, f.presentation, f.avatar_cadre], ['Une enfance à Pré-au-Lard.', 'La Chouette', 84, '50,18,1.2']);
+  for (const x of [{ annee: 7 }, { groupe: 'Serpentard' }, { karma: 'bon' }, { patronus: 'Phénix' }, { poste: 'Ministre' }, { baguette_choisie: 0 }, { nom: 'X' }, { alias: 'Ok', fonction: 'directeur' }])
+    assert.equal((await appel('PUT', '/moi/fiche', x, j)).statut, 403, Object.keys(x).join());
+  assert.equal((await appel('PUT', '/moi/fiche', { avatar_url: 'javascript:alert(1)' }, j)).statut, 422);
+  assert.equal((await appel('PUT', '/moi/fiche', { resume: null }, j)).statut, 200);
+  f = await lire();
+  assert.deepEqual([f.resume, f.alias, f.annee, f.groupe], [null, 'La Chouette', avant.annee, avant.groupe]);
+  const h = (await appel('GET', '/admin/fiches/2/historique', null, s)).historique.filter((x) => x.action === 'fiche.joueur');
+  assert.equal(h.length, 2);
+});

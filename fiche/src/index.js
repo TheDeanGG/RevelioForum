@@ -6,7 +6,7 @@ import CATALOGUE from './catalogue.json' with { type: 'json' };
 import { lireProfil, contientCode, ForumIndisponible } from './forum.js';
 import { preparer, compter, mouvements } from './db.js';
 import { aleatoire, empreinte, sha256, egal, codeLiaison, motDePasseTemporaire } from './securite.js';
-import { Refus, V, baguetteLongueur, tirerPatronus, patronusV53, PATRONUS_ID, SORTS, OBJETS, OBJETS_V53, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
+import { Refus, V, baguetteLongueur, tirerPatronus, patronusV53, PATRONUS_ID, SORTS, OBJETS, OBJETS_V53, champs, CHAMPS_JOUEUR, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
 
 const JOUR = 24 * 3600 * 1000;
 const MDP_MIN = 10;
@@ -138,6 +138,22 @@ export default {
         const b = await corps(request);
         const pts = await points(moi.uid); // relu sur le forum juste avant le débit, jamais en cache
         return json(await acheter(db, env, { uid: moi.uid, type: b.type || 'sort', id: String(b.id || ''), qte: b.qte == null ? 1 : b.qte, points: pts, maintenant: maintenant(), staff: moi.staff }));
+      }
+
+      /* Le joueur raconte son personnage lui-même ; tout le reste de l'identité passe par le staff. */
+      if (M === 'PUT' && chemin === '/moi/fiche') {
+        const i = await corps(request);
+        const interdit = Object.keys(i).find((k) => !CHAMPS_JOUEUR.includes(k));
+        if (interdit) throw new Refus(`Champ « ${interdit} » : seul le staff peut le modifier.`, 403);
+        const avant = await trouver(db, moi.uid);
+        const f = champs(i, true), ch = {};
+        for (const [k, v] of Object.entries(f)) if (String(avant[k] ?? '') !== String(v ?? '')) ch[k] = [avant[k] ?? null, v ?? null];
+        const cols = Object.keys(ch);
+        if (cols.length) {
+          await db.prepare(`UPDATE fiches SET ${cols.map((k) => `${k} = ?`).join(', ')}, maj_le = ?, maj_par = ? WHERE uid = ?`).bind(...cols.map((k) => f[k]), iso(maintenant()), moi.uid, moi.uid).run();
+          await noter(db, moi.uid, 'fiche.joueur', moi.uid, { changements: ch });
+        }
+        return json({ ok: true, changements: ch });
       }
 
       /* Choix de baguette : une seule fois (à la première connexion). Le staff peut ensuite la modifier ou rouvrir le choix. */

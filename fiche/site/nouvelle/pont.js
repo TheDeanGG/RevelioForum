@@ -52,12 +52,14 @@ function wandOf(b) {
   if (!handle || !wood || !core) wand.old = [b.bois, b.coeur, 'poignée ' + [b.style, b.variante].filter(Boolean).join(' '), b.souplesse, cm + ' cm'].filter(Boolean).join(', ')
   return wand
 }
+const FIELDS = { alias: 'surnom', citation: 'phrase d’ouverture', resume: 'histoire', motivation: 'motivation', origine: 'origine', presentation: 'lien de la présentation', avatar_url: 'portrait', avatar_cadre: 'cadrage du portrait' }
 function auditOf(h) {
   const d = h.details || {}, names = { sort: id => spells.find(s => s.id === id)?.nom || id, thing: id => PONT.names.get(id) || id }
   const text = {
     'bourse.mouvement': () => ['Gallions', (d.montant > 0 ? '+' : '') + d.montant + ' G'], 'sort.accorde': () => ['Sort attribué', d.nom], 'sort.force': () => ['Sort attribué', d.nom], 'sort.retire': () => ['Sort retiré', names.sort(d.sort)],
     'objet.ajout': () => ['Objet ajouté', names.thing(d.objet) + ' × ' + d.qte], 'objet.retrait': () => ['Objet retiré', names.thing(d.objet) + (d.qte ? ' × ' + d.qte : '')],
     'fiche.modification': () => { const k = Object.keys(d.changements || {}); return [k.includes('baguette_choisie') ? 'Baguette rouverte' : k.includes('patronus_choisi') ? 'Patronus rouvert' : 'Fiche modifiée', k.length ? 'Champs : ' + k.map(x => x.replace(/_/g, ' ')).join(', ') : 'Aucun changement'] },
+    'fiche.joueur': () => ['Fiche modifiée par le joueur', Object.keys(d.changements || {}).filter(k => k !== 'avatar_cadre' || !d.changements.avatar_url).map(k => FIELDS[k] || k).join(', ')],
     'fiche.baguette': () => d.attribue && ['Baguette attribuée', [d.style, d.bois, d.coeur].join(', ')], 'fiche.patronus': () => d.attribue && ['Patronus attribué', d.patronus],
     'fiche.patronus_prevu': () => d.patronus ? ['Patronus préparé en secret', d.patronus] : ['Patronus préparé annulé', 'le tirage redevient libre'],
     'fiche.creation': () => ['Fiche générée', ''], 'compte.mot_de_passe_temporaire': () => ['Mot de passe provisoire donné', ''], 'fiche.archivage': () => ['Fiche archivée', ''], 'fiche.restauration': () => ['Fiche restaurée', ''],
@@ -95,6 +97,8 @@ const PONT = {
   sheets: new Map(), folk: [], names: new Map(), stock: new Map(),
   post: (p, b) => call('POST', p, b), del: p => call('DELETE', p),
   async put(id, b) { await call('PUT', '/admin/fiches/' + id, b); await PONT.open(id, true) },
+  /* ce que le joueur change lui-même */
+  async tell(b) { await call('PUT', '/moi/fiche', b); await PONT.open(PONT.me, true) },
   async open(id, fresh) {
     if (!fresh && PONT.sheets.has(id)) return PONT.sheets.get(id)
     const [f, h] = await Promise.all([call('GET', '/fiche?uid=' + id), PONT.staff ? call('GET', '/admin/fiches/' + id + '/historique') : null])
@@ -111,7 +115,7 @@ const PONT = {
   life(id) {
     const f = PONT.sheets.get(id)?.f; if (!f) return null
     const facts = [['Sang', f.sang], ['Fonction', f.poste || window.ROLES48[f.fonction]], ['Allégeance', f.allegeance], ['Origine', f.origine], ['Âge', f.age && f.age + ' ans']].filter(x => x[1]), karma = KARMA.indexOf(f.karma)
-    if (!f.citation && !f.resume && !f.motivation && karma < 0 && facts.length < 2) return null
+    if (!f.alias && !f.citation && !f.resume && !f.motivation && karma < 0 && facts.length < 2) return null
     return { number: id.padStart(4, '0'), title: f.alias, phrase: f.citation, story: f.resume, traits: [], facts, motive: f.motivation, karma: karma < 0 ? null : karma }
   },
   items(raw) { const o = {}; for (const r of raw) { const i = PONT.goods.indexOf(r.objet); if (i >= 0) o[i] = r.qte } return o },

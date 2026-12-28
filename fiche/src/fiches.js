@@ -128,6 +128,9 @@ export function champs(i, partiel) {
   return f;
 }
 
+// Ce que le joueur change lui-même : son histoire et son portrait, rien qui donne un avantage en jeu.
+export const CHAMPS_JOUEUR = ['alias', 'citation', 'resume', 'motivation', 'origine', 'presentation', 'avatar_url', 'avatar_cadre'];
+
 export function verifierCursus(f, cur) {
   if (!('fonction' in f) && !('annee' in f)) return;
   const fonction = f.fonction ?? (cur ? cur.fonction : 'eleve');

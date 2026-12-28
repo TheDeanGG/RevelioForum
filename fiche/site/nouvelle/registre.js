@@ -122,13 +122,14 @@ function identity49(){
  if(life.phrase)el('p','i49-phrase',life.phrase,t);if(life.story)el('p','i49-story',life.story,t)
  const ul=el('ul','i49-traits',null,t);ul.setAttribute('aria-label','Traits de caractère');for(const v of life.traits)el('li','',v,ul)
  }else if(x.link)t.append(read48(x,'w46-link'));else el('p','i49-story','Aucune présentation n’est encore liée à cette fiche.',t)
- if(life&&P&&x.link)t.append(read48(x,'w46-link'))
+ if(life&&x.link)t.append(read48(x,'w46-link'))
  if(life){
  const dl=el('dl','i49-facts',null,t);for(const [k,v] of life.facts){const d=el('div','',null,dl);el('dt','',k,d);el('dd','',v,d)}
  if(life.motive||life.karma!=null){const soul=el('section','i49-soul',null,root),m=el('div','i49-motive',null,soul);el('h3','','Motivation',m);el('p','',life.motive||'Encore secrète.',m);if(life.quote)el('blockquote','',life.quote,m)
  if(life.karma!=null){ const k=el('div','i49-karma',null,soul);el('h3','','Karma',k);el('p','',KARMA49[life.karma],k)
  const line=el('div','i49-line',null,k);line.style.setProperty('--at',(life.karma*2+1)*10+'%');el('i','',null,line);const ol=el('ol','',null,k);KARMA49.forEach((n,i)=>{const li=el('li','',n,ol);if(i===life.karma)li.setAttribute('aria-current','true')})}}
  }
+ if(x.id===ME)t.append(btn('Modifier ma fiche',editMe57,'me57-open'))
  /* quatre portes vers la magie du personnage */
  const magic=el('section','i49-magic',null,root);el('h3','',mine?'Ma magie':'Sa magie',magic);const g=el('div','i49-doors',null,magic)
  const door=(cls,view,kind,name,text,go)=>{const b=btn('',()=>showView(view),'i49-door '+cls),f=el('span','i49-pic',null,b),c=el('span','i49-cap',null,b);el('small','',kind,c);el('strong','',name,c);if(text)el('span','',text,c);el('em','',go,c);g.append(b);return f}
@@ -138,6 +139,81 @@ function identity49(){
  const f3=door('i49-spell','grimoire',last?'Dernier sort appris':'Grimoire',last?last.nom.replace(/ \(.*\)$/,''):'Aucun sort appris',life?.status||db.known.length+' sur '+spells.length+' appris','Ouvrir le grimoire');f3.append(paint46(last||spells.find(s=>s.id==='sort-lumos')||spells[0]));if(!last)f3.classList.add('dim')
  const f4=door('mem','history','Pensine',n+(n>1?' souvenirs':' souvenir'),'',mine?'Plonger dans la Pensine':'Voir ses souvenirs'),i4=el('img','',null,f4);i4.alt='';i4.src='pensine.webp'
  if(life?.motto){const end=el('footer','i49-end',null,root);el('p','',life.motto,end)}
+}
+/* la photo suit le doigt : le jeu disponible est ce qui dépasse du cadre ; sans jeu en hauteur, le geste règle la vignette */
+function drag57(box,get,set){
+ const shift=(dx,dy,from)=>{const v=get(),pic=box.querySelector('img');if(!v.w){v.w=pic.naturalWidth||600;v.h=pic.naturalHeight||800}const W=box.clientWidth,H=box.clientHeight,k=Math.max(W/v.w,H/v.h)*v.z,gx=v.w*k-W,gy=v.h*k-H;set({x:gx>2?from.x-dx/gx*100:from.x-dx/W*100,y:gy>2?from.y-dy/gy*100:from.y-dy/H*100})}
+ let hold;box.onpointerdown=e=>{const v=get();if(!v||v.off||e.button)return;hold={x:e.clientX,y:e.clientY,from:v};box.setPointerCapture(e.pointerId)}
+ box.onpointermove=e=>{if(hold)shift(e.clientX-hold.x,e.clientY-hold.y,hold.from)};box.onpointerup=box.onpointercancel=()=>{hold=null}
+ box.onkeydown=e=>{const d={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key],v=get();if(d&&v&&!v.off){e.preventDefault();shift(...d,v)}}
+}
+/* ===== Modifier ma fiche : le joueur raconte son personnage, le staff garde ce qui compte en jeu ===== */
+const mine57='revelio.moi.1',TALE57=[['alias','Surnom ou titre',60],['citation','Phrase d’ouverture',800,2],['resume','Histoire en quelques lignes',6000,9],['motivation','Motivation',255,2],['origine','Origine',120]]
+function told57(o){const l=LIFE49.gellert;Object.assign(l,{title:o.alias,phrase:o.citation,story:o.resume,motive:o.motivation,facts:[...l.facts.filter(x=>x[0]!=='Origine'),...o.origine?[['Origine',o.origine]]:[]]});OWN48.link=o.link}
+if(!P&&read(mine57))told57(read(mine57))
+function tale57(){
+ if(P){const f=P.sheets.get(ME).f;return {...Object.fromEntries(TALE57.map(([k])=>[k,f[k]||''])),link:sheet48(ME).link||''}}
+ const l=LIFE49.gellert;return {alias:l.title||'',citation:l.phrase||'',resume:l.story||'',motivation:l.motive||'',origine:l.facts.find(x=>x[0]==='Origine')?.[1]||'',link:OWN48.link||''}
+}
+function editMe57(){
+ let d=$('#me57');if(!d){d=document.createElement('dialog');d.id='me57';d.setAttribute('aria-labelledby','me57t');document.body.append(d);d.addEventListener('close',()=>{document.documentElement.style.overflow='';d.replaceChildren()})}
+ const x=sheet48(ME),was=tale57(),old=shot50(ME);let shot=old,turn=0,wait,busy=false
+ const el=(tag,cls,text,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent?.append(e);return e}
+ const go=(label,fn,cls)=>{const b=btn(label,fn,cls);b.type='button';return b}
+ d.replaceChildren();const head=el('header','',null,d);el('span','eyebrow',x.name,head);el('h2','','Modifier ma fiche',head).id='me57t';const shut=go('×',()=>leave(),'x46-close');shut.setAttribute('aria-label','Fermer');head.append(shut)
+ const form=el('form','',null,d);form.noValidate=true
+ const face=el('section','me57-face',null,form),box=el('div','s50-frame',null,face),img=el('img','',null,box);img.alt='Aperçu du portrait';img.draggable=false;img.referrerPolicy='no-referrer';box.tabIndex=0;box.setAttribute('role','group')
+ const lab=el('label','s50-zoom','Agrandir',face),zoom=el('input','',null,lab);zoom.type='range';zoom.min=1;zoom.max=3;zoom.step=.01
+ const lk=el('label','','Adresse de l’image',face),url=el('input','',null,lk);url.type='text';url.inputMode='url';url.autocomplete='off';url.spellcheck=false;url.maxLength=500;url.placeholder='https://…/portrait.jpg';url.value=/^data:/.test(old?.src||'')?'':old?.src||''
+ const hint=el('p','me57-hint','',face);hint.setAttribute('role','status');const drop=go('Retirer la photo',()=>{turn++;clearTimeout(wait);url.value='';shot=null;show()},'w46-link');face.append(drop)
+ const tale=el('section','me57-tale',null,form),get={}
+ for(const [k,label,max,rows] of TALE57){const l=el('label','',label,tale),i=el(rows?'textarea':'input','',null,l);if(rows)i.rows=rows;i.maxLength=max;i.value=was[k];get[k]=i}
+ const pl=el('label','','Lien de la présentation',tale),link=el('input','',null,pl);link.type='text';link.inputMode='url';link.autocomplete='off';link.maxLength=300;link.placeholder='Adresse du sujet sur le forum';link.value=was.link
+ el('p','me57-hint','Le nom, la maison, l’année, la fonction, le sang, l’allégeance et le karma se changent auprès du staff.',tale)
+ const foot=el('footer','',null,form),say=el('p','','',foot);say.setAttribute('role','status')
+ const save=el('button','x46-gold','Enregistrer',foot),stop=go('Annuler',()=>leave(),'w46-link');foot.append(stop)
+ const now=()=>({...Object.fromEntries(TALE57.map(([k])=>[k,get[k].value.trim()])),link:link.value.trim()}),dirty=()=>shot!==old||JSON.stringify(now())!==JSON.stringify(Object.fromEntries(Object.entries(was).map(([k,v])=>[k,v.trim()])))
+ /* une histoire écrite ne se perd pas sur un clic à côté */
+ let warned=false;const leave=()=>{if(busy)return;if(dirty()&&!warned){warned=true;bad('Tes changements ne sont pas enregistrés.');stop.textContent='Quitter sans enregistrer';return}d.close()}
+ const calm=()=>{warned=false;say.textContent='';say.className='';stop.textContent='Annuler'},bad=t=>{say.className='bad';say.textContent=t}
+ form.oninput=calm;d.oncancel=e=>{e.preventDefault();leave()}
+ const fail=t=>{hint.className='me57-hint bad';hint.textContent=t}
+ const show=()=>{
+ const on=shot&&!shot.off,own=painted(x);img.src=on?shot.src:own?'portrait.png':crest48(x.faction);img.classList.toggle('photo',!!on||own);pose50(img,on?shot:null);box.classList.toggle('live',!!on);lab.hidden=!on;zoom.value=shot?.z||1;drop.hidden=!shot
+ box.setAttribute('aria-label',on?'Cadrage du portrait, flèches du clavier pour déplacer':'Aperçu du portrait');hint.className='me57-hint'
+ hint.textContent=!shot?'Colle le lien direct d’une image déjà en ligne.':shot.off?'Cet aperçu privé bloque les images des autres sites. L’adresse peut être enregistrée, mais la photo ne se verra que sur la fiche en ligne.':'Fais glisser la photo pour la cadrer.'
+ }
+ img.onerror=()=>{if(!shot||img.src!==shot.src)return;img.src=crest48(x.faction);img.classList.remove('photo');pose50(img,null);box.classList.remove('live');lab.hidden=true;fail('Cette image ne répond plus. Colle une autre adresse.')}
+ const set=o=>{if(!shot||shot.off)return;const c=n=>Math.max(0,Math.min(100,n));shot={...shot,...o,x:c(o.x??shot.x),y:c(o.y??shot.y)};pose50(img,shot);calm()}
+ const take=async()=>{
+ clearTimeout(wait);const n=++turn,u=url50(url.value);if(u===''){shot=null;show();return true}
+ if(u===shot?.src){show();return true}
+ if(!u){fail('Cette adresse n’est pas valable. Elle commence par https://');return false}
+ hint.className='me57-hint';hint.textContent='Chargement de l’image…'
+ try{const v=await load50(u);if(n!==turn)return false;shot=v;show();return true}catch(e){if(n===turn)fail(e.message);return false}
+ }
+ url.addEventListener('input',()=>{clearTimeout(wait);turn++;wait=setTimeout(take,500)});zoom.oninput=()=>set({z:+zoom.value});drag57(box,()=>shot,set)
+ link.addEventListener('input',()=>link.setCustomValidity(''))
+ form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return
+ const to=link48(link.value);link.setCustomValidity(to===null?'Colle l’adresse d’un sujet du forum, par exemple '+FORUM48+'t84-…':'');if(!form.reportValidity())return
+ busy=save.disabled=true
+ if(url50(url.value)!==(shot?.src||'')&&!(shot&&/^data:/.test(shot.src)&&!url.value)&&!await take()){busy=save.disabled=false;bad('Le portrait n’a pas pu être chargé. Corrige l’adresse ou retire la photo.');return}
+ const v={...now(),link:to};say.className='';say.textContent='Enregistrement…'
+ try{
+ if(P){
+ const {link:_,...rest}=v,b=Object.fromEntries(Object.entries(rest).filter(([k,t])=>t!==was[k].trim()).map(([k,t])=>[k,t||null]))
+ if(to!==was.link)b.presentation=to||null
+ if(shot!==old)Object.assign(b,{avatar_url:shot?shot.src:null,avatar_cadre:shot?[shot.x,shot.y,shot.z].map(n=>Math.round(n*100)/100).join():null})
+ if(Object.keys(b).length){await P.tell(b);dead50.clear();mini50()}
+ }else{
+ if(shot!==old&&!await keepShot50(ME,shot))throw Error('Stockage indisponible sur ce navigateur.')
+ localStorage.setItem(mine57,JSON.stringify(v));told57(v)
+ }
+ }catch(err){busy=save.disabled=false;return bad(err.message||'Le serveur ne répond pas.')}
+ busy=false;d.close();dress48();notify('Ta fiche est à jour')
+ }
+ show();d.showModal();d.scrollTop=0;document.documentElement.style.overflow='hidden'
 }
 window.destined46=()=>{const a=db.destined&&animals.find(x=>x[1]===db.destined);delete db.destined;return a}
 /* ===== Espace staff : la liste au milieu, l'intervention à droite, rien ne s'applique sans motif ni confirmation ===== */
@@ -514,11 +590,7 @@ function manage(page=0){
  }
  url.oninput=()=>{clearTimeout(wait);turn++;save.disabled=true;wait=setTimeout(take,500)};url.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();take()}}
  zoom.oninput=()=>set({z:+zoom.value})
- /* la photo suit le doigt : le jeu disponible est ce qui dépasse du cadre ; sans jeu en hauteur, le geste règle la vignette */
- const shift=(dx,dy,from)=>{const v=s48.shot;if(!v.w){v.w=img.naturalWidth||600;v.h=img.naturalHeight||800}const W=box.clientWidth,H=box.clientHeight,k=Math.max(W/v.w,H/v.h)*v.z,gx=v.w*k-W,gy=v.h*k-H;set({x:gx>2?from.x-dx/gx*100:from.x-dx/W*100,y:gy>2?from.y-dy/gy*100:from.y-dy/H*100})}
- let hold;box.onpointerdown=e=>{if(!s48.shot||s48.shot.off||e.button)return;hold={x:e.clientX,y:e.clientY,from:s48.shot};box.setPointerCapture(e.pointerId)}
- box.onpointermove=e=>{if(hold)shift(e.clientX-hold.x,e.clientY-hold.y,hold.from)};box.onpointerup=box.onpointercancel=()=>{hold=null}
- box.onkeydown=e=>{const d={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];if(d&&s48.shot&&!s48.shot.off){e.preventDefault();shift(...d,s48.shot)}}
+ drag57(box,()=>s48.shot,set)
  show()
  }
  function draw(){

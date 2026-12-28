@@ -361,3 +361,21 @@ test('V53 : écriture acceptée depuis le serveur lui-même, toujours refusée a
   assert.equal((await appel('POST', '/liaison/code', { uid: 2 }, null, 'https://fiche.test')).statut, 200);
   assert.equal((await appel('POST', '/liaison/code', { uid: 2 }, null, 'https://ailleurs.test')).statut, 403);
 });
+
+test('V53 : le staff attribue une baguette et un Patronus précis, sans rituel', async () => {
+  const s = await lier(1), j = await lier(2);
+  const b = { bois: 'Ébène', coeur: 'Crin de licorne', style: 'Souveraine', variante: 'Naturelle', souplesse: 'Solide', longueur: 11.8, motif: 'Héritage familial' };
+  assert.equal((await appel('POST', '/admin/fiches/2/baguette', b, j)).statut, 403);
+  assert.equal((await appel('POST', '/admin/fiches/2/baguette', { ...b, bois: '' }, s)).statut, 422);
+  assert.equal((await appel('POST', '/admin/fiches/2/baguette', b, s)).statut, 200);
+  assert.equal((await appel('POST', '/admin/fiches/2/baguette', { ...b, bois: 'Houx' }, s)).statut, 200);
+  assert.equal((await appel('POST', '/moi/baguette', b, j)).statut, 409);
+  assert.equal((await appel('POST', '/admin/fiches/2/patronus', { patronus: 'Phénix' }, j)).statut, 403);
+  assert.equal((await appel('POST', '/admin/fiches/2/patronus', { patronus: 'Licorne en plastique' }, s)).statut, 422);
+  assert.equal((await appel('POST', '/admin/fiches/2/patronus', { patronus: 'Aigle', motif: 'Intrigue' }, s)).statut, 200);
+  const f = await appel('GET', '/fiche?uid=2', null, j);
+  assert.equal(f.baguette.bois, 'Houx'); assert.equal(f.patronus, 'Aigle'); assert.ok(f.patronus_info.choisi && f.patronus_info.le && f.baguette_le);
+  assert.ok(f.jalons.length === 3 && f.jalons.every((x) => !x.details.motif && !x.details.attribue));
+  const h = await appel('GET', '/admin/fiches/2/historique', null, s);
+  assert.equal(h.historique[0].details.motif, 'Intrigue'); assert.equal(h.historique[0].action, 'fiche.patronus');
+});

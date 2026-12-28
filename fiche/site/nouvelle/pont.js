@@ -58,6 +58,7 @@ function auditOf(h) {
     'bourse.mouvement': () => ['Gallions', (d.montant > 0 ? '+' : '') + d.montant + ' G'], 'sort.accorde': () => ['Sort attribué', d.nom], 'sort.force': () => ['Sort attribué', d.nom], 'sort.retire': () => ['Sort retiré', names.sort(d.sort)],
     'objet.ajout': () => ['Objet ajouté', names.thing(d.objet) + ' × ' + d.qte], 'objet.retrait': () => ['Objet retiré', names.thing(d.objet) + (d.qte ? ' × ' + d.qte : '')],
     'fiche.modification': () => { const k = Object.keys(d.changements || {}); return [k.includes('baguette_choisie') ? 'Baguette rouverte' : k.includes('patronus_choisi') ? 'Patronus rouvert' : 'Fiche modifiée', k.length ? 'Champs : ' + k.map(x => x.replace(/_/g, ' ')).join(', ') : 'Aucun changement'] },
+    'fiche.baguette': () => d.attribue && ['Baguette attribuée', [d.style, d.bois, d.coeur].join(', ')], 'fiche.patronus': () => d.attribue && ['Patronus attribué', d.patronus],
     'fiche.creation': () => ['Fiche générée', ''], 'compte.mot_de_passe_temporaire': () => ['Mot de passe provisoire donné', ''], 'fiche.archivage': () => ['Fiche archivée', ''], 'fiche.restauration': () => ['Fiche restaurée', ''],
   }[h.action]?.()
   return text && { reason: d.motif || text[0], detail: [d.motif ? text[0] : '', text[1]].filter(Boolean).join(' : ') + (h.pseudo ? (text[1] || d.motif ? '. ' : '') + 'Par ' + h.pseudo : ''), when: new Date(h.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) }
@@ -112,7 +113,8 @@ const PONT = {
   },
   items(raw) { const o = {}; for (const r of raw) { const i = PONT.goods.indexOf(r.objet); if (i >= 0) o[i] = r.qte } return o },
   sells: id => PONT.staff || PONT.stock.get(id)?.vente !== false,
-  wand: w => call('POST', '/moi/baguette', { bois: w.wood, coeur: w.core, style: w.handle, variante: w.shaft || 'Naturelle', souplesse: w.flex, longueur: Math.round(parseInt(w.length) / 2.54 * 10) / 10 }),
+  rod: w => ({ bois: w.wood, coeur: w.core, style: w.handle, variante: w.shaft || 'Naturelle', souplesse: w.flex, longueur: Math.round(parseInt(w.length) / 2.54 * 10) / 10 }),
+  wand: w => call('POST', '/moi/baguette', PONT.rod(w)),
   async spirit() { const r = await call('POST', '/moi/patronus', { v53: true }); await window.reread51(); return r },
   async quit() { try { await call('POST', '/deconnexion', {}) } catch {} setToken(null); location.reload() },
 }

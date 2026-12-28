@@ -18,6 +18,7 @@ export function tirerPatronus(rng = Math.random, v53 = false) {
   const l = (v53 ? PATRONUS_V53 : PATRONUS).filter((a) => a.rarete === rar);
   return l[Math.min(l.length - 1, Math.floor(rng() * l.length))];
 }
+export const patronusV53 = (nom) => PATRONUS_V53.find((a) => a.fr === nom) || null;
 export const infoPatronus = (nom) => PATRONUS.find((a) => a.fr === nom) || PATRONUS_V53.find((a) => a.fr === nom) || null;
 
 // Nouvelle fiche (V53) : 150 animaux distincts, mêmes chances que celles affichées sur la page.
@@ -200,6 +201,7 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
     const js = await db.prepare("SELECT action, details, le FROM journal WHERE cible = ? AND action IN ('fiche.patronus', 'fiche.baguette') ORDER BY id DESC").bind(uid).all();
     out.jalons = js.results.map((j) => {
       let d = null; try { d = j.details ? JSON.parse(j.details) : null; } catch (e) { d = null; }
+      if (d && niveau !== 'admin') { delete d.motif; delete d.attribue; } // le motif reste entre membres du staff
       return { type: j.action === 'fiche.patronus' ? 'patronus' : 'baguette', le: j.le, details: d };
     });
   }

@@ -6,10 +6,15 @@ import CATALOGUE from './catalogue.json' with { type: 'json' };
 import { lireProfil, contientCode, ForumIndisponible } from './forum.js';
 import { preparer, compter, mouvements } from './db.js';
 import { aleatoire, empreinte, sha256, egal, codeLiaison, motDePasseTemporaire } from './securite.js';
-import { Refus, V, baguetteLongueur, tirerPatronus, PATRONUS_ID, SORTS, OBJETS, OBJETS_V53, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
+import { Refus, V, baguetteLongueur, tirerPatronus, patronusV53, PATRONUS_ID, SORTS, OBJETS, OBJETS_V53, champs, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
 
 const JOUR = 24 * 3600 * 1000;
 const MDP_MIN = 10;
+
+const lireBaguette = (b) => ({
+  bois: V.str(b, 'bois', 1, 60), coeur: V.str(b, 'coeur', 1, 60), style: V.str(b, 'style', 1, 40), variante: V.str(b, 'variante', 1, 40),
+  souplesse: V.str(b, 'souplesse', 1, 40), longueur: baguetteLongueur(b.longueur),
+});
 
 export default {
   async fetch(request, env, ctx, deps = {}) {
@@ -138,10 +143,7 @@ export default {
       /* Choix de baguette : une seule fois (à la première connexion). Le staff peut ensuite la modifier ou rouvrir le choix. */
       if (M === 'POST' && chemin === '/moi/baguette') {
         const b = await corps(request);
-        const c = {
-          bois: V.str(b, 'bois', 1, 60), coeur: V.str(b, 'coeur', 1, 60), style: V.str(b, 'style', 1, 40), variante: V.str(b, 'variante', 1, 40),
-          souplesse: V.str(b, 'souplesse', 1, 40), longueur: baguetteLongueur(b.longueur),
-        };
+        const c = lireBaguette(b);
         await trouver(db, moi.uid);
         const r = await db.prepare(
           `UPDATE fiches SET baguette_bois = ?, baguette_coeur = ?, baguette_style = ?, baguette_variante = ?, baguette_souplesse = ?, baguette_longueur = ?,
@@ -297,6 +299,28 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
     await noter(db, a, 'bourse.mouvement', uid, { montant, type, motif });
     const mv = await mouvements(db, uid);
     return [{ points: pts, depense: mv.depense, solde: Math.max(0, pts + mv.total) }, 201];
+  }
+
+  /* Attribuer une baguette ou un Patronus précis : la fiche est scellée aussitôt, sans rituel ni tirage. */
+  if (M === 'POST' && (m = chemin.match(/^\/fiches\/(\d+)\/(baguette|patronus)$/))) {
+    const uid = +m[1]; await trouver(db, uid);
+    const i = await corps(request), motif = motifDe(i.motif);
+    if (m[2] === 'baguette') {
+      const c = lireBaguette(i);
+      await db.batch([
+        db.prepare(`UPDATE fiches SET baguette_bois = ?, baguette_coeur = ?, baguette_style = ?, baguette_variante = ?, baguette_souplesse = ?, baguette_longueur = ?,
+          baguette_choisie = 1, maj_le = ?, maj_par = ? WHERE uid = ?`).bind(c.bois, c.coeur, c.style, c.variante, c.souplesse, c.longueur, le(), a, uid),
+        noteStmt(db, a, 'fiche.baguette', uid, { ...c, attribue: true, ...motif }, le()),
+      ]);
+      return [{ ok: true, baguette: { ...c, choisie: true } }];
+    }
+    const p = patronusV53(V.str(i, 'patronus', 1, 60));
+    if (!p) throw new Refus('Ce Patronus n’existe pas.', 422);
+    await db.batch([
+      db.prepare('UPDATE fiches SET patronus = ?, patronus_choisi = 1, maj_le = ?, maj_par = ? WHERE uid = ?').bind(p.fr, le(), a, uid),
+      noteStmt(db, a, 'fiche.patronus', uid, { patronus: p.fr, rarete: p.rarete, attribue: true, ...motif }, le()),
+    ]);
+    return [{ ok: true, patronus: p.fr, rarete: p.rarete }];
   }
 
   if ((m = chemin.match(/^\/fiches\/(\d+)\/sorts(?:\/([a-z0-9-]+))?$/))) {

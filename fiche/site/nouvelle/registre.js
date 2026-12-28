@@ -196,6 +196,16 @@ function manage(page=0){
  return {from:qty,to:qty+n,call:m=>n>0?P.post('/admin/fiches/'+at48+'/objets',{objet:good51[i],qte:n,source:'Offert',motif:m}):P.del('/admin/fiches/'+at48+'/objets/'+good51[i]+'?qte='+-n+'&motif='+encodeURIComponent(m)),detail:goods[i][0]+' · '+qty+' → '+(qty+n),apply:()=>{db.items[i]=qty+n}}
  }
  if(i===0)return {from:'Scellée',to:'À composer',note:'La composition redevient modifiable.',call:m=>P.put(at48,{baguette_choisie:0,motif:m}),detail:'Baguette · '+Object.values(db.wand).join(' · ')+' → composition modifiable',apply:()=>{Object.assign(w,db.wand);delete db.wand;delete db.sealed;mode='free';step=0}}
+ if(i===2){
+ const v=s48.wand,say=x=>[x.handle,x.wood,x.shaft&&x.shaft!==forms55[0]?'tige '+x.shaft.toLowerCase():'',x.core,x.flex,x.length].filter(Boolean).join(', ')
+ if(db.wand&&!db.wand.old&&say(look46(db.wand))===say(v))return {error:'C’est déjà sa baguette. Change au moins une partie.'}
+ return {from:db.wand?say(look46(db.wand)):'Pas de baguette',to:say(v),note:'La baguette sera scellée tout de suite. Le personnage n’aura pas à passer chez Ollivander.',call:m=>P.post('/admin/fiches/'+at48+'/baguette',{...P.rod(v),motif:m}),detail:'Baguette attribuée · '+say(v),apply:()=>{db.wand={...v};db.sealed=date();log('Baguette scellée',say(v))}}
+ }
+ if(i===3){
+ const a=s48.beast;if(!a)return {error:'Choisis un animal dans la liste.'}
+ if(a[1]===db.spirit)return {error:'C’est déjà son Patronus.'}
+ return {from:db.spirit||'Non révélé',to:a[1],note:'Le Patronus sera révélé tout de suite, sans tirage.'+(db.known.includes(pat.id)?'':' Le sort Spero Patronum reste à apprendre.'),call:m=>P.post('/admin/fiches/'+at48+'/patronus',{patronus:a[1],motif:m}),detail:'Patronus attribué · '+a[1],apply:()=>{db.spirit=a[1];db.spiritDay=date();localStorage.setItem(spiritKey,JSON.stringify({id:a[0],date:db.spiritDay}));log('Première invocation',a[1]+' · '+a[2])}}
+ }
  return {from:db.spirit,to:'Non révélé',note:'Le sort reste appris. Le prochain rituel fera un nouveau tirage.',call:m=>P.put(at48,{patronus_choisi:0,patronus:null,motif:m}),detail:'Patronus · '+db.spirit+' → non révélé. Le sort reste appris. Le prochain rituel fera un nouveau tirage.',apply:()=>{delete db.spirit;localStorage.removeItem(spiritKey)}}
  }
  async function commit(p){
@@ -215,23 +225,24 @@ function manage(page=0){
  db=JSON.parse(old);if(oldSpirit)try{localStorage.setItem(spiritKey,JSON.stringify(oldSpirit))}catch{}
  s48.step='failed';return panelAct()
  }}
- if(page===3&&s48.pick===1)window.resetSpirit22()
- const view=['bank','grimoire','inventory',s48.pick===1?'patronus':'wand'][page],x=page===1&&s48.op===0?spells[s48.pick]:null
+ if(page===3&&s48.pick%2)window.seatSpirit46(spiritKey)
+ const view=['bank','grimoire','inventory',s48.pick%2?'patronus':'wand'][page],x=page===1&&s48.op===0?spells[s48.pick]:null
  stats();if(at48===seen48)showView(view)
  Object.assign(s48,{step:'done',done:{...p,view,x,name:title()},pick:null,why:'',q:'',n:page===0?100:1})
  draw()
  }
- const title=()=>page===0?OPS48[0][s48.op]+' la fiche':page===1?spells[s48.pick].nom:page===2?goods[s48.pick][0]:s48.pick?'Nouveau tirage du Patronus':'Rouvrir la baguette'
+ const title=()=>page===0?OPS48[0][s48.op]+' la fiche':page===1?spells[s48.pick].nom:page===2?goods[s48.pick][0]:['Rouvrir la baguette','Nouveau tirage du Patronus','Attribuer une baguette',s48.beast?s48.beast[1]:'Attribuer un Patronus'][s48.pick]
 
  /* ----- la colonne de droite ----- */
  function change(p,parent){const c=el('div','s48-change',null,parent);for(const [k,v,cls] of [['Avant',p.from,''],['Après',p.to,'to']]){const d=el('div',cls,null,c);el('small','',k,d);el('b','',v,d)}if(p.note)el('p','s48-note',p.note,parent)}
  function picture(parent){
  if(page===1){const f=el('div','s48-art',null,parent);f.append(paint46(spells[s48.pick]))}
  if(page===2){const f=el('div','s48-art item',null,parent),i=el('img','',null,f);i.alt='';i.src=goods[s48.pick][2]}
+ if(page===3&&s48.pick===3&&s48.beast){const f=el('div','s48-art item beast',null,parent),i=el('img','',null,f);i.alt='';i.src='patronus/'+s48.beast[0]}
  }
  function panelAct(){
  act.replaceChildren();act.onsubmit=e=>e.preventDefault();if(page===5)return sheetAct()
- const st=s48.step;panel.dataset.step=st;panel.classList.toggle('picked',st!=='form'||s48.pick!=null)
+ const st=s48.step;panel.dataset.step=st;panel.classList.toggle('picked',st!=='form'||(page===3&&s48.pick>1?s48.pick===3&&!!s48.beast:s48.pick!=null))
  if(st==='done'){
  const d=s48.done
  const m=el('p','s48-ok','C’est inscrit sur la fiche '+of48(who.name)+'.',act);m.role='status';chime()
@@ -241,15 +252,16 @@ function manage(page=0){
  a.querySelectorAll('button').forEach(b=>b.type='button');return
  }
  if(st==='failed'){el('h3','','Enregistrement impossible',act);el('p','s48-note',P?s48.fault:'Recharge la fiche avant de réessayer.',act).role='alert';return}
- if(page&&s48.pick==null){el('p','s48-empty',page===3?(db.wand||db.spirit?'Choisis le rituel à rouvrir.':'Rien à rouvrir : ce personnage n’a encore ni baguette scellée ni Patronus.'):s48.op?'Choisis ce que tu veux retirer.':page===1?'Choisis le sort à attribuer.':'Choisis l’objet à ajouter.',act);return}
+ if(page&&s48.pick==null){el('p','s48-empty',page===3?'Attribue une baguette ou un Patronus précis'+(db.wand||db.spirit?', ou rouvre un rituel déjà accompli.':'.'):s48.op?'Choisis ce que tu veux retirer.':page===1?'Choisis le sort à attribuer.':'Choisis l’objet à ajouter.',act);return}
  if(st==='review'){
  const p=plan();el('small','s48-over','À confirmer',act);el('h3','',title(),act);if(p.error){s48.step='form';return panelAct()}
  change(p,act);el('small','s48-over','Motif',act);el('p','s48-why',s48.why.trim(),act)
  const a=el('div','s48-btns',null,act),ok=btn('Confirmer',()=>commit(p),'x46-gold'),no=btn('Modifier',()=>{s48.step='form';panelAct()},'w46-link');ok.type=no.type='button';a.append(ok,no);ok.focus({preventScroll:true,focusVisible:false});return
  }
- if(page){const b=btn(page===1?'Changer de sort':page===2?'Changer d’objet':'Changer de rituel',()=>{s48.pick=null;draw()},'w46-link s48-back');b.type='button';act.append(b)}
+ if(page){const b=btn(page===1?'Changer de sort':page===2?'Changer d’objet':'Retour aux rituels',()=>{if(page===3&&s48.beast&&innerWidth<=900)s48.beast=null;else s48.pick=null;draw()},'w46-link s48-back'+(page===3&&s48.pick>1?' s48-exit':''));b.type='button';act.append(b)}
  picture(act)
  el('h3','',title(),act)
+ if(page===3&&s48.pick===3&&!s48.beast){el('p','s48-note','Choisis l’animal parmi les 150. Aucun tirage n’aura lieu.',act);return}
  if(page===1){const x=spells[s48.pick];el('p','s48-note',x.famille+', '+(x.annee_min?year46(x.annee_min):'hors cursus')+(x.interdit?'. Sort interdit.':x.evenement?'. Sort d’événement.':'.')+' Sans transaction.',act)}
  if(page===2){
  const l=el('div','s48-qty',null,act),less=btn('−',()=>set(s48.n-1),''),more=btn('+',()=>set(s48.n+1),''),i=document.createElement('input')
@@ -298,10 +310,50 @@ function manage(page=0){
  const pageGoods=()=>choose(()=>goods.map((g,i)=>[i,g[0],g]).filter(([i])=>!s48.op||db.items[i]>0),(b,g,i)=>{
  const f=el('span','s48-thumb',null,b),m=el('img','',null,f);m.alt='';m.loading='lazy';m.src=g[2];el('strong','',g[0],b);const n=db.items[i]||0;el('small',n?'have':'',n?n+' en réserve':'Aucun en réserve',b)
  },'Rechercher un objet')
+ /* attribuer une baguette précise : la baguette se compose sous les yeux, partie par partie */
+ function giveWand(){
+ const v=s48.wand,stage=el('div','s48-bench',null,main)
+ const show=()=>{const r=sealedRod46(null,v);r.classList.add('s48-rod');stage.replaceChildren(r)}
+ const touch=()=>{show();if(s48.step!=='form'){s48.step='form';panelAct()}else refresh()}
+ const fine=el('div','s48-fine',null,main)
+ for(const [k,name,list] of [['shaft','Finition',forms55],['flex','Souplesse',FLEX],['length','Longueur',wandData.length.values]]){
+ const l=el('label','',name,fine),s=el('select','',null,l);for(const x of list)s.add(new Option(x,x));s.value=v[k];if(!s.value){s.selectedIndex=0;v[k]=s.value}
+ s.onchange=()=>{v[k]=s.value;touch();if(k==='shaft'&&s48.part===1)fill()}
+ }
+ const bar=el('div','s48-bar',null,main),tabs=el('div','s48-ops',null,bar),q=el('input','',null,bar);tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Partie de la baguette');q.type='search'
+ const PARTS=[['handle','Poignée',grips,(i)=>i?mini64('h',i-1):mini64('n',Math.max(0,timbers.indexOf(v.wood)))],['wood','Bois',timbers,i=>mini64(kind64(forms55.indexOf(v.shaft)-1),i)],['core','Cœur',arcana.map(a=>a[0]),i=>'cores/'+i+(i&&i<4?'.jpeg':'.webp')]]
+ const grid=el('div','s48-grid rods',null,main)
+ const mark=()=>grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.i===v[PARTS[s48.part][0]])))
+ function fill(){
+ const [k,name,list,src]=PARTS[s48.part];grid.classList.toggle('hearts',k==='core');grid.replaceChildren();q.placeholder='Rechercher '+['une poignée','un bois','un cœur'][s48.part];q.setAttribute('aria-label',q.placeholder)
+ ;[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s48.part)))
+ list.forEach((x,i)=>{if(!plain48(x).includes(plain48(q.value)))return;const b=btn('',()=>{v[k]=x;mark();touch()},'s48-tile');b.dataset.i=x;const f=el('span','s48-thumb',null,b),m=el('img','',null,f);m.alt='';m.src=src(i);el('strong','',x,b);grid.append(b)})
+ if(!grid.children.length)el('p','s48-empty','Aucun résultat.',grid);mark()
+ }
+ PARTS.forEach((p,i)=>tabs.append(btn(p[1],()=>{s48.part=i;q.value='';fill()},'')))
+ q.oninput=fill;show();fill()
+ }
+ /* attribuer un Patronus précis : les 150 animaux, par rareté */
+ function giveBeast(){
+ const bar=el('div','s48-bar',null,main),q=el('input','',null,bar),sel=el('select','',null,bar);q.type='search';q.placeholder='Rechercher un animal';q.setAttribute('aria-label',q.placeholder);q.value=s48.q
+ sel.setAttribute('aria-label','Rareté');sel.add(new Option('Toutes les raretés',''));for(const r of new Set(animals.map(a=>a[2])))sel.add(new Option(r[0].toUpperCase()+r.slice(1),r));sel.value=s48.fam
+ const grid=el('div','s48-grid beasts',null,main),mark=()=>grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.i===s48.beast?.[0])))
+ const fill=()=>{
+ grid.replaceChildren()
+ for(const a of animals){if(!plain48(a[1]).includes(plain48(s48.q))||s48.fam&&a[2]!==s48.fam)continue
+ const b=btn('',()=>{s48.beast=a;s48.step='form';mark();panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'s48-tile');b.dataset.i=a[0];const f=el('span','s48-thumb',null,b),m=el('img','',null,f);m.alt='';m.loading='lazy';m.src='patronus/'+a[0];el('strong','',a[1],b);el('small',a[1]===db.spirit?'have':'',a[1]===db.spirit?'Son Patronus':a[2][0].toUpperCase()+a[2].slice(1),b);grid.append(b)}
+ if(!grid.children.length)el('p','s48-empty','Aucun animal ne correspond.',grid);mark()
+ }
+ q.oninput=()=>{s48.q=q.value;fill()};sel.onchange=()=>{s48.fam=sel.value;fill()};fill()
+ }
  function rites(){
+ if(s48.pick===2)return giveWand()
+ if(s48.pick===3)return giveBeast()
  const g=el('div','s48-rites',null,main),busy=!!$('#patronus.casting')
  const card=(i,name,state,text,off,label)=>{const a=el('article',off?'off':'',null,g),pic=el('div','s48-rpic',null,a);el('h3','',name,a);el('b','',state,a);el('p','',text,a)
- const b=btn(label,()=>{Object.assign(s48,{pick:i,step:'form',done:null});g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'w46-link');b.disabled=off;b.setAttribute('aria-pressed',String(s48.pick===i));a.append(b);return pic}
+ const b=btn(label,()=>{Object.assign(s48,{pick:i,step:'form',done:null});g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'w46-link');b.setAttribute('aria-pressed',String(s48.pick===i))
+ const give=btn(off?'Attribuer '+(i?'un Patronus':'une baguette'):'Changer '+(i?'de Patronus':'de baguette'),()=>{Object.assign(s48,{pick:i+2,step:'form',done:null,q:'',fam:'',part:0,beast:null,wand:{...start48,...db.wand?look46(db.wand):{}}});delete s48.wand.old;draw();panel.scrollTop=0},'s48-give');give.disabled=i===1&&busy
+ const row=el('div','s48-two',null,a);row.append(give);if(!off&&!(i&&busy))row.append(b);return pic}
  const a=card(0,'Baguette',db.wand?db.wand.handle+' en '+db.wand.wood:'Non scellée',db.wand?[db.wand.core,db.wand.flex,db.wand.length].filter(Boolean).join(', '):'Le personnage n’a pas encore scellé sa baguette.',!db.wand,'Rouvrir la baguette')
  const rod=db.wand&&sealedRod46();if(rod){rod.classList.add('s48-rod');a.append(rod)}
  const s=spirit(),c=card(1,'Patronus',db.spirit||'Non révélé',db.spirit?(busy?'Une invocation est en cours.':'Patronus '+(s?.[2]||'')+'.'):'Le personnage n’a pas encore invoqué son Patronus.',!db.spirit||busy,'Autoriser un nouveau tirage')
@@ -448,7 +500,7 @@ function stats(){if($('#invite17 button'))$('#invite17 button').textContent=db.w
  balance=P?db.solde??0:db.ledger[0].after;$('.balance').textContent=P&&db.solde==null?'…':balance.toLocaleString('fr-FR')+' G'
  $('#latest').textContent=spells.find(x=>x.id===db.known.at(-1))?.nom||'Aucun'
  $('.go-wand').textContent=db.wand?'Ma baguette':'Choisir ma baguette'
- for(let [id,count] of Object.entries({inventory:Object.values(db.items).reduce((a,b)=>a+b,0),grimoire:db.known.length,patronus:canCast()?'Disponible':'Verrouillé',history:memories().length})){
+ for(let [id,count] of Object.entries({inventory:Object.values(db.items).reduce((a,b)=>a+b,0),grimoire:db.known.length,patronus:canCast()||db.spirit?'Disponible':'Verrouillé',history:memories().length})){
  let n=$('[data-view="'+id+'"]');n.dataset.label=n.getAttribute('aria-label')+' · '+count
  }
  save()
@@ -856,7 +908,7 @@ function ware(i,order,refresh){
  sheet46.scrollTop=0
 }
 function lock(){
- const stage=$('.patronus46'),open=canCast()
+ const stage=$('.patronus46'),open=canCast()||!!db.spirit
  $('#patronus').classList.toggle('locked',!open)
  stage.hidden=!open;$('#gate')?.remove()
  if(open)return
@@ -865,8 +917,8 @@ function lock(){
  $('#gate').insertAdjacentHTML('beforeend','<span class="p46-purse">Solde disponible : '+balance+' G</span>')
 }
 // la baguette scellée du personnage, prête à être posée dans une autre scène
-window.sealedRod46=other=>{
- const look=db.wand||other;if(!look)return null
+window.sealedRod46=(other,first)=>{
+ const look=first||db.wand||other;if(!look)return null
  const keep={...w},core=currentCore;Object.assign(w,look46(look));currentCore=arcana.findIndex(a=>a[0]===w.core);paintWand()
  const box=document.createElement('div'),rod=rodStage.querySelector('.rod').cloneNode(true),tip=rod.querySelector('i')
  box.style.cssText=rodStage.style.cssText;rod.querySelector('canvas')?.remove();rod.querySelectorAll('img').forEach(x=>{x.style.visibility='';if(x.dataset.want){x.src=x.dataset.want;delete x.dataset.want}})

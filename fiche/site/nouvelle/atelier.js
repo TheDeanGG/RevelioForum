@@ -42,6 +42,8 @@ function gripKey58(){const h=grips.indexOf(wandChoice.handle);return h?['h',h-1]
 const socket64=()=>{const [k,i]=gripKey58();return k==='n'?[.4994,.2762,.0404]:grips64[i]}
 // Les images : en ligne, un fichier par image (window.HD58). Dans la maquette, limitée en nombre de fichiers, elles voyagent par paquets de neuf.
 // Les vignettes sont toujours en paquets : un par sorte de poignée ou de tige.
+// Le navigateur garde ces images une semaine : changer ce numéro dès qu'une image de baguette est remplacée sous le même nom.
+const edition64=window.HD58?'?v=2':''
 const packs58={},wait58='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#'
 const kind64=s=>s<0?'s':'f'+s
 window.pack58=(name,first,all)=>{
@@ -52,11 +54,11 @@ window.pack58=(name,first,all)=>{
 }
 function pull64(name,i){
  if(packs58[name])return packs58[name][i]
- if(packs58[name]===undefined){packs58[name]=null;const file=document.createElement('script');file.src='wands/'+name+'.js';file.onerror=()=>{delete packs58[name]};document.head.append(file)}
+ if(packs58[name]===undefined){packs58[name]=null;const file=document.createElement('script');file.src='wands/'+name+'.js'+edition64;file.onerror=()=>{delete packs58[name]};document.head.append(file)}
  return wait58+name+'.'+i
 }
 const mini64=(kind,i)=>pull64('mini-'+kind,i)
-const big64=(kind,i)=>window.HD58?'wands/'+(kind[0]==='f'?'wood58/'+kind[1]+'-':kind)+i+'.webp':pull64(kind+'-'+Math.floor(i/9),i)
+const big64=(kind,i)=>window.HD58?'wands/'+(kind[0]==='f'?'wood58/'+kind[1]+'-':kind)+i+'.webp'+edition64:pull64(kind+'-'+Math.floor(i/9),i)
 // la vignette s'affiche tout de suite, l'image nette la remplace dès qu'elle arrive
 const ready64=new Set()
 function land64(want,src){document.querySelectorAll('img').forEach(x=>{if(x.dataset.want===want){x.src=src;delete x.dataset.want}});if(rodStage.querySelector('canvas'))flexStep('flex')}

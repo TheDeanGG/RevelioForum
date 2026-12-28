@@ -19,6 +19,11 @@ function page(p) {
 }
 const fauxForum = async (url) => {
   if (forumEnPanne) throw new Error('ERR_CERT_DATE_INVALID');
+  const cherche = url.match(/\/memberlist\?username=(.+)$/);
+  if (cherche) {
+    const nom = decodeURIComponent(cherche[1]).toLowerCase();
+    return new Response(Object.entries(profils).filter(([, p]) => p.pseudo.toLowerCase().startsWith(nom)).map(([u, p]) => `<a href="/u${u}"><span><strong>${p.pseudo}</strong></span></a>`).join(''), { status: 200 });
+  }
   const uid = +url.match(/\/u(\d+)$/)[1];
   if (!profils[uid]) return new Response('introuvable', { status: 404 });
   return new Response(page(profils[uid]), { status: 200 });
@@ -94,6 +99,40 @@ test('mot de passe temporaire donné par le staff, à changer à la première co
   assert.equal((await appel('POST', '/mot-de-passe', { actuel: r.mot_de_passe_temporaire, nouveau: 'nouveau-mdp-1' }, c.jeton)).statut, 200);
   const a = await appel('POST', '/achat', { type: 'sort', id: 'sort-alohomora' }, c.jeton);
   assert.equal(a.statut, 200); assert.equal(a.solde, 90); // 100 points + 50 dotation − 60
+});
+
+test('membre renommé sur le forum : entre avec son nouveau nom, mot de passe et fiche gardés', async () => {
+  await lier(2);
+  profils[2].pseudo = 'Isolde Selwyn';
+  const entrer = (pseudo, mot_de_passe = 'motdepasse-1') => appel('POST', '/connexion', { pseudo, mot_de_passe });
+  assert.equal((await entrer('Isolde Selwyn', 'mauvais-mot')).statut, 401);
+  const c = await entrer('isolde selwyn');
+  assert.equal(c.statut, 200);
+  assert.equal((await appel('GET', '/moi', null, c.jeton)).pseudo, 'Isolde Selwyn');
+  assert.equal((await appel('GET', '/fiche?uid=2', null, c.jeton)).acces, 'proprietaire');
+  assert.equal((await entrer('Hermione Granger')).statut, 401);
+});
+
+test('ancien nom repris par un nouveau membre : chacun retrouve sa propre fiche', async () => {
+  await lier(2);
+  profils[2].pseudo = 'Isolde Selwyn';
+  profils[12] = { pseudo: 'Hermione Granger', points: 5 };
+  await lier(12, 'motdepasse-2');
+  const uid = async (pseudo, mot_de_passe) => { const c = await appel('POST', '/connexion', { pseudo, mot_de_passe }); return c.statut === 200 ? (await appel('GET', '/moi', null, c.jeton)).uid : c.statut; };
+  assert.equal(await uid('Hermione Granger', 'motdepasse-2'), 12);
+  assert.equal(await uid('Isolde Selwyn', 'motdepasse-1'), 2);
+  assert.equal(await uid('Hermione Granger', 'motdepasse-1'), 401);
+});
+
+test('nom échangé entre deux membres, ou forum injoignable', async () => {
+  await lier(2); const j3 = await lier(3, 'motdepasse-3');
+  profils[2].pseudo = 'Neville'; profils[3].pseudo = 'Hermione Granger';
+  await appel('GET', '/fiche?uid=3', null, j3); // la visite suffit à remettre les deux noms à jour
+  assert.equal((await appel('POST', '/connexion', { pseudo: 'Neville', mot_de_passe: 'motdepasse-1' })).statut, 200);
+  assert.equal((await appel('POST', '/connexion', { pseudo: 'Hermione Granger', mot_de_passe: 'motdepasse-3' })).statut, 200);
+  forumEnPanne = true;
+  assert.equal((await appel('POST', '/connexion', { pseudo: 'Inconnu', mot_de_passe: 'motdepasse-1' })).statut, 401);
+  assert.equal((await appel('POST', '/connexion', { pseudo: 'Neville', mot_de_passe: 'motdepasse-1' })).statut, 200);
 });
 
 test('connexion : 10 échecs par jour au plus', async () => {

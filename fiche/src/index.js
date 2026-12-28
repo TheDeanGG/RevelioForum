@@ -3,7 +3,7 @@
 // Liste des routes : README.md.
 
 import CATALOGUE from './catalogue.json' with { type: 'json' };
-import { lireProfil, contientCode, ForumIndisponible } from './forum.js';
+import { lireProfil, chercherMembres, contientCode, ForumIndisponible } from './forum.js';
 import { preparer, compter, mouvements } from './db.js';
 import { aleatoire, empreinte, sha256, egal, codeLiaison, motDePasseTemporaire } from './securite.js';
 import { Refus, V, baguetteLongueur, tirerPatronus, patronusV53, PATRONUS_ID, SORTS, OBJETS, OBJETS_V53, champs, CHAMPS_JOUEUR, verifierCursus, trouver, acces, fiche, acheter, creer, etatSort, noter, _noteStmt as noteStmt, _iso as iso } from './fiches.js';
@@ -44,7 +44,7 @@ export default {
       const db = env.DB;
       const ctxt = { env, db, fetcher, maintenant, request };
       const lire = (uid) => lireProfil(env, uid, fetcher);
-      const points = async (uid) => { const p = await lire(uid); if (!p) throw new Refus('Profil introuvable.', 404); return p.points; };
+      const points = async (uid) => { const p = await lire(uid); if (!p) throw new Refus('Profil introuvable.', 404); await suivreNom(db, lire, uid, p.pseudo); return p.points; };
 
       /* ----- Public ----- */
       if (M === 'GET' && chemin === '/catalogue') return json({ ...CATALOGUE, objets_v53: OBJETS_V53 });
@@ -87,6 +87,7 @@ export default {
         if (!c || c.expire_le < maintenant()) throw new Refus('Code expiré : demande un nouveau code.', 410);
         const p = await lire(id);
         if (!contientCode(p, c.code, env.LIBELLE_CODE)) throw new Refus(`Code introuvable sur ton profil. Colle-le dans le champ « ${env.LIBELLE_CODE || 'de ton choix'} », enregistre, puis réessaie.`, 409);
+        await libererNom(db, lire, id, p.pseudo);
         await definirMotDePasse(db, id, mdp, { pseudo: p.pseudo, temporaire: 0, maintenant: maintenant() });
         await db.batch([db.prepare('DELETE FROM codes WHERE uid = ?').bind(id), db.prepare('DELETE FROM sessions WHERE uid = ?').bind(id)]);
         // Première liaison : la fiche est créée vide, l'année reprise du profil (le staff la corrige au besoin).
@@ -100,9 +101,10 @@ export default {
 
       if (M === 'POST' && chemin === '/connexion') {
         const b = await corps(request);
-        const m = b.uid != null
+        const nom = b.uid == null ? V.str(b, 'pseudo', 1, 60) : null;
+        const m = nom === null
           ? await db.prepare('SELECT * FROM membres WHERE uid = ?').bind(idMembre(b.uid)).first()
-          : await db.prepare('SELECT * FROM membres WHERE pseudo = ?').bind(V.str(b, 'pseudo', 1, 60)).first();
+          : (await db.prepare('SELECT * FROM membres WHERE pseudo = ?').bind(nom).first()) || (await parNomDuForum(ctxt, lire, nom));
         const cle = `echec:${b.uid ?? String(b.pseudo).toLowerCase()}`;
         const ok = m && egal(await empreinte(String(b.mot_de_passe || ''), m.sel), m.empreinte);
         if (!ok) {
@@ -234,6 +236,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       const p = await lire(uid);
       if (!p) throw new Refus('Aucun membre du forum ne porte ce numéro.', 404);
       i.pseudo = i.pseudo || p.pseudo; out.pseudo = p.pseudo;
+      if (i.pseudo === p.pseudo) await libererNom(db, lire, uid, p.pseudo);
     }
     await creer(db, uid, f, a, maintenant());
     if (!(await db.prepare('SELECT 1 AS x FROM membres WHERE uid = ?').bind(uid).first())) {
@@ -425,6 +428,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
     const p = await lire(uid); // le membre doit exister sur le forum
     if (!p) throw new Refus('Membre introuvable sur le forum.', 404);
     const tmp = choisi || motDePasseTemporaire();
+    await libererNom(db, lire, uid, p.pseudo);
     await definirMotDePasse(db, uid, tmp, { pseudo: p.pseudo, temporaire: 1, maintenant: maintenant() });
     await db.prepare('DELETE FROM sessions WHERE uid = ?').bind(uid).run();
     // Pas de fiche encore : une fiche vide est créée, l'année reprise du profil (comme à la liaison).
@@ -486,6 +490,40 @@ async function corps(request) {
 function jeton(request) {
   const m = (request.headers.get('Authorization') || '').match(/^Bearer ([a-f0-9]{64})$/);
   return m ? m[1] : null;
+}
+
+/* Le nom de connexion suit celui du forum : un membre renommé entre avec son nouveau nom, et l'ancien redevient libre. */
+async function suivreNom(db, lire, uid, nom) {
+  if (!nom) return;
+  const m = await db.prepare('SELECT pseudo FROM membres WHERE uid = ?').bind(uid).first();
+  if (!m || m.pseudo === nom) return;
+  await libererNom(db, lire, uid, nom);
+  await db.prepare('UPDATE membres SET pseudo = ? WHERE uid = ?').bind(nom, uid).run();
+}
+
+// `nom` vient d'être lu sur le profil de `uid` : si une autre fiche le porte encore, c'est elle qui a changé de nom.
+async function libererNom(db, lire, uid, nom) {
+  if (!nom) return;
+  const autre = await db.prepare('SELECT uid FROM membres WHERE pseudo = ? AND uid <> ?').bind(nom, uid).first();
+  if (!autre) return;
+  await db.prepare('UPDATE membres SET pseudo = NULL WHERE uid = ?').bind(autre.uid).run();
+  let p = null;
+  try { p = await lire(autre.uid); } catch (e) { if (!(e instanceof ForumIndisponible)) throw e; }
+  if (p && p.pseudo !== nom) await suivreNom(db, lire, autre.uid, p.pseudo);
+}
+
+// Nom inconnu ici : le forum dit quel membre le porte aujourd'hui.
+async function parNomDuForum({ env, db, fetcher }, lire, nom) {
+  try {
+    for (const uid of (await chercherMembres(env, nom, fetcher)).slice(0, 3)) {
+      if (!(await db.prepare('SELECT 1 AS x FROM membres WHERE uid = ?').bind(uid).first())) continue;
+      const p = await lire(uid);
+      if (!p || !p.pseudo || p.pseudo.toLowerCase() !== nom.toLowerCase()) continue;
+      await suivreNom(db, lire, uid, p.pseudo);
+      return await db.prepare('SELECT * FROM membres WHERE uid = ?').bind(uid).first();
+    }
+  } catch (e) { if (!(e instanceof ForumIndisponible)) throw e; }
+  return null;
 }
 
 async function definirMotDePasse(db, uid, mdp, { pseudo = null, temporaire = 0, maintenant }) {

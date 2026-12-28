@@ -67,6 +67,21 @@ export async function lireProfil(env, uid, fetcher = fetch) {
   return { points, annee: annee(champs[la]), pseudo: pseudo(html), champs, html };
 }
 
+// Numéros des membres proposés par la recherche du forum pour ce pseudo (à vérifier sur leur profil).
+export async function chercherMembres(env, nom, fetcher = fetch) {
+  let res;
+  try {
+    res = await fetcher(`${env.FORUM_URL}/memberlist?username=${encodeURIComponent(nom)}`, { headers: { 'User-Agent': 'RevelioFiche/1.0', 'Accept': 'text/html' }, redirect: 'follow' });
+  } catch (e) {
+    throw new ForumIndisponible('Le forum ne répond pas.');
+  }
+  if (!res.ok) throw new ForumIndisponible(`Le forum a répondu ${res.status}.`);
+  const vise = normalise(nom);
+  const uids = new Set();
+  for (const m of (await res.text()).matchAll(/<a\b[^>]*href="\/u(\d+)"[^>]*>([\s\S]*?)<\/a>/gi)) if (normalise(texte(m[2])) === vise) uids.add(+m[1]);
+  return [...uids];
+}
+
 // Le code de liaison doit apparaître dans un champ du profil (que seul le membre ou le staff peut écrire),
 // pas n'importe où dans la page (signature, derniers messages…).
 export function contientCode(profil, code, libelle) {

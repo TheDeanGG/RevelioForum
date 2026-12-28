@@ -115,21 +115,23 @@ function identity49(){
  const top=el('header','i49-top',null,root),pic=el('div','i49-portrait',null,top),img=el('img','',null,shot?el('span','i49-frame',null,pic):pic);img.referrerPolicy='no-referrer';if(shot)img.onerror=()=>{dead50.add(shot.src);identity49()};img.src=shot?shot.src:painted(x)?'portrait46.webp':crest48(x.faction);img.alt=painted(x)||shot?'Portrait '+of48(x.name):x.faction;if(shot)pose50(img,shot)
  const t=el('div','i49-text',null,top)
  el('span','eyebrow',life?'Archive personnelle n° '+life.number:'Fiche générée le '+x.made,t)
- const h=el('h2','section-title','',t);x.name.split(' ').forEach((w,i)=>{if(i)h.append(' ');el('span','',w,h)})
- if(painted(x)||shot){const c=el('img','i49-crest',null,t);c.src=crest48(x.faction);c.alt='Écusson : '+x.faction}
+ const id=el('div','i49-name',null,t),h=el('h2','section-title','',id);x.name.split(' ').forEach((w,i)=>{if(i)h.append(' ');el('span','',w,h)})
+ if(painted(x)||shot){const c=el('img','i49-crest',null,id);c.src=crest48(x.faction);c.alt='Écusson : '+x.faction}
  el('p','i49-role',life?.title||rank48(x)+(life?'':trade48(x)),t)
  if(life){
  if(life.phrase)el('p','i49-phrase',life.phrase,t);if(life.story)el('p','i49-story',life.story,t)
  const ul=el('ul','i49-traits',null,t);ul.setAttribute('aria-label','Traits de caractère');for(const v of life.traits)el('li','',v,ul)
- }else if(x.link)t.append(read48(x,'w46-link'));else el('p','i49-story','Aucune présentation n’est encore liée à cette fiche.',t)
- if(life&&x.link)t.append(read48(x,'w46-link'))
+ }else if(!x.link)el('p','i49-story','Aucune présentation n’est encore liée à cette fiche.',t)
  if(life){
  const dl=el('dl','i49-facts',null,t);for(const [k,v] of life.facts){const d=el('div','',null,dl);el('dt','',k,d);el('dd','',v,d)}
  if(life.motive||life.karma!=null){const soul=el('section','i49-soul',null,root),m=el('div','i49-motive',null,soul);el('h3','','Motivation',m);el('p','',life.motive||'Encore secrète.',m);if(life.quote)el('blockquote','',life.quote,m)
  if(life.karma!=null){ const k=el('div','i49-karma',null,soul);el('h3','','Karma',k);el('p','',KARMA49[life.karma],k)
  const line=el('div','i49-line',null,k);line.style.setProperty('--at',(life.karma*2+1)*10+'%');el('i','',null,line);const ol=el('ol','',null,k);KARMA49.forEach((n,i)=>{const li=el('li','',n,ol);if(i===life.karma)li.setAttribute('aria-current','true')})}}
  }
- if(x.id===ME)t.append(btn('Modifier ma fiche',editMe57,'me57-open'))
+ /* les deux liens de la fiche, sur une même ligne */
+ const acts=el('div','i49-acts',null,t);if(x.link)acts.append(read48(x,'i49-act'));if(x.id===ME)acts.append(btn('Modifier ma fiche',editMe57,'i49-act me57-open'));if(!acts.childElementCount)acts.remove()
+ /* le petit blason de l'en-tête suit l'appartenance du personnage connecté */
+ const face=$('.character-mini>span');face.style.setProperty('--crest',`url(${new URL(crest48(sheet48(ME).faction),document.baseURI)})`);face.classList.toggle('solo',!view50(ME)&&!painted(sheet48(ME)))
  /* quatre portes vers la magie du personnage */
  const magic=el('section','i49-magic',null,root);el('h3','',mine?'Ma magie':'Sa magie',magic);const g=el('div','i49-doors',null,magic)
  const door=(cls,view,kind,name,text,go)=>{const b=btn('',()=>showView(view),'i49-door '+cls),f=el('span','i49-pic',null,b),c=el('span','i49-cap',null,b);el('small','',kind,c);el('strong','',name,c);if(text)el('span','',text,c);el('em','',go,c);g.append(b);return f}
@@ -150,6 +152,7 @@ function drag57(box,get,set){
 /* ===== Modifier ma fiche : le joueur raconte son personnage, le staff garde ce qui compte en jeu ===== */
 const mine57='revelio.moi.1',TALE57=[['alias','Surnom ou titre',60],['citation','Phrase d’ouverture',800,2],['resume','Histoire en quelques lignes',6000,9],['motivation','Motivation',255,2],['origine','Origine',120]]
 function told57(o){const l=LIFE49.gellert;Object.assign(l,{title:o.alias,phrase:o.citation,story:o.resume,motive:o.motivation,facts:[...l.facts.filter(x=>x[0]!=='Origine'),...o.origine?[['Origine',o.origine]]:[]]});OWN48.link=o.link}
+if(!P)OWN48.link=FORUM48
 if(!P&&read(mine57))told57(read(mine57))
 function tale57(){
  if(P){const f=P.sheets.get(ME).f;return {...Object.fromEntries(TALE57.map(([k])=>[k,f[k]||''])),link:sheet48(ME).link||''}}

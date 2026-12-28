@@ -546,6 +546,8 @@ function buy(name,cost,fn,real){
  if(guest48())return
  if(cost>balance)return notify('Il manque '+(cost-balance)+' Gallions.',1)
  const d=$('#decision'),spell=$('#grimoire').classList.contains('active')
+ const done=()=>{notify(name+' · inscrit au registre',spell);if(spell)play('appris',.32)}
+ if(spell&&soundOn)ring('appris')
  d.className='purchase36'
  d.setAttribute('aria-labelledby','purchaseTitle')
  d.innerHTML=`<small>${spell?'Grimoire · Apprentissage':'Boutique · Achat'}</small>
@@ -555,8 +557,8 @@ function buy(name,cost,fn,real){
  d.querySelector('h2').textContent=name
  d.querySelector('.choices36').append(btn('Annuler',()=>d.close()),btn('Confirmer',()=>{
  d.close()
- if(P)return order51(...real).then(()=>{fn(true);notify(name+' · inscrit au registre')},tell)
- pay(name,cost,fn);notify(name+' · inscrit au registre')
+ if(P)return order51(...real).then(()=>{fn(true);done()},tell)
+ pay(name,cost,fn);done()
  },'gold-btn'))
  d.onclose=()=>{d.removeAttribute('aria-labelledby');d.className='';d.onclose=null}
  d.showModal()

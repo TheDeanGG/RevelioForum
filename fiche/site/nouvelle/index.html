@@ -136,7 +136,7 @@ function pageTitle(id){const label=nav.find(n=>n.dataset.view===id)?.getAttribut
 pageTitle("identity")
 function showView(id){pageTitle(id);window.route17?.(id);views.forEach(v=>v.classList.toggle('active',v.id===id));nav.forEach(n=>n.classList.toggle('active',n.dataset.view===id));scrollTo({top:0,behavior:'instant'});tone(410,.18)}
 function notify(message,refus){refus||chime();toast.querySelector('span').textContent=message;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2800)}
-// les sons : son.js (notifications), scelle.js (scellement), invocation.js (Patronus), chargés seulement si le son est activé
+// les sons : son.js (notifications), scelle.js (scellement), appris.js (sort appris), invocation.js (Patronus), chargés seulement si le son est activé
 const ear=()=>{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio};
 const bells={};let ringing;
 function ring(name){return bells[name]=bells[name]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=name+'.js';s.onload=()=>ear().decodeAudioData(Uint8Array.from(atob(window.SONS[name]),c=>c.charCodeAt()).buffer,ok,no);s.onerror=no;document.head.append(s)}).catch(()=>{bells[name]=null})}

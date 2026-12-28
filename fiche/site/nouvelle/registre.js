@@ -873,7 +873,7 @@ window.sealedRod46=other=>{
  box.dataset.x=parseFloat(tip.style.left);box.dataset.y=parseFloat(tip.style.top);tip.remove();box.append(rod);Object.assign(w,keep);currentCore=core;return box
 }
 let focusSpell
-const prefs32={spell:'',tab:'',family:'',year:0,open:false,y:0}
+const prefs32={spell:'',tome:'',year:0,open:false}
 const ART46='protego arania-exumai fianto-duri protego-totalum spero-patronum-patronus cave-inimicum protego-duo protego-maxima repello-inimicum salvio-hexia protego-horribilis enervatum finite-incantatem deletrius meteolojinx-recanto liberacorpus pointe-au-nord quietus revelio sonorus aparecium homenum-revelio illegibilus silencio flagrate prior-incanto scarpin-s-revelaspell assurdiato-muffliato charme-du-homonculus sortilege-de-supersensibilite lumos nox aguamenti flammes-bleues incendio vermillious glacius lumos-maxima sortilege-de-gele-flammes aqua-eructo fumos lacarnum-inflamari lumos-solem charme-atmospherique oculus-reparo recurvite-scourgify reparo tergeo chauffe-eau skurge sortilege-de-remplissage vaisselle-automatique epoximise impervius sortilege-d-allegement sortilege-de-collage erigo sortilege-de-protee confundo riddikulus sortilege-de-bonne-humeur enchantements-d-envoutement fausse-memoire legilimens oubliettes avada-kedavra endoloris impero sectumsempra expelliarmus flipendo immobilus rictusempra jambencoton obscuro petrificus-totalus tarantallegra bloclang dentesaugmento-densaugeo furnunculus impedimenta levicorpus mucus-ad-nauseam stupefix conjonctivitus incarcerem colovaria molliare avis diminuendo engorgio lapifors orchideous reducio vera-verto avifors duro evanesco serpensortia sortilege-de-croissance spongify vipera-evanesca gemino capacious-extremis wingardium-leviosa accio depulso locomotor sortilege-de-placement arresto-momentum ascendio descendo glisseo waddiwasi carpe-retractum failamalle mobiliarbus mobilicorpus portus piertotum-locomotor herbivicus horton-keitch sortilege-contre-les-marche-arriere croissance-des-roses taille-griffes tetenbulle harmonia-nectere-passus aberto alohomora collaporta diffindo portaberto cistem-aperio finestra bombarda dissendium confringo defodio expulso reducto bombarda-maxima deprimo partis-temporus sortilege-d-incassabilite anti-alohomora charme-du-cridurut repello-moldus sortilege-de-desillusion anti-transplanage sortilege-d-imperturbabilite sortilege-d-invisibilite anti-triche brouillard-du-ministere fidelitas-fidelius incartable ligne-d-age trace anapneo episkey ferula brackium-emendo vulnera-sanentur'.split(' ').map(x=>'sort-'+x)
 /* Les images peintes : peints/<sort>.webp en grand, peints/cartes-<planche>.webp pour les cartes (une planche par famille).
  Pour chaque sort : planche, rang, nombre de cartes dans la planche, puis en % : source de la magie (x, y), centre de la carte (x, y), cadrage du bandeau */
@@ -883,18 +883,18 @@ const year46=n=>n?n+(n===1?'re':'e')+' année':'Hors cursus'
 const hues46={'Boucliers et défense':'139,196,240','Contre-sorts':'240,190,130','Détection et sons':'198,170,240','Eau, feu, lumière':'255,184,112','Entretien et réparation':'238,206,138','Esprit':'214,170,245','Maléfices':'244,132,122','Malédictions':'240,104,112','Métamorphose':'150,222,196','Mouvement':'128,206,226','Nature, balais, créatures':'172,214,136','Ouverture et destruction':'250,168,104','Protections durables':'150,190,240','Soins':'140,226,196'}
 
 /* ===== Les exports : une balise copiée dans le message, une carte dessinée par le forum ===== */
-// Même forme pour les trois : le nom et la phrase à gauche, l'image éclairée au milieu, les repères à droite
+// Même forme pour les trois : le nom, l'effet et les repères à gauche, l'image à droite
 function card46(type,x){
  const c=document.createElement('div');c.className='rvx rvx-'+type
- c.innerHTML='<div class="rvx-fond"></div><div class="rvx-pic"></div><div class="rvx-txt"><small><b></b><i></i></small><strong></strong><p></p></div>'
- const [a,b]=c.querySelector('small').children,name=c.querySelector('strong'),text=c.querySelector('p')
- const pic=()=>{if(type==='sort')return paint46(x);const i=document.createElement('img');i.alt='';i.src=x.img;return i}
- if(type==='sort'){c.querySelector('.rvx-fond').remove();const p=pic();if(x.id==='sort-serpensortia')p.classList.add('flip');c.querySelector('.rvx-pic').append(p)}else for(const k of ['.rvx-fond','.rvx-pic']){const s=document.createElement('span');s.append(pic());c.querySelector(k).append(s)}
- const nom=type==='sort'?x.nom.replace(/ \(.*\)$/,''):x.nom;name.textContent=nom
- if(type==='sort'){a.textContent=x.famille;b.textContent=x.annee_min?year46(x.annee_min):'Hors cursus';text.textContent=x.court||x.long||''}
- else{text.textContent=x.phrase||x.texte;a.textContent=type==='objet'?x.tag:'Patronus '+x.rarity;b.textContent=type==='objet'?'× '+(x.qty||1):x.pct+' %';if(x.rarity)c.dataset.rarity=x.rarity;if(x.balai)c.classList.add('rvx-balai')}
- const n=nom.length;if(n>16)c.classList.add(n>25?'rvx-xl':'rvx-l')
- if(!text.textContent)text.remove()
+ c.innerHTML='<div class="rvx-pic"></div><div class="rvx-txt"><strong></strong><p></p><small></small></div>'
+ const pic=c.querySelector('.rvx-pic'),text=c.querySelector('p'),nom=type==='sort'?x.nom.replace(/ \(.*\)$/,''):x.nom
+ c.querySelector('strong').textContent=nom;if(nom.length>14)c.classList.add(nom.length>24?'rvx-xl':'rvx-l')
+ if(type==='sort'){const p=paint46(x);if(x.id==='sort-serpensortia')p.classList.add('flip');pic.append(p)}
+ else for(let n=0;n<2;n++){const i=document.createElement('img');i.alt='';i.src=x.img;pic.append(i)}
+ text.textContent=type==='sort'?x.long||x.court||'':type==='objet'?x.texte||x.phrase:x.phrase||x.texte;if(!text.textContent)text.remove()
+ const facts=type==='sort'?[x.famille,x.annee_min?year46(x.annee_min):'Hors cursus',x.interdit?'Interdit':'']:type==='objet'?[x.tag,(x.qty||1)>1?x.qty+' exemplaires':'1 exemplaire']:['Patronus '+x.rarity,x.pct+' % des tirages']
+ for(const f of facts)if(f){const s=document.createElement('span');s.textContent=f;c.querySelector('small').append(s)}
+ if(x.rarity)c.dataset.rarity=x.rarity
  return c
 }
 const code46=(type,x)=>'['+type+']'+x.nom+(x.qty>1?' × '+x.qty:'')+'[/'+type+']'
@@ -921,122 +921,182 @@ function post46(type,x,mine=true){
 }
 Object.assign(window,{card46,post46,copy46,copyBtn46})
 
-/* ===== Le Grimoire : la liste à gauche, le sort choisi à droite =====
- La liste part de ce que le personnage sait et peut apprendre maintenant ; le reste attend dans « Plus tard ».
- La suivante des peintures naît à la pointe de la baguette, sur un aperçu déjà chargé : un clic répond tout de suite. */
+/* ===== Le Grimoire : un vrai livre =====
+ Un marque-page par année de Poudlard, les sorts de l'année à gauche, le sort choisi à droite.
+ Tant qu'un sort n'est pas appris, sa peinture n'est qu'un dessin à l'encre (la même image, inversée et fondue dans le parchemin).
+ On l'apprend en suivant le geste de baguette : le dessin prend alors ses couleurs. Le livre se peint à mesure que le personnage progresse. */
+const ROMAN56=['','I','II','III','IV','V','VI','VII'],ORDINAL56=['','Première','Deuxième','Troisième','Quatrième','Cinquième','Sixième','Septième']
+// un geste par famille : des points autour de la pointe de la baguette, en largeur d'image
+const GESTE56={
+ 'Boucliers et défense':[[0,0],[-.03,-.14],[.06,-.24],[.17,-.2],[.21,-.07],[.17,.07],[.06,.12]],
+ 'Contre-sorts':[[0,0],[.13,-.16],[.2,-.1],[.1,.02],[.03,.1],[.12,.16],[.22,.08]],
+ 'Détection et sons':[[0,0],[.06,-.05],[.12,.01],[.07,.09],[-.03,.07],[-.06,-.05],[.03,-.16],[.16,-.13],[.22,.01]],
+ 'Eau, feu, lumière':[[0,0],[.05,-.11],[.11,-.14],[.13,-.05],[.16,.05],[.21,.03],[.24,-.1]],
+ 'Entretien et réparation':[[0,0],[.07,-.1],[.16,-.1],[.17,0],[.08,.04],[0,.1],[.03,.18],[.12,.17],[.17,.09]],
+ 'Esprit':[[0,0],[.08,-.12],[.18,-.08],[.17,.05],[.06,.09],[.02,0],[.09,-.05],[.12,0]],
+ 'Malédictions':[[0,0],[.09,-.18],[.08,-.03],[.17,-.08],[.12,.14]],
+ 'Maléfices':[[0,0],[.12,-.16],[.19,-.08],[.09,.04],[.13,.14],[.23,.1]],
+ 'Métamorphose':[[0,0],[.04,-.14],[.14,-.17],[.18,-.07],[.09,.01],[.06,.11],[.14,.18],[.23,.11]],
+ 'Mouvement':[[0,0],[-.02,.09],[.06,.14],[.14,.07],[.16,-.07],[.2,-.18]],
+ 'Nature, balais, créatures':[[0,0],[.03,-.13],[.13,-.2],[.21,-.13],[.17,-.02],[.08,.04],[.12,.13]],
+ 'Ouverture et destruction':[[0,0],[.04,-.13],[.14,-.16],[.19,-.06],[.13,.02],[.12,.09],[.12,.19]],
+ 'Protections durables':[[0,0],[.1,-.18],[.2,0],[.1,.13],[0,0]],
+ 'Soins':[[0,0],[.05,-.1],[.11,-.02],[.17,-.1],[.21,0],[.11,.15]],
+}
 function book(){
- const pref=prefs32,known=x=>db.known.includes(x.id),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:820px)')
- const catalogue=ART46.map(id=>spells.find(x=>x.id===id)).filter(Boolean),families=[...new Set(catalogue.map(x=>x.famille))],plain=x=>x.nom.replace(/ \(.*\)$/,'')
+ const pref=prefs32,calm=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:820px)'),known=x=>db.known.includes(x.id)
+ const catalogue=ART46.map(id=>spells.find(x=>x.id===id)).filter(Boolean),plain=x=>x.nom.replace(/ \(.*\)$/,'')
  const node=(tag,cls,say)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(say!=null)e.textContent=say;return e}
- const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
- // pourquoi un sort n'est pas encore accessible : le serveur le dit (db.locked) ; en démonstration, l'année du personnage (sans année : tout le cursus)
- const live=!!db.locked,year=()=>pref.year||sheet48(seen48).year||7,since=n=>['À partir de la '+n+'e année',year46(n),'Accessible à partir de la '+n+'e année.']
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(),many=(n,a,b)=>n+' '+(n>1?b:a)
+ if(pref.who!==seen48)Object.assign(pref,{who:seen48,spell:'',tome:'',open:false})
+ // pourquoi un sort attend : le serveur le dit (db.locked) ; en démonstration, l'année du personnage (sans année : tout le cursus)
+ const live=!!db.locked,hero=sheet48(seen48),year=()=>pref.year||hero.year||7
  function wait(x){
- if(x.interdit)return ['Interdit','Sorts interdits','Ce sort ne s’apprend pas.']
- if(x.evenement||!x.prix)return ['Par le staff','Accordés par le staff','Seul le staff peut l’accorder.']
- if(!live)return year()<x.annee_min?since(x.annee_min):null
- const m=db.locked[x.id];if(!m)return null
- const n=m.match(/Année (\d)/)?.[1];return n?since(+n):[m,'Autres conditions',m+'.']
- }
- const state=x=>known(x)?'known':wait(x)?'later':'todo',TABS=[['known','Mes sorts'],['todo','À apprendre'],['later','Plus tard']]
-
- // une autre fiche consultée par le staff repart de zéro
- if(pref.who!==seen48)Object.assign(pref,{who:seen48,spell:'',tab:'',family:'',open:false,y:0})
- const root=$('#grimoire');pref.keys?.abort();pref.keys=new AbortController()
- root.innerHTML=`<div class="g55">
- <div class="g55-scene" aria-hidden="true"><div class="g55-room"></div><div class="g55-paint"></div></div>
- <div class="g55-list">
- <h2>Grimoire des sorts</h2><p>Tes sorts appris, et ceux que ton personnage peut apprendre dès maintenant.</p>
- <div class="g55-tabs" role="group" aria-label="Afficher"></div>
- <div class="g55-find"><input type="search" aria-label="Chercher dans tous les sorts" placeholder="Chercher un sort"><select aria-label="Famille"><option value="">Familles</option></select></div>
- <div class="g55-rows"></div></div>
- <div class="g55-text" aria-live="polite"></div></div>`
- const g=root.firstElementChild,q=g.querySelector('input'),pick=g.querySelector('select'),tabs=g.querySelector('.g55-tabs'),rows=g.querySelector('.g55-rows'),text=g.querySelector('.g55-text'),paints=g.querySelector('.g55-paint')
- for(const f of families)pick.add(new Option(f,f));pick.value=pref.family
- let current=null,order=[]
-
- /* ----- la peinture ----- */
- const mini=(e,x)=>{const i=ART46.indexOf(x.id);e.style.backgroundPosition=i%13/12*100+'% '+(i/13|0)/12*100+'%';return e}
- const ready=new Set(),fetch1=x=>{if(ready.has(x.id))return;ready.add(x.id);new Image().src='peints/'+x.id.slice(5)+'.webp'}
- function paint(x,learning){
- const old=[...paints.children];if(learning&&old.length){old.at(-1).classList.add('on','learning');return}
- const l=node('div',known(x)?'on':wait(x)?'far':''),p=PAINT46[x.id]
- l.style.cssText='--px:'+p[3]+'%;--py:'+p[4]+'%;--cx:'+p[5]+'%;--cy:'+p[6]
- const dim=paint46(x),lit=paint46(x);dim.className='dim55';lit.className='lit55';dim.loading=lit.loading='eager'
- l.append(mini(node('i'),x),dim,lit);dim.decode().then(()=>l.classList.add('sharp55'),()=>l.classList.add('sharp55'))
- paints.append(l);const clear=()=>old.forEach(o=>o.remove())
- if(!old.length||calm.matches)return clear()
- l.classList.add('cast55');setTimeout(()=>{clear();l.classList.remove('cast55')},480)
+ if(x.interdit)return 'Sort interdit : il ne s’apprend pas.'
+ if(x.evenement||!x.prix)return 'Seul le staff peut accorder ce sort.'
+ if(!live)return year()<x.annee_min?'S’apprend à partir de la '+x.annee_min+'e année.':''
+ const m=db.locked[x.id],n=m?.match(/Année (\d)/)?.[1];return m?n?'S’apprend à partir de la '+n+'e année.':m+'.':''
  }
 
- /* ----- le sort choisi ----- */
- function show(x,learning=false){
- current=x;pref.spell=x.id
- const own=known(x),later=!own&&wait(x),h=node('h2',plain(x).length>21?'long':'',plain(x)),acts=node('div','g55-acts'),cost=node('div','g55-cost'),say=(a,b,cls)=>{cost.append(node('b','',a));if(b)cost.append(node('span',cls||'',b))}
+ /* ----- les tomes ----- */
+ const apart=x=>x.interdit||x.evenement||!x.prix,abc=(a,b)=>plain(a).localeCompare(plain(b),'fr')
+ const tomes=[{id:'moi',label:'Mes sorts',title:'Mes sorts',list:()=>catalogue.filter(known).sort((a,b)=>a.annee_min-b.annee_min||abc(a,b))},
+ ...[1,2,3,4,5,6,7].map(n=>({id:n,label:ROMAN56[n],title:ORDINAL56[n]+' année',list:()=>catalogue.filter(x=>!apart(x)&&(x.annee_min||1)===n).sort(abc)})),
+ {id:'reserve',label:'Réserve',title:'La Réserve',list:()=>catalogue.filter(apart).sort(abc)}]
+ const tomeOf=x=>tomes.find(t=>t.id===(apart(x)?'reserve':x.annee_min||1)),shut=t=>typeof t.id==='number'&&t.list().every(x=>!known(x)&&wait(x))
+ // les notes des BUSE, seulement les bonnes : elles donnent un but, jamais un reproche
+ const GRADES=[[1,'Optimal','O'],[.6,'Effort exceptionnel','E'],[.25,'Acceptable','A']]
+ function grade(t){const all=t.list(),n=all.filter(known).length,got=GRADES.find(g=>n>=Math.ceil(g[0]*all.length)),next=[...GRADES].reverse().find(g=>n<Math.ceil(g[0]*all.length));return{n,all:all.length,got,next,left:next&&Math.ceil(next[0]*all.length)-n}}
+
+ const root=$('#grimoire');pref.keys?.abort();pref.keys=new AbortController();const on={signal:pref.keys.signal}
+ root.innerHTML=`<div class="g56"><div class="g56-room" aria-hidden="true"></div>
+ <div class="g56-top"><div class="g56-marks" role="group" aria-label="Années"></div><label class="g56-find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 15.5L21 21M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 0 1 13 0"/></svg><input type="search" aria-label="Chercher dans tout le grimoire" placeholder="Chercher un sort"></label></div>
+ <div class="g56-book"><div class="g56-in">
+ <section class="g56-left" aria-label="Sorts"></section><section class="g56-right" aria-live="polite"><div class="g56-art"></div><div class="g56-text"></div></section>
+ <div class="g56-dusk" aria-hidden="true"></div><div class="g56-leaf" aria-hidden="true"></div></div></div></div>`
+ const g=root.firstElementChild,marks=g.querySelector('.g56-marks'),q=g.querySelector('input'),left=g.querySelector('.g56-left'),right=g.querySelector('.g56-right'),art=g.querySelector('.g56-art'),text=g.querySelector('.g56-text'),leaf=g.querySelector('.g56-leaf')
+ let current=null,tome=null,order=[]
+
+ /* ----- la page de droite ----- */
+ const ready=new Set(),ahead=x=>{if(!x||ready.has(x.id))return;ready.add(x.id);new Image().src='peints/'+x.id.slice(5)+'.webp'}
+ function draw(x){
+ const l=node('div','plate56'+(known(x)?' on':wait(x)?' far':'')),p=PAINT46[x.id],i=ART46.indexOf(x.id),ghost=node('i'),ink=paint46(x),col=paint46(x),old=[...art.children]
+ l.style.cssText='--px:'+p[3]+'%;--py:'+p[4]+'%';ghost.style.backgroundPosition=i%13/12*100+'% '+(i/13|0)/12*100+'%';ink.className='ink56';col.className='col56';ink.loading=col.loading='eager'
+ l.append(ghost,ink,col);const sharp=()=>l.classList.add('sharp');ink.decode().then(sharp,sharp)
+ art.append(l);if(!old.length||calm.matches)return old.forEach(o=>o.remove())
+ l.classList.add('soak');old.forEach(o=>o.classList.add('sink'));setTimeout(()=>{old.forEach(o=>o.remove());l.classList.remove('soak')},620)
+ }
+ function show(x,fresh=false){
+ stop?.();current=x;pref.spell=x.id
+ const own=known(x),later=!own&&wait(x),h=node('h3',plain(x).length>21?'long':'',plain(x)),acts=node('div','g56-acts'),look=btn('Voir sur le forum',()=>post46('sort',x,own),'g56-link')
  h.id='name46'
- if(own){acts.append(copyBtn46('sort',x));say('Appris','Dans ton grimoire')}
- else if(later)say(later[0],later[2]===later[0]+'.'||/^À partir/.test(later[0])?x.prix?'Il coûtera '+gold(x.prix):'':later[2])
- else if(x.prix>balance)say(gold(x.prix),'Il te manque '+gold(x.prix-balance),'bad55')
+ const back=btn('Sommaire',()=>open(false),'g56-back');back.prepend(node('i'))
+ const kids=[back,node('small','',x.famille+', '+(x.annee_min?year46(x.annee_min):'hors cursus')),h,node('p','',x.long||x.court||'L’effet de ce sort reste à écrire.'),acts]
+ if(own){acts.append(copyBtn46('sort',x));if(x===pat)acts.append(btn('Invoquer mon Patronus',()=>showView('patronus'),'g56-link'));acts.append(look);const s=node('div','g56-sign'+(fresh?' fresh':''));s.append(node('span','','appris par'),node('b','',hero.name.split(' ')[0]));acts.append(s)}
+ else if(later)acts.append(node('em','',later),look)
  else{
- say(gold(x.prix),'Il te restera '+gold(balance-x.prix))
- acts.append(btn('Apprendre ce sort',()=>buy(x.nom,x.prix,real=>{if(!real){db.known.push(x.id);log('Sort appris',x.nom+' · '+x.famille)}show(x,true)},['sort',x.id]),'x46-gold learn46'))
+ const poor=x.prix>balance,c=node('div','g56-cost');c.append(node('b','',gold(x.prix)),node('span',poor?'bad56':'',poor?'il te manque '+gold(x.prix-balance):'il te restera '+gold(balance-x.prix)))
+ if(!poor)acts.append(btn('Apprendre ce sort',()=>trace(x),'x46-gold learn46'));acts.append(c,look)
  }
- acts.append(cost);if(own&&x===pat)acts.append(btn('Invoquer mon Patronus',()=>showView('patronus'),'w46-link'));acts.append(btn('Voir le rendu sur le forum',()=>post46('sort',x,own),'w46-link'))
- const back=btn('Tous les sorts',()=>open(false),'g55-back');back.prepend(node('i'))
- text.replaceChildren(back,node('small','',x.famille+', '+(x.annee_min?year46(x.annee_min):'hors cursus')),h,node('p','',x.long||x.court||'L’effet de ce sort reste à écrire.'),acts)
- text.classList.toggle('own',own)
- paint(x,learning)
- if(learning){draw(x);acts.querySelector('button').focus({preventScroll:true,focusVisible:false})}else mark()
- const i=order.indexOf(x);for(const k of [1,-1])if(order[i+k])fetch1(order[i+k])
+ text.replaceChildren(...kids,...turns);right.classList.toggle('own',own)
+ if(fresh){const l=[...art.querySelectorAll('.plate56')].at(-1);l.classList.add('on','bloom');setTimeout(()=>l.classList.remove('bloom'),2300)}else draw(x)
+ mark();const i=order.indexOf(x);ahead(order[i+1]);ahead(order[i-1])
  }
- function open(on){
- if(!small.matches){pref.open=false;return}
- if(on&&!pref.open)pref.y=scrollY
- pref.open=on;g.classList.toggle('open',on);scrollTo({top:on?0:pref.y,behavior:'instant'})
- }
- const step=way=>{const x=order[order.indexOf(current)+way];if(x){show(x);const r=rows.querySelector('.now');if(!small.matches)r?.scrollIntoView({block:'nearest'})}}
+ const turnTo=way=>{const x=order[order.indexOf(current)+way];if(x){show(x);left.querySelector('.now')?.scrollIntoView({block:'nearest'})}}
+ const turns=[];for(const [way,cls,label] of [[-1,'prev56','Sort précédent'],[1,'next56','Sort suivant']]){const b=btn('',()=>turnTo(way),'g56-turn '+cls);b.setAttribute('aria-label',label);turns.push(b)}
 
- /* ----- la liste ----- */
- function mark(){for(const r of rows.querySelectorAll('.g55-row')){const on=r.firstChild.dataset.id===current?.id;r.classList.toggle('now',on);on?r.firstChild.setAttribute('aria-current','true'):r.firstChild.removeAttribute('aria-current')}}
- function row(x){
- const s=state(x),r=node('div','g55-row '+s),b=btn('',()=>{show(x);open(true)},''),t=node('span'),p=PAINT46[x.id],pic=node('i'),shot=mini(node('i'),x)
- b.dataset.id=x.id;pic.style.setProperty('--cx',p[5]);pic.style.setProperty('--cy',p[6]);pic.append(shot)
- t.append(node('b','',plain(x)),node('small','',x.court||x.long||x.famille));b.append(pic,t);b.onpointerenter=()=>fetch1(x);r.append(b)
- if(s==='known'){const c=btn('Copier',null,'g55-copy');c.setAttribute('aria-label','Copier '+plain(x)+' pour le RP');c.onclick=copy46(c,'sort',x);r.append(c)}
- else b.append(node('em',s==='todo'&&x.prix>balance?'bad55':'',s==='todo'||x.prix&&!x.interdit&&!x.evenement?x.prix+' G':''))
+ /* ----- apprendre : suivre le geste ----- */
+ let stop=null
+ function trace(x){
+ if(guest48())return
+ const p=PAINT46[x.id],px=p[3]/100,py=p[4]/100*2/3,flip=px>.62?-1:1,raw=GESTE56[x.famille]||GESTE56.Mouvement
+ // le tracé part de la pointe et reste dans l'image
+ let pts=raw.map(([a,b])=>[px+a*flip*1.15,py+b*1.15]);const ys=pts.map(v=>v[1]),lift=Math.max(0,.05-Math.min(...ys))-Math.max(0,Math.max(...ys)-.62);pts=pts.map((v,i)=>[Math.min(.95,Math.max(.05,v[0])),i?v[1]+lift:v[1]])
+ const line=[];for(let i=0;i<pts.length-1;i++){const a=pts[i-1]||pts[i],b=pts[i],c=pts[i+1],d=pts[i+2]||c;for(let k=0;k<24;k++){const t=k/24,f=n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t);line.push([f(0),f(1)])}}line.push(pts.at(-1))
+ const d='M'+line.map(v=>(v[0]*900).toFixed(1)+' '+(v[1]*900).toFixed(1)).join('L'),end=line.at(-1),before=line.at(-6),turn=Math.atan2(end[1]-before[1],end[0]-before[0])*180/Math.PI
+ const host=node('div','trace56');host.innerHTML=`<svg viewBox="0 0 900 600" aria-hidden="true"><path class="way" d="${d}"/><path class="tip" d="M-13 -11L5 0L-13 11" transform="translate(${end[0]*900} ${end[1]*900}) rotate(${turn})"/><path class="glow" d="${d}" pathLength="1"/><path class="done" d="${d}" pathLength="1"/><circle class="orb" r="9"/></svg>`
+ art.append(host);g.classList.add('tracing')
+ const orb=host.querySelector('.orb'),strokes=host.querySelectorAll('.glow,.done');let at=0,busy=false
+ const put=()=>{orb.setAttribute('cx',line[at][0]*900);orb.setAttribute('cy',line[at][1]*900);strokes.forEach(s=>s.style.strokeDashoffset=1-at/(line.length-1))};put()
+ const quit=()=>{host.remove();g.classList.remove('tracing');stop=null;if(current===x)show(x)}
+ stop=()=>{host.remove();g.classList.remove('tracing');stop=null}
+ async function cast(){
+ if(busy)return;busy=true;host.classList.add('full')
+ try{if(P)await order51('sort',x.id);else pay(x.nom,x.prix,()=>{db.known.push(x.id);log('Sort appris',x.nom+' · '+x.famille)})}catch(e){tell(e);return quit()}
+ stop=null;g.classList.remove('tracing');setTimeout(()=>host.remove(),700)
+ if(soundOn)play('appris',.32)
+ const t=tomeOf(x),now=grade(t);fill(true);show(x,true);notify(plain(x)+' · inscrit au registre',true)
+ if(now.got&&now.n===Math.ceil(now.got[0]*now.all))left.querySelector('.g56-grade')?.classList.add('fresh')
+ }
+ host.addEventListener('pointermove',e=>{
+ if(busy)return;const r=host.getBoundingClientRect(),m=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width],reach=Math.max(.05,26/r.width);let far=at
+ for(let i=at;i<Math.min(line.length,at+22);i++)if(Math.hypot(line[i][0]-m[0],line[i][1]-m[1])<reach)far=i
+ if(far!==at){at=far;host.classList.add('going');put();if(at>line.length-5){at=line.length-1;put();cast()}}
+ })
+ host.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})
+ const auto=()=>{if(busy)return;const from=at,t0=performance.now(),long=calm.matches?1:900,run=t=>{if(!host.isConnected||busy)return;const k=Math.min(1,(t-t0)/long);at=Math.round(from+(line.length-1-from)*k);put();k<1?requestAnimationFrame(run):cast()};requestAnimationFrame(run)}
+ const acts=node('div','g56-acts');acts.append(btn('Lancer sans le geste',auto,'g56-link auto56'),btn('Annuler',quit,'g56-link'))
+ text.replaceChildren(node('small','',plain(x)),node('h3','','Suis le geste'),node('p','','Pose ta baguette sur le point doré et suis le tracé jusqu’au bout. '+gold(x.prix)+' seront alors débités.'),acts)
+ if(soundOn)ring('appris')
+ }
+
+ /* ----- la page de gauche ----- */
+ function mark(){for(const b of left.querySelectorAll('[data-id]')){const o=b.dataset.id===current?.id;b.parentNode.classList.toggle('now',o);o?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}turns[0].disabled=order.indexOf(current)<1;turns[1].disabled=order.indexOf(current)===order.length-1}
+ function row(x,tag){
+ const own=known(x),later=!own&&wait(x),r=node('div','row56'+(own?' known':later?' later':'')),b=btn('',()=>{show(x);open(true)},'')
+ b.dataset.id=x.id;b.append(node('span','',plain(x)));b.onpointerenter=()=>ahead(x);r.append(b)
+ if(own){const c=btn('Copier',null,'copy56');c.setAttribute('aria-label','Copier '+plain(x)+' pour le RP');c.onclick=copy46(c,'sort',x);r.append(c)}
+ else b.append(node('em',!later&&x.prix>balance?'bad56':'',tag||(apart(x)?x.interdit?'interdit':'staff':x.prix+' G')))
  return r
  }
- function draw(stay){
- const y=rows.scrollTop,word=norm(q.value),hit=x=>(!pref.family||x.famille===pref.family)&&(!word||norm([x.nom,x.court||'',x.famille,year46(x.annee_min)].join(' ')).includes(word))
- const found=catalogue.filter(hit),count=k=>found.filter(x=>state(x)===k).length
- const by=word?x=>TABS.find(t=>t[0]===state(x))[1]:pref.tab==='later'?x=>wait(x)[1]:x=>x.famille
- let list=word?found:found.filter(x=>state(x)===pref.tab||x===stay&&pref.tab==='todo')
- if(word)list=TABS.flatMap(t=>list.filter(x=>state(x)===t[0]));else if(pref.tab==='later'){const rank=x=>x.interdit?99:x.evenement||!x.prix?98:/^\d/.test(wait(x)[1])?parseInt(wait(x)[1]):97;list.sort((a,b)=>rank(a)-rank(b))}
- order=list
- for(const b of tabs.children){b.setAttribute('aria-pressed',String(!word&&b.dataset.k===pref.tab));b.lastChild.textContent=count(b.dataset.k)}
- rows.replaceChildren();let last
- for(const x of list){const k=stay===x&&pref.tab==='todo'&&!word?x.famille:by(x);if(k!==last&&!(pref.tab==='known'&&!word&&list.length<9))rows.append(node('h3','',k));last=k;rows.append(row(x))}
- if(!list.length)rows.append(node('p','g55-none',word||pref.family?'Aucun sort ne correspond.':pref.tab==='known'?'Tu n’as encore appris aucun sort.':pref.tab==='todo'?'Tu connais tous les sorts accessibles pour l’instant.':'Plus aucun sort ne t’attend.'))
- rows.scrollTop=stay?y:0;mark()
+ function fill(keep){
+ const word=norm(q.value),y=left.querySelector('.rows56')?.scrollTop||0,t=tome,head=node('header'),rows=node('div','rows56'),h=node('h2')
+ if(word){
+ order=catalogue.filter(x=>norm([x.nom,x.court||'',x.famille,year46(x.annee_min)].join(' ')).includes(word)).sort((a,b)=>!norm(a.nom).startsWith(word)-!norm(b.nom).startsWith(word)||abc(a,b))
+ h.textContent='Recherche';head.append(h,node('p','',order.length?many(order.length,'sort trouvé','sorts trouvés')+' dans tout le grimoire.':'Aucun sort ne correspond.'))
+ }else{
+ order=t.list();h.textContent=t.title;head.append(h)
+ if(t.id==='moi')head.append(node('p','',order.length?many(order.length,'sort appris','sorts appris')+' sur '+catalogue.length+'. Copie-les ici pour ton RP.':'Tes pages sont encore à l’encre. Apprends un premier sort pour leur donner des couleurs.'))
+ else if(t.id==='reserve')head.append(node('p','','Les sorts interdits, et ceux que seul le staff accorde.'))
+ else{
+ const s=grade(t),bar=node('div','bar56');bar.style.setProperty('--n',s.n/s.all);bar.append(node('i'))
+ for(const a of GRADES)if(a[0]<1){const k=node('u');k.style.left=Math.ceil(a[0]*s.all)/s.all*100+'%';bar.append(k)}
+ head.append(bar,node('p','',shut(t)?'Ces pages s’ouvriront à la '+t.id+'e année.':s.next?s.n+' sur '+s.all+'. Encore '+s.left+' pour la mention '+s.next[1]+'.':'Les '+s.all+' sorts de l’année sont appris.'))
+ if(s.got){const m=node('div','g56-grade'+(s.got[2]==='E'?' two':''),s.got[1]);m.title='Mention de cette année';head.append(m)}
  }
- const turn=k=>{pref.tab=k;q.value='';draw();if(!small.matches&&order[0]&&!order.includes(current))show(order[0])}
- for(const [k,label] of TABS){const b=btn('',()=>turn(k),'');b.dataset.k=k;b.append(node('span','',label),node('i'));tabs.append(b)}
- q.oninput=()=>draw();q.onkeydown=e=>{if(e.key==='Enter'&&order[0]){e.preventDefault();show(order[0]);open(true)}};pick.onchange=()=>{pref.family=pick.value;draw()}
+ }
+ rows.append(...order.map(x=>row(x,word&&!known(x)&&wait(x)&&!apart(x)?ROMAN56[x.annee_min]:'')));rows.style.setProperty('--half',Math.ceil(order.length/2));rows.style.setProperty('--row',order.length<21?'2.5em':order.length<29?'2.12em':'1.86em');rows.classList.toggle('few',order.length<9)
+ left.replaceChildren(head,rows);if(keep)rows.scrollTop=y
+ for(const b of marks.children){const k=tomes.find(v=>String(v.id)===b.dataset.k);b.setAttribute('aria-pressed',String(!word&&k===t));if(typeof k.id==='number'){const s=grade(k);b.style.setProperty('--n',s.n/s.all);b.lastChild.textContent=s.n+'/'+s.all}else b.lastChild.textContent=k.list().length}
+ mark()
+ }
+ function go(t,x,still){
+ const way=tome&&Math.sign(tomes.indexOf(t)-tomes.indexOf(tome));tome=t;pref.tome=t.id;q.value=''
+ const swap=()=>{fill();const n=x||order.find(v=>!known(v)&&!wait(v)&&v.prix<=balance)||order[0];if(n)show(n);else{current=null;art.replaceChildren();text.replaceChildren()}g.classList.toggle('blank',!n)}
+ if(!way||still||calm.matches||small.matches)return swap()
+ leaf.getAnimations().forEach(a=>a.cancel());leaf.style.display='block'
+ const run=leaf.animate(way>0?[{transform:'rotateY(0)'},{transform:'rotateY(-180deg)'}]:[{transform:'rotateY(-180deg)'},{transform:'rotateY(0)'}],{duration:620,easing:'cubic-bezier(.45,.05,.3,1)'})
+ setTimeout(swap,90);run.onfinish=()=>leaf.style.display=''
+ }
+ function open(v){if(!small.matches){pref.open=false;return}if(v&&!pref.open)pref.y=scrollY;pref.open=v;g.classList.toggle('open',v);scrollTo({top:v?0:pref.y||0,behavior:'instant'})}
+ for(const t of tomes){const b=btn('',()=>{open(false);go(t)},'mark56'+(shut(t)?' shut':'')+(typeof t.id==='number'?'':' word'));b.dataset.k=t.id;b.setAttribute('aria-label',t.title);b.append(node('b','',t.label),node('i'));marks.append(b)}
+ let was=null;q.oninput=()=>{if(small.matches&&pref.open)open(false);fill();if(q.value&&order[0]&&!small.matches&&!order.includes(current))show(order[0])}
+ q.onkeydown=e=>{if(e.key==='Enter'&&order[0]){e.preventDefault();show(order[0]);open(true)}if(e.key==='Escape'&&q.value){e.preventDefault();q.value='';fill()}}
  // maquette seulement : voir le grimoire comme un élève de telle année
- if(!live){const l=node('label','g55-demo','Maquette, voir comme'),s=node('select');s.add(new Option('mon personnage',0));for(let n=1;n<8;n++)s.add(new Option('élève de '+year46(n),n));s.value=pref.year;s.onchange=()=>{pref.year=+s.value;pref.tab='todo';pref.spell='';book()};l.append(s);g.querySelector('.g55-list').append(l)}
+ if(!live){const l=node('label','g56-demo','Maquette, voir comme'),s=node('select');s.add(new Option('mon personnage',0));for(let n=1;n<8;n++)s.add(new Option('élève de '+year46(n),n));s.value=pref.year;s.onchange=()=>{pref.year=+s.value;pref.tome='';pref.spell='';book()};l.append(s);g.append(l)}
 
  /* ----- clavier, doigt ----- */
  addEventListener('keydown',e=>{if(!root.classList.contains('active')||document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return
- const way={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(way){e.preventDefault();step(way)}},{signal:pref.keys.signal})
+ if(e.key==='Escape'&&stop){stop();return show(current)}
+ const way={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(way&&!stop){e.preventDefault();turnTo(way)}},on)
  let from=null
- text.ontouchstart=e=>from=[e.touches[0].clientX,e.touches[0].clientY]
- text.ontouchend=e=>{if(!from)return;const x=e.changedTouches[0].clientX-from[0],y=e.changedTouches[0].clientY-from[1];from=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.6)step(x<0?1:-1)}
+ right.ontouchstart=e=>from=stop?null:[e.touches[0].clientX,e.touches[0].clientY]
+ right.ontouchend=e=>{if(!from)return;const x=e.changedTouches[0].clientX-from[0],y=e.changedTouches[0].clientY-from[1];from=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.6)turnTo(x<0?1:-1)}
 
- const asked=focusSpell,initial=asked||catalogue.find(x=>x.id===pref.spell);focusSpell=null
- if(asked){pref.family=pick.value='';pref.tab=state(asked);pref.open=small.matches}
- pref.tab||=db.known.length?'known':'todo';draw()
- const first=initial||order[0]||catalogue[0];show(first);if(small.matches)g.classList.toggle('open',pref.open=pref.open&&!!initial)
- rows.querySelector('.now')?.scrollIntoView({block:'nearest'});if(small.matches&&!pref.open)scrollTo({top:0,behavior:'instant'})
+ const asked=focusSpell,first=asked||catalogue.find(x=>x.id===pref.spell);focusSpell=null
+ if(asked)pref.open=small.matches
+ go((!asked&&tomes.find(t=>t.id===pref.tome))||(first?tomeOf(first):tomes.find(t=>t.id===Math.min(7,pref.year||hero.year||1))),first,true)
+ if(small.matches)g.classList.toggle('open',pref.open=pref.open&&!!first);left.querySelector('.now')?.scrollIntoView({block:'nearest'})
 }
 const keys=['handle','wood','core','flex','length'],labels=['Poignée','Bois','Cœur','Souplesse','Longueur'],symbols=['✧','❧','♢','≈','↔']
 let step=0,mode='welcome',birth='',answers=[]

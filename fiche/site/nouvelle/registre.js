@@ -923,7 +923,7 @@ Object.assign(window,{card46,post46,copy46,copyBtn46})
 
 /* ===== Le Grimoire : un vrai livre =====
  Un marque-page par année de Poudlard, les sorts de l'année à gauche, le sort choisi à droite.
- Tant qu'un sort n'est pas appris, sa peinture n'est qu'un dessin à l'encre (la même image, inversée et fondue dans le parchemin).
+ Tant qu'un sort n'est pas appris, sa peinture n'est qu'une gravure à l'or (la même image, réduite à ses traits par le filtre or56).
  On l'apprend en suivant le geste de baguette : le dessin prend alors ses couleurs. Le livre se peint à mesure que le personnage progresse. */
 const ROMAN56=['','I','II','III','IV','V','VI','VII'],ORDINAL56=['','Première','Deuxième','Troisième','Quatrième','Cinquième','Sixième','Septième']
 // un geste par famille : des points autour de la pointe de la baguette, en largeur d'image
@@ -969,11 +969,11 @@ function book(){
  function grade(t){const all=t.list(),n=all.filter(known).length,got=GRADES.find(g=>n>=Math.ceil(g[0]*all.length)),next=[...GRADES].reverse().find(g=>n<Math.ceil(g[0]*all.length));return{n,all:all.length,got,next,left:next&&Math.ceil(next[0]*all.length)-n}}
 
  const root=$('#grimoire');pref.keys?.abort();pref.keys=new AbortController();const on={signal:pref.keys.signal}
- root.innerHTML=`<div class="g56"><div class="g56-room" aria-hidden="true"></div>
+ root.innerHTML=`<div class="g56"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="or56" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix type="saturate" values="0" result="g"/><feGaussianBlur in="g" stdDeviation="5" result="b"/><feComposite in="g" in2="b" operator="arithmetic" k2="3.4" k3="-2.9" k4=".01"/><feColorMatrix values="1.05 0 0 0 .035  0 .82 0 0 .028  0 0 .52 0 .02  0 0 0 0 1"/></filter></svg>
  <div class="g56-top"><div class="g56-marks" role="group" aria-label="Années"></div><label class="g56-find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 15.5L21 21M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 0 1 13 0"/></svg><input type="search" aria-label="Chercher dans tout le grimoire" placeholder="Chercher un sort"></label></div>
  <div class="g56-book"><div class="g56-in">
  <section class="g56-left" aria-label="Sorts"></section><section class="g56-right" aria-live="polite"><div class="g56-art"></div><div class="g56-text"></div></section>
- <div class="g56-dusk" aria-hidden="true"></div><div class="g56-leaf" aria-hidden="true"></div></div></div></div>`
+ <div class="g56-leaf" aria-hidden="true"></div></div></div></div>`
  const g=root.firstElementChild,marks=g.querySelector('.g56-marks'),q=g.querySelector('input'),left=g.querySelector('.g56-left'),right=g.querySelector('.g56-right'),art=g.querySelector('.g56-art'),text=g.querySelector('.g56-text'),leaf=g.querySelector('.g56-leaf')
  let current=null,tome=null,order=[]
 
@@ -1011,7 +1011,7 @@ function book(){
  if(guest48())return
  const p=PAINT46[x.id],px=p[3]/100,py=p[4]/100*2/3,flip=px>.62?-1:1,raw=GESTE56[x.famille]||GESTE56.Mouvement
  // le tracé part de la pointe et reste dans l'image
- let pts=raw.map(([a,b])=>[px+a*flip*1.15,py+b*1.15]);const ys=pts.map(v=>v[1]),lift=Math.max(0,.05-Math.min(...ys))-Math.max(0,Math.max(...ys)-.62);pts=pts.map((v,i)=>[Math.min(.95,Math.max(.05,v[0])),i?v[1]+lift:v[1]])
+ let pts=raw.map(([a,b])=>[px+a*flip*1.15,py+b*1.15]);const ys=pts.map(v=>v[1]),lift=Math.max(0,.05-Math.min(...ys))-Math.max(0,Math.max(...ys)-.45);pts=pts.map((v,i)=>[Math.min(.95,Math.max(.05,v[0])),i?v[1]+lift:v[1]])
  const line=[];for(let i=0;i<pts.length-1;i++){const a=pts[i-1]||pts[i],b=pts[i],c=pts[i+1],d=pts[i+2]||c;for(let k=0;k<24;k++){const t=k/24,f=n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t);line.push([f(0),f(1)])}}line.push(pts.at(-1))
  const d='M'+line.map(v=>(v[0]*900).toFixed(1)+' '+(v[1]*900).toFixed(1)).join('L'),end=line.at(-1),before=line.at(-6),turn=Math.atan2(end[1]-before[1],end[0]-before[0])*180/Math.PI
  const host=node('div','trace56');host.innerHTML=`<svg viewBox="0 0 900 600" aria-hidden="true"><path class="way" d="${d}"/><path class="tip" d="M-13 -11L5 0L-13 11" transform="translate(${end[0]*900} ${end[1]*900}) rotate(${turn})"/><path class="glow" d="${d}" pathLength="1"/><path class="done" d="${d}" pathLength="1"/><circle class="orb" r="9"/></svg>`
@@ -1050,22 +1050,22 @@ function book(){
  return r
  }
  function fill(keep){
- const word=norm(q.value),y=left.querySelector('.rows56')?.scrollTop||0,t=tome,head=node('header'),rows=node('div','rows56'),h=node('h2')
+ const word=norm(q.value),y=left.querySelector('.rows56')?.scrollTop||0,t=tome,head=node('header'),eye=node('div','g56-eye','Grimoire des sorts'),line=node('div','bar56 none'),rows=node('div','rows56'),h=node('h2')
  if(word){
  order=catalogue.filter(x=>norm([x.nom,x.court||'',x.famille,year46(x.annee_min)].join(' ')).includes(word)).sort((a,b)=>!norm(a.nom).startsWith(word)-!norm(b.nom).startsWith(word)||abc(a,b))
- h.textContent='Recherche';head.append(h,node('p','',order.length?many(order.length,'sort trouvé','sorts trouvés')+' dans tout le grimoire.':'Aucun sort ne correspond.'))
+ h.textContent='Recherche';head.append(eye,h,line,node('p','',order.length?many(order.length,'sort trouvé','sorts trouvés')+' dans tout le grimoire.':'Aucun sort ne correspond.'))
  }else{
- order=t.list();h.textContent=t.title;head.append(h)
- if(t.id==='moi')head.append(node('p','',order.length?many(order.length,'sort appris','sorts appris')+' sur '+catalogue.length+'. Copie-les ici pour ton RP.':'Tes pages sont encore à l’encre. Apprends un premier sort pour leur donner des couleurs.'))
+ order=t.list();h.textContent=t.title;head.append(eye,h);if(typeof t.id!=='number')head.append(line)
+ if(t.id==='moi')head.append(node('p','',order.length?many(order.length,'sort appris','sorts appris')+' sur '+catalogue.length+'. Copie-les ici pour ton RP.':'Tes pages ne sont encore que gravées. Apprends un premier sort pour leur donner des couleurs.'))
  else if(t.id==='reserve')head.append(node('p','','Les sorts interdits, et ceux que seul le staff accorde.'))
  else{
  const s=grade(t),bar=node('div','bar56');bar.style.setProperty('--n',s.n/s.all);bar.append(node('i'))
  for(const a of GRADES)if(a[0]<1){const k=node('u');k.style.left=Math.ceil(a[0]*s.all)/s.all*100+'%';bar.append(k)}
- head.append(bar,node('p','',shut(t)?'Ces pages s’ouvriront à la '+t.id+'e année.':s.next?s.n+' sur '+s.all+'. Encore '+s.left+' pour la mention '+s.next[1]+'.':'Les '+s.all+' sorts de l’année sont appris.'))
- if(s.got){const m=node('div','g56-grade'+(s.got[2]==='E'?' two':''),s.got[1]);m.title='Mention de cette année';head.append(m)}
+ head.append(bar,node('p','',shut(t)?'Ces pages s’ouvriront à la '+t.id+'e année.':s.next?many(s.n,'sort appris','sorts appris')+' sur '+s.all+'. Encore '+s.left+' pour la mention '+s.next[1]+'.':'Les '+s.all+' sorts de l’année sont appris.'))
+ if(s.got){const m=node('div','g56-grade');m.append(node('small','','Mention'),s.got[1]);head.append(m)}
  }
  }
- rows.append(...order.map(x=>row(x,word&&!known(x)&&wait(x)&&!apart(x)?ROMAN56[x.annee_min]:'')));rows.style.setProperty('--half',Math.ceil(order.length/2));rows.style.setProperty('--row',order.length<21?'2.5em':order.length<29?'2.12em':'1.86em');rows.classList.toggle('few',order.length<9)
+ rows.append(...order.map(x=>row(x,word&&!known(x)&&wait(x)&&!apart(x)?ROMAN56[x.annee_min]:'')));rows.style.setProperty('--half',Math.ceil(order.length/2));rows.style.setProperty('--row',order.length<13?'3.1em':order.length<21?'2.5em':order.length<29?'2.2em':'2.05em');rows.classList.toggle('few',order.length<9)
  left.replaceChildren(head,rows);if(keep)rows.scrollTop=y
  for(const b of marks.children){const k=tomes.find(v=>String(v.id)===b.dataset.k);b.setAttribute('aria-pressed',String(!word&&k===t));if(typeof k.id==='number'){const s=grade(k);b.style.setProperty('--n',s.n/s.all);b.lastChild.textContent=s.n+'/'+s.all}else b.lastChild.textContent=k.list().length}
  mark()

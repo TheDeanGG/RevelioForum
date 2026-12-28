@@ -101,6 +101,7 @@ const CHAMPS = {
   alias: (i) => V.str(i, 'alias', 1, 60, false), age: (i) => V.int(i, 'age', 1, 250, false),
   groupe: (i) => V.enumv(i, 'groupe', GROUPES, false), sang: (i) => V.enumv(i, 'sang', SANG, false),
   fonction: (i) => V.enumv(i, 'fonction', FONCTIONS, false, 'eleve'), annee: (i) => V.int(i, 'annee', 0, 7, false, 1),
+  poste: (i) => V.str(i, 'poste', 1, 60, false),
   karma: (i) => V.enumv(i, 'karma', KARMA, false), allegeance: (i) => V.str(i, 'allegeance', 1, 120, false),
   origine: (i) => V.str(i, 'origine', 1, 120, false), motivation: (i) => V.str(i, 'motivation', 1, 255, false),
   resume: (i) => V.str(i, 'resume', 1, 6000, false), citation: (i) => V.str(i, 'citation', 1, 800, false),
@@ -207,7 +208,7 @@ export async function fiche(db, env, uid, niveau, points, { supprimees = false }
   const dernier = (type) => (souvenirs.find((x) => x.type === type) || {}).le || null;
   const out = {
     uid: f.uid, prenom: f.prenom, nom: f.nom, alias: f.alias, age: f.age, groupe: f.groupe, sang: f.sang,
-    fonction: f.fonction, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
+    fonction: f.fonction, poste: f.poste, annee: f.annee, karma: f.karma, allegeance: f.allegeance, origine: f.origine,
     motivation: f.motivation, resume: f.resume, citation: f.citation, patronus: f.patronus, patronus_info: { choisi: !!f.patronus_choisi, rarete: (infoPatronus(f.patronus) || {}).rarete || null, en: (infoPatronus(f.patronus) || {}).en || null, le: f.patronus_choisi ? dernier('patronus') : null }, avatar_url: f.avatar_url, avatar_cadre: f.avatar_cadre, cree_le: f.cree_le, baguette_le: f.baguette_choisie ? dernier('baguette') : null, presentation: f.presentation,
     baguette: { bois: f.baguette_bois, coeur: f.baguette_coeur, longueur: f.baguette_longueur, style: f.baguette_style, variante: f.baguette_variante, souplesse: f.baguette_souplesse, choisie: !!f.baguette_choisie },
     grimoire, allies: allies.results, acces: niveau,

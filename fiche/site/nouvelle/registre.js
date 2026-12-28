@@ -56,6 +56,9 @@ function load50(src){
  i.src=src
  })
 }
+/* la fonction : une valeur de la liste, ou un texte libre (Auror, Médicomage…) */
+const ROLES48=window.ROLES48={eleve:'Élève',prefet:'Préfet',prefete:'Préfète',prefet_en_chef:'Préfet-en-chef',prefete_en_chef:'Préfète-en-chef',directeur:'Directeur',directrice:'Directrice'}
+const job48=x=>x.post||ROLES48[x.role]||'',trade48=x=>x.post||x.role&&x.role!=='eleve'?' · '+job48(x):''
 const rank48=x=>x.faction+(x.year?', '+year46(x.year):'')
 const of48=n=>(/^[aeiouyhàâéèêîôû]/i.test(n)?'d’':'de ')+n
 const blank48=n=>({known:[],items:{},events:[],ledger:[{name:'Dotation de départ',amount:n,date:date(),after:n}]})
@@ -114,7 +117,7 @@ function identity49(){
  el('span','eyebrow',life?'Archive personnelle n° '+life.number:'Fiche générée le '+x.made,t)
  const h=el('h2','section-title','',t);x.name.split(' ').forEach((w,i)=>{if(i)h.append(' ');el('span','',w,h)})
  if(painted(x)||shot){const c=el('img','i49-crest',null,t);c.src=crest48(x.faction);c.alt='Écusson : '+x.faction}
- el('p','i49-role',life?.title||rank48(x),t)
+ el('p','i49-role',life?.title||rank48(x)+(life?'':trade48(x)),t)
  if(life){
  if(life.phrase)el('p','i49-phrase',life.phrase,t);if(life.story)el('p','i49-story',life.story,t)
  const ul=el('ul','i49-traits',null,t);ul.setAttribute('aria-label','Traits de caractère');for(const v of life.traits)el('li','',v,ul)
@@ -427,7 +430,7 @@ function manage(page=0){
  const c=el('div','s48-code',null,act);el('small','','Mot de passe provisoire à donner au joueur',c);el('b','',s48.code,c)
  const b=go('Copier',async()=>{let ok=true;try{await navigator.clipboard.writeText(s48.code)}catch{const r=document.createRange();r.selectNodeContents(c.querySelector('b'));getSelection().removeAllRanges();getSelection().addRange(r);ok=document.execCommand('copy')}b.textContent=ok?'Copié':'Sélectionné';setTimeout(()=>b.textContent='Copier',1800)},'w46-link');c.append(b)
  }
- const l=el('dl','s48-sum',null,act);for(const [k,v] of [['Gallions',(P?d.solde==null?'Forum injoignable':d.solde.toLocaleString('fr-FR')+' G':d.ledger[0].after.toLocaleString('fr-FR')+' G')],['Sorts',d.known.length+' / '+spells.length],['Objets',Object.values(d.items).reduce((a,b)=>a+b,0)],['Baguette',d.wand?d.wand.wood:'Non scellée'],['Patronus',d.spirit||'Non révélé']]){const r=el('div','',null,l);el('dt','',k,r);el('dd','',v,r)}
+ const l=el('dl','s48-sum',null,act);for(const [k,v] of [...job48(x)?[['Fonction',job48(x)]]:[],['Gallions',(P?d.solde==null?'Forum injoignable':d.solde.toLocaleString('fr-FR')+' G':d.ledger[0].after.toLocaleString('fr-FR')+' G')],['Sorts',d.known.length+' / '+spells.length],['Objets',Object.values(d.items).reduce((a,b)=>a+b,0)],['Baguette',d.wand?d.wand.wood:'Non scellée'],['Patronus',d.spirit||'Non révélé']]){const r=el('div','',null,l);el('dt','',k,r);el('dd','',v,r)}
  act.append(go('Gérer cette fiche',()=>seat48(id).then(()=>manage(0),tell),'x46-gold'))
  const a=el('div','s48-btns',null,act);a.append(go('Consulter',()=>look48(id).then(()=>{panel.close();showView('identity')},tell),'w46-link'));if(P||id!=='gellert')a.append(go('Modifier',()=>{s48.step='edit';panelAct()},'w46-link'))
  if(P&&id!==ME)a.append(go('Nouveau mot de passe',()=>{if(s48.sure!==id){s48.sure=id;return notify('Le mot de passe actuel ne marchera plus. Clique encore pour confirmer.',1)}s48.sure=null;P.post('/admin/fiches/'+id+'/mot-de-passe',{}).then(r=>{s48.code=r.mot_de_passe_temporaire;s48.step='code';panelAct()},tell)},'w46-link'))
@@ -439,24 +442,32 @@ function manage(page=0){
  const name=field('Personnage',document.createElement('input'));name.maxLength=60;name.required=true;name.placeholder='Prénom Nom';name.value=x?.name||''
  const fac=field('Maison ou faction',document.createElement('select'));for(const n of Object.keys(CRESTS48))fac.add(new Option(n,n));fac.value=x?.faction||'Sorciers'
  const year=field('Année',document.createElement('select'));for(let n=1;n<8;n++)year.add(new Option(year46(n),n));year.value=x?.year||1
- const sync=()=>{year.parentNode.hidden=!HOUSES48.includes(fac.value);if(id==='new'||edit&&!view50(id))i.src=crest48(fac.value)};fac.onchange=sync;sync()
+ const role=field('Fonction',document.createElement('select')),post=field('Nom de la fonction',document.createElement('input'));post.maxLength=60;post.placeholder='Ex. Auror, Médicomage';post.value=x?.post||''
+ const free=()=>{const on=role.value==='autre';post.parentNode.hidden=!on;post.required=on;post.setCustomValidity('')}
+ const roles=()=>{
+ const pupil=HOUSES48.includes(fac.value),keep=role.options.length?role.value:x?.post?'autre':x?.role||''
+ role.replaceChildren();if(!pupil)role.add(new Option('Aucune',''));for(const k in ROLES48)if(pupil!==k.startsWith('direct'))role.add(new Option(ROLES48[k],k));role.add(new Option('Autre, à écrire','autre'))
+ role.value=keep;if(role.selectedIndex<0)role.selectedIndex=0;free()
+ }
+ role.onchange=()=>{free();if(role.value==='autre')post.focus()}
+ const sync=()=>{roles();year.parentNode.hidden=!HOUSES48.includes(fac.value);if(id==='new'||edit&&!view50(id))i.src=crest48(fac.value)};fac.onchange=sync;sync()
  const link=field('Lien de la présentation',document.createElement('input'));link.type='text';link.inputMode='url';link.autocomplete='off';link.maxLength=300;link.placeholder='Adresse du sujet sur le forum';link.value=x?.link||'';link.oninput=()=>link.setCustomValidity('')
  let gift;if(!edit){gift=field('Dotation de départ, en Gallions',document.createElement('input'));gift.type='number';gift.min=0;gift.max=999999;gift.step=1;gift.required=true;gift.value=P?0:640}
  const more=P&&edit?details51(x,field):null
- name.oninput=()=>name.setCustomValidity('')
+ name.oninput=()=>name.setCustomValidity('');post.oninput=()=>post.setCustomValidity('')
  el('button','x46-gold',edit?'Enregistrer':'Générer la fiche',act)
  if(edit)act.append(go('Annuler',()=>{s48.step='form';panelAct()},'w46-link'))
  act.onsubmit=e=>{
  e.preventDefault();const n=name.value.trim().replace(/\s+/g,' ')
  name.setCustomValidity(!n?'Écris le nom du personnage.':crowd48().some(y=>y.id!==id&&plain48(y.name)===plain48(n))?'Ce personnage est déjà dans la liste.':'')
- const url=link48(link.value);link.setCustomValidity(url===null?'Colle l’adresse d’un sujet du forum, par exemple '+FORUM48+'t84-…':'')
+ post.setCustomValidity(role.value==='autre'&&!post.value.trim()?'Écris le nom de la fonction.':'');const url=link48(link.value);link.setCustomValidity(url===null?'Colle l’adresse d’un sujet du forum, par exemple '+FORUM48+'t84-…':'')
  const who51=uid&&/(?:^|\/u?|^u)(\d{1,9})(?:-\S*)?\/?$/.exec(uid.value.trim())?.[1];if(uid)uid.setCustomValidity(who51?'':'Colle l’adresse du profil, par exemple /u12.')
  if(P&&n&&!/\S \S/.test(n))name.setCustomValidity('Écris le prénom et le nom.')
  if(!act.reportValidity())return
- const row={name:n,faction:fac.value,year:HOUSES48.includes(fac.value)?+year.value:0,link:url}
+ const row={name:n,faction:fac.value,year:HOUSES48.includes(fac.value)?+year.value:0,link:url,role:role.value==='autre'?'':role.value,post:role.value==='autre'?post.value.trim().replace(/\s+/g,' '):''}
  if(P){
  const send=act.querySelector('.x46-gold');send.disabled=true
- const f=P.row(row,edit?x:null)
+ const f=P.row(row)
  ;(edit?P.put(id,{...f,...more()}):P.post('/admin/fiches',{...f,uid:+who51,verifier:true,gallions_depart:+gift.value}).then(async r=>{s48.code=r.mot_de_passe_temporaire;await P.list();await P.open(String(r.uid));s48.pick=String(r.uid)})).then(()=>{if(edit&&id===seen48)dress48();const s={pick:s48.pick,step:edit?'form':'made',q:s48.q};Object.assign(s48,s);draw()},e=>{send.disabled=false;tell(e)})
  return
  }

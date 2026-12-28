@@ -198,7 +198,7 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       : filtre === 'archivees' ? 'f.supprimee_le IS NULL AND f.archivee = 1'
       : filtre === 'actives' ? 'f.supprimee_le IS NULL AND f.archivee = 0' : 'f.supprimee_le IS NULL';
     const r = await db.prepare(
-      `SELECT f.uid, f.prenom, f.nom, f.groupe, f.annee, f.fonction, f.avatar_url, f.avatar_cadre, f.presentation, f.cree_le, f.archivee, f.supprimee_le, f.supprimee_par, mb.pseudo, mb.uid AS a_mdp, mb.temporaire, (SELECT max(expire_le) FROM sessions s WHERE s.uid = f.uid) AS derniere_session
+      `SELECT f.uid, f.prenom, f.nom, f.groupe, f.annee, f.fonction, f.poste, f.avatar_url, f.avatar_cadre, f.presentation, f.cree_le, f.archivee, f.supprimee_le, f.supprimee_par, mb.pseudo, mb.uid AS a_mdp, mb.temporaire, (SELECT max(expire_le) FROM sessions s WHERE s.uid = f.uid) AS derniere_session
        FROM fiches f LEFT JOIN membres mb ON mb.uid = f.uid
        WHERE ${where} AND (?1 = '' OR lower(coalesce(f.prenom,'')) LIKE ?2 OR lower(coalesce(f.nom,'')) LIKE ?2 OR lower(coalesce(mb.pseudo,'')) LIKE ?2)
        ORDER BY f.uid DESC LIMIT 200`).bind(t, `%${t}%`).all();
@@ -244,6 +244,8 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
       const i = await corps(request);
       const avant = await trouver(db, uid);
       const f = champs(i, true); verifierCursus(f, avant);
+      // Une nouvelle fonction choisie dans la liste remplace celle qui avait été écrite librement.
+      if ('fonction' in f && f.fonction !== avant.fonction && !('poste' in f)) f.poste = null;
       const ch = {};
       for (const [k, v] of Object.entries(f)) if (String(avant[k] ?? '') !== String(v ?? '')) ch[k] = [avant[k] ?? null, v ?? null];
       const alliesAvant = (await db.prepare('SELECT allie FROM allies WHERE uid = ? ORDER BY allie').bind(uid).all()).results.map((x) => x.allie);

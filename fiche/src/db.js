@@ -53,8 +53,8 @@ export async function preparer(db) {
   for (const c of ['baguette_style TEXT', 'baguette_variante TEXT', 'baguette_souplesse TEXT', 'baguette_choisie INTEGER NOT NULL DEFAULT 0', 'patronus_choisi INTEGER NOT NULL DEFAULT 0', 'avatar_cadre TEXT']) {
     try { await db.prepare(`ALTER TABLE fiches ADD COLUMN ${c}`).run(); } catch (e) { /* colonne déjà présente */ }
   }
-  // Patronus préparé en secret par le staff, et mouvements que le staff garde hors de la Pensine.
-  for (const c of ['fiches ADD COLUMN patronus_prevu TEXT', 'registre ADD COLUMN discret INTEGER NOT NULL DEFAULT 0']) {
+  // Patronus préparé en secret par le staff, et mouvements que le staff garde hors de la Pensine ; fonction écrite librement (Auror…).
+  for (const c of ['fiches ADD COLUMN patronus_prevu TEXT', 'registre ADD COLUMN discret INTEGER NOT NULL DEFAULT 0', 'fiches ADD COLUMN poste TEXT']) {
     try { await db.prepare(`ALTER TABLE ${c}`).run(); } catch (e) { /* colonne déjà présente */ }
   }
   pret = true;

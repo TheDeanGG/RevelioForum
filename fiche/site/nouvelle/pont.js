@@ -26,7 +26,6 @@ async function call(method, path, body) {
 const HOUSES = ['Gryffondor', 'Serdaigle', 'Serpentard', 'Poufsouffle']
 const TO_PAGE = { 'Ministère': 'Ministère de la Magie', Serpentcendres: 'Mages noirs' }, TO_SERVER = Object.fromEntries(Object.entries(TO_PAGE).map(x => x.reverse()))
 const ACCESS = { aucun: 'Jamais connecté', provisoire: 'Mot de passe provisoire', actif: 'Compte actif' }
-const ROLES = { eleve: 'Élève', prefet: 'Préfet', prefete: 'Préfète', prefet_en_chef: 'Préfet-en-chef', prefete_en_chef: 'Préfète-en-chef', directeur: 'Directeur', directrice: 'Directrice' }
 const KARMA = ['heroique', 'bon', 'neutre', 'mauvais', 'chaotique']
 const day = iso => new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'long' })
 const plain = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, ' ').trim()
@@ -39,6 +38,7 @@ function rowOf(f, old) {
     made: f.cree_le ? day(f.cree_le) : row.made || 'oui', link: f.presentation ? FORUM + 't' + f.presentation + '-presentation' : '',
     shot: f.avatar_url ? { src: f.avatar_url.replace(/^http:/i, 'https:'), x: c[0], y: c[1], z: c[2] } : null,
   })
+  if (f.fonction) Object.assign(row, { role: f.fonction === 'aucun' ? '' : f.fonction, post: f.poste || '' })
   if (f.pseudo) row.pseudo = f.pseudo
   if (f.acces in ACCESS) row.access = ACCESS[f.acces]
   row.access ??= ''
@@ -104,13 +104,13 @@ const PONT = {
   /* la liste des fiches, demandée à la première ouverture de l'espace staff */
   async list() { const r = await call('GET', '/admin/fiches?filtre=actives'); for (const f of r.fiches) { const old = PONT.folk.find(x => x.id === String(f.uid)), row = rowOf(f, old); if (!old) PONT.folk.push(row) } PONT.listed = true; return r.fiches.length },
   async fill() { return PONT.listed ? 0 : PONT.list() },
-  row(r, x) {
-    const [prenom, ...rest] = r.name.split(' '), was = x && PONT.sheets.get(x.id)?.f.fonction, out = ['directeur', 'directrice', 'aucun']
-    return { prenom, nom: rest.join(' '), groupe: TO_SERVER[r.faction] || r.faction, annee: r.year, fonction: r.year ? was && !out.includes(was) ? was : 'eleve' : was && out.includes(was) ? was : 'aucun', presentation: r.link || null }
+  row(r) {
+    const [prenom, ...rest] = r.name.split(' ')
+    return { prenom, nom: rest.join(' '), groupe: TO_SERVER[r.faction] || r.faction, annee: r.year, fonction: r.role || (r.year ? 'eleve' : 'aucun'), poste: r.post || null, presentation: r.link || null }
   },
   life(id) {
     const f = PONT.sheets.get(id)?.f; if (!f) return null
-    const facts = [['Sang', f.sang], ['Fonction', ROLES[f.fonction]], ['Allégeance', f.allegeance], ['Origine', f.origine], ['Âge', f.age && f.age + ' ans']].filter(x => x[1]), karma = KARMA.indexOf(f.karma)
+    const facts = [['Sang', f.sang], ['Fonction', f.poste || window.ROLES48[f.fonction]], ['Allégeance', f.allegeance], ['Origine', f.origine], ['Âge', f.age && f.age + ' ans']].filter(x => x[1]), karma = KARMA.indexOf(f.karma)
     if (!f.citation && !f.resume && !f.motivation && karma < 0 && facts.length < 2) return null
     return { number: id.padStart(4, '0'), title: f.alias, phrase: f.citation, story: f.resume, traits: [], facts, motive: f.motivation, karma: karma < 0 ? null : karma }
   },

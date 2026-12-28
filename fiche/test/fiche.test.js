@@ -417,3 +417,14 @@ test('V53 : Patronus préparé en secret, invisible du joueur, révélé par son
   assert.equal((await appel('POST', '/admin/fiches/2/patronus', { patronus: null, secret: true }, s)).statut, 200);
   assert.equal((await appel('GET', '/fiche?uid=2', null, s)).patronus_prevu, null);
 });
+
+test('Fonction écrite librement par le staff', async () => {
+  const s = await lier(1), j = await lier(2);
+  const lire = () => appel('GET', '/fiche?uid=2', null, j);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { fonction: 'aucun', annee: 0, poste: 'Auror' }, s)).statut, 200);
+  assert.equal((await lire()).poste, 'Auror');
+  assert.equal((await appel('GET', '/admin/fiches', null, s)).fiches.find((x) => x.uid === 2).poste, 'Auror');
+  assert.equal((await appel('PUT', '/admin/fiches/2', { poste: 'x'.repeat(61) }, s)).statut, 422);
+  assert.equal((await appel('PUT', '/admin/fiches/2', { fonction: 'directeur' }, s)).statut, 200);
+  assert.equal((await lire()).poste, null);
+});

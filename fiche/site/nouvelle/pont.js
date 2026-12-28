@@ -120,7 +120,10 @@ const PONT = {
 /* ---------- la porte : se connecter, lier sa fiche, changer un mot de passe provisoire ---------- */
 const gate = document.createElement('main'); gate.id = 'porte51'
 const el = (tag, text, parent, more) => { const e = Object.assign(document.createElement(tag), more); if (text != null) e.textContent = text; parent?.append(e); return e }
+// le sablier couvre la page tant que la fiche se prépare
+const glass = document.querySelector('#sablier51'), turning = on => glass.classList.toggle('out', !on)
 function door(mode, note, extra = {}) {
+  turning(mode === 'wait')
   gate.replaceChildren(); document.documentElement.classList.add('porte'); if (!gate.isConnected) document.body.append(gate)
   const box = el('section', null, gate), titles = { login: 'Ouvrir ma fiche', link: 'Première visite', code: 'Prouver que c’est toi', renew: 'Choisir ton mot de passe', wait: 'La fiche s’ouvre', closed: 'Encore un peu de patience' }
   el('small', 'Registre de Revelio', box); el('h1', titles[mode], box)
@@ -155,7 +158,7 @@ function door(mode, note, extra = {}) {
   form.querySelector('input').focus({ preventScroll: true })
 }
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error('Un fichier de la fiche ne se charge pas : ' + src)); document.body.append(s) })
-const leave = () => { gate.remove(); document.documentElement.classList.remove('porte'); scrollTo(0, 0) }
+const leave = () => { gate.remove(); document.documentElement.classList.remove('porte'); turning(false); scrollTo(0, 0) }
 // sur téléphone l'en-tête n'a pas la place : le son et la sortie sont au bas de l'Identité
 const foot = quit => {
   const box = el('div', null, document.querySelector('#identity').parentElement, { className: 'bas51' })
@@ -164,7 +167,7 @@ const foot = quit => {
 }
 let entered = false
 async function enter() {
-  if (DEMO) { try { localStorage.setItem('revelio.porte', '1') } catch {} return leave() }
+  if (DEMO) { try { localStorage.setItem('revelio.porte', '1') } catch {} door('wait'); return setTimeout(leave, 1900) }
   const me = await call('GET', '/moi'); if (me.temporaire) return door('renew', 'Ton mot de passe est provisoire. Choisis le tien, dix caractères au moins.')
   PONT.me = String(me.uid); PONT.staff = me.staff; PONT.folk = [{ id: PONT.me, pseudo: me.pseudo }]
   if (STAFF_SEUL && !me.staff) return door('closed', 'Cette nouvelle fiche est en cours d’essai par le staff. La tienne t’attend toujours sur le forum.')
@@ -186,6 +189,8 @@ if (DEMO) {
   const out = () => { try { localStorage.removeItem('revelio.porte') } catch {} door('login') }
   el('button', 'Quitter', document.querySelector('.topbar .character-mini').parentElement, { type: 'button', className: 'out51', onclick: out })
   foot(out)
-  try { localStorage.getItem('revelio.porte') || door('login') } catch { door('login') }
+  let seen; try { seen = localStorage.getItem('revelio.porte') } catch {}
+  // en maquette le chargement est court : le sablier reste au moins un tour
+  seen ? setTimeout(turning, Math.max(0, 2400 - performance.now()), false) : door('login')
 } else if (token()) { door('wait', 'Un instant…'); enter().catch(e => door('login', e.message)) } else door('login')
 })()

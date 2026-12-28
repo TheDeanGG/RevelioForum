@@ -488,9 +488,20 @@ function memories(){
  }
  return all
 }
+/* la plume de la Pensine : elle suit le trait qu'elle trace, se relève et recommence */
+function write52(box){
+ const line=box.querySelector('path'),pen=box.querySelector('img'),len=line.getTotalLength(),frames=[],ink=[],N=150,END=.68
+ const at=(k,lift=0,turn=0)=>{const p=line.getPointAtLength(len*k);return 'translate('+p.x.toFixed(1)+'px,'+(p.y-lift).toFixed(1)+'px) rotate('+turn.toFixed(1)+'deg)'}
+ line.style.strokeDasharray=len
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){pen.style.transform=at(1,0,14);return}
+ for(let i=0;i<=N;i++){const k=i/N,p=line.getPointAtLength(len*k);frames.push({offset:k*END,transform:at(k,0,15-(p.y-28)*.35)})}
+ frames.push({offset:.74,transform:at(1,9,20),easing:'ease-in-out'},{offset:.93,transform:at(0,12,20),easing:'ease-in'},{offset:1,transform:at(0,0,15-(line.getPointAtLength(0).y-28)*.35)})
+ ink.push({offset:0,strokeDashoffset:len,opacity:1},{offset:END,strokeDashoffset:0,opacity:1},{offset:.8,strokeDashoffset:0,opacity:1},{offset:.95,strokeDashoffset:0,opacity:0},{offset:1,strokeDashoffset:0,opacity:0})
+ const time={duration:8200,iterations:Infinity};pen.animate(frames,time);line.animate(ink,time)
+}
 function pensine(){
  const host=$('#history'),all=memories(),purchases=all.filter(m=>m.kind==='Achats')
- host.setAttribute("aria-labelledby","pensine-title");host.innerHTML='<header class="section-head"><h2 class="section-title" id="pensine-title">La Pensine</h2></header><header class="chronicle"><dl></dl><img src="deco/plume.webp" alt=""><nav aria-label="Filtrer les souvenirs"></nav></header><div class="thread" aria-live="polite"></div>'
+ host.setAttribute("aria-labelledby","pensine-title");host.innerHTML='<header class="section-head"><h2 class="section-title" id="pensine-title">La Pensine</h2><p>La mémoire de ta fiche : tes achats, les interventions du staff et les grands moments de ton personnage.</p></header><header class="chronicle"><dl></dl><div class="quill52" aria-hidden="true"><svg viewBox="0 0 180 64"><path d="M8.0 40.0 10.1 39.8 12.2 39.0 14.2 37.9 15.9 36.5 17.2 34.9 18.2 33.3 18.7 31.8 18.7 30.6 18.4 29.8 17.8 29.5 17.0 29.7 16.2 30.4 15.5 31.5 15.1 32.9 15.0 34.6 15.3 36.2 16.1 37.7 17.3 39.0 19.0 39.7 20.9 40.0 23.0 39.7 25.1 38.9 27.2 37.5 29.0 35.7 30.6 33.3 31.9 30.7 32.8 27.9 33.3 25.3 33.5 23.0 33.2 21.5 32.7 20.9 32.0 21.3 31.2 22.7 30.5 25.1 29.9 28.2 29.7 31.6 29.9 34.8 30.7 37.6 32.0 39.4 33.8 40.0 36.0 39.4 38.4 37.6 40.9 34.8 43.2 31.6 45.1 28.3 46.5 25.2 47.3 22.9 47.4 21.6 46.9 21.3 46.0 22.0 44.7 23.6 43.4 25.9 42.3 28.5 41.4 31.2 41.0 33.7 41.2 36.0 41.9 37.7 43.1 39.0 44.7 39.8 46.6 40.0 48.7 39.8 50.8 39.0 52.8 37.9 54.5 36.5 55.9 34.8 56.9 33.2 57.4 31.6 57.5 30.3 57.2 29.4 56.6 29.0 55.8 29.1 55.1 29.8 54.4 30.9 53.9 32.4 53.8 34.2 54.1 35.9 54.8 37.6 56.0 38.9 57.6 39.7 59.5 40.0 61.6 39.7 63.8 38.9 65.8 37.6 67.6 35.9 69.0 34.2 70.0 32.4 70.5 30.9 70.5 29.8 70.2 29.1 69.5 29.0 68.6 29.4 67.8 30.3 67.0 31.6 66.5 33.2 66.4 34.8 66.8 36.5 67.6 37.9 68.8 39.0 70.5 39.8 72.4 40.0 74.5 39.8 76.6 39.0 78.6 37.7 80.5 35.9 82.1 33.6 83.4 30.9 84.3 28.0 84.9 25.2 85.1 22.8 84.9 21.0 84.5 20.2 83.8 20.4 83.0 21.8 82.3 24.2 81.7 27.4 81.4 31.0 81.6 34.5 82.2 37.4 83.5 39.3 85.3 40.0 87.5 39.3 90.0 37.4 92.5 34.5 94.9 31.0 96.9 27.4 98.4 24.2 99.2 21.8 99.3 20.4 98.8 20.2 97.8 21.0 96.5 22.8 95.2 25.2 93.9 28.0 93.0 30.9 92.6 33.6 92.7 35.9 93.4 37.7 94.6 39.0 96.2 39.8 98.2 40.0 100.2 39.8 102.3 39.0 104.3 37.9 106.0 36.5 107.4 34.9 108.4 33.3 108.8 31.8 108.9 30.6 108.6 29.8 108.0 29.5 107.2 29.7 106.4 30.4 105.7 31.5 105.3 32.9 105.2 34.6 105.5 36.2 106.3 37.7 107.5 39.0 109.1 39.7 111.0 40.0 113.1 39.7 115.3 38.9 117.3 37.7 119.0 36.2 120.4 34.4 121.4 32.7 122.0 31.0 122.1 29.7 121.8 28.9 121.2 28.5 120.4 28.7 119.6 29.5 118.8 30.7 118.3 32.3 118.2 34.1 118.5 35.9 119.2 37.5 120.4 38.9 122.0 39.7 123.9 40.0 126.0 39.7 128.2 38.9 130.2 37.5 132.0 35.9 133.5 34.0 134.5 32.1 135.0 30.5 135.1 29.1 134.8 28.3 134.2 28.0 133.4 28.3 132.5 29.1 131.8 30.5 131.3 32.1 131.1 34.0 131.4 35.9 132.1 37.5 133.3 38.9 134.9 39.7 136.8 40.0C146.8 41.0 149.8 51.0 122.8 52.0S40 51 27 55"/></svg><img src="deco/plume.webp" alt=""></div><nav aria-label="Filtrer les souvenirs"></nav></header><div class="thread" aria-live="polite"></div>'
  const add=(parent,tag,value,cls)=>{let el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;parent.append(el);return el}
  const num=n=>n.toLocaleString('fr-FR')
  const counts=[[purchases.length,'Achats'],[-purchases.reduce((s,x)=>s+(x.amount||0),0)||0,'Achats en G'],[all.filter(x=>x.kind==='Événements').length,'Événements']]
@@ -512,7 +523,7 @@ function pensine(){
  if(!last){add(thread,'h3','Aucun souvenir');add(thread,'p',kind==='Achats'?'Tes achats de sorts et d’objets apparaîtront ici.':kind==='Événements'?'Le scellement de ta baguette et l’invocation de ton Patronus laisseront une trace ici.':'Aucune intervention enregistrée.')}
  }
  for(const name of ['Tout','Achats','Staff','Événements'])nav.append(btn(name,()=>show(name),'filter23'))
- show('Tout')
+ show('Tout');write52($('.quill52'))
 }
 /* Gringotts : le solde d'abord, puis chaque mouvement avec son image */
 function bank49(){
@@ -644,9 +655,8 @@ function cabinet41(){
  const stock=demo?[1,2,1,6,4,1,3,5,...brooms.map((_,j)=>db.items[broomStart+j]||1),...phials.map((_,j)=>db.items[broomEnd+j]||1+j%3)]:db.items
  const owned=goods.map((_,i)=>i).filter(i=>stock[i]>0)
  const total=owned.reduce((sum,i)=>sum+stock[i],0)
- head('inventory',demo?'Simulation · '+goods.length+' références':'Effets personnels',demo?'Inventaire de démonstration':'Mon inventaire','')
+ head('inventory',demo?'Simulation · '+goods.length+' références':'Effets personnels',demo?'Inventaire de démonstration':'Mon inventaire','Tout ce que ton personnage possède. Choisis un objet pour le regarder de près ou le copier dans ton RP.')
  const root=$('#inventory')
- root.querySelector('.section-head p').remove()
  root.insertAdjacentHTML('beforeend',`<div class="rail42"><span>${total} objet${total>1?'s':''} en réserve</span></div>
  <div class="gallery42" data-count="${owned.length}"></div>
  <dialog id="object42" aria-labelledby="name42"></dialog>`)
@@ -917,7 +927,7 @@ function book(){
  const price=x=>known(x)?'Appris':x.interdit?'Interdit':x.evenement||!x.prix?'Staff':x.prix+' G'
  const root=$('#grimoire')
  root.innerHTML=`<div class="g47">
- <header class="g47-top"><h2>Le Grimoire des sorts</h2><p class="g47-count" role="status"></p>
+ <header class="g47-top"><div class="g47-title"><h2>Le Grimoire des sorts</h2><p>Tous les sorts du registre. Ouvre-en un pour lire son effet, l’apprendre ou le copier dans ton RP.</p></div><p class="g47-count" role="status"></p>
  <input type="search" aria-label="Recherche" placeholder="Rechercher un sort"><select aria-label="Famille"></select>
  <div class="g47-years" role="group" aria-label="Année"><span>Année</span></div><div class="g47-states" role="group" aria-label="État"></div></header>
  <nav class="g47-fams" aria-label="Familles"></nav>

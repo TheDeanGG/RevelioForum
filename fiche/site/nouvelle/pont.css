@@ -13,3 +13,6 @@ html.porte .app,html.porte .toast,html.porte #ribbon48,html.porte #down49{visibi
 .workspace .topbar .out51{min-height:40px;padding:0 4px;border:0;background:none;color:#cfc7b6;font:400 13px/1 Poppins,sans-serif;cursor:pointer}.workspace .topbar .out51:hover{color:#ffe3a6;text-decoration:underline;text-underline-offset:5px}
 @media(max-width:900px){.workspace .topbar .out51{display:none}}
 .bas51{display:none}@media(max-width:900px){#identity.active~.bas51{display:flex;justify-content:center;gap:28px;margin:8px 0 24px}.bas51 button{min-height:44px}}
+#sablier51{position:fixed;inset:0;z-index:95;display:grid;place-content:center;justify-items:center;gap:20px;background:#070a11;transition:opacity .4s,visibility .4s}#sablier51.out{opacity:0;visibility:hidden}
+#sablier51 img{width:min(280px,62vw);height:auto;aspect-ratio:1;animation:sablier51 5s cubic-bezier(.6,0,.3,1) infinite}@keyframes sablier51{0%,36%{transform:none}50%,86%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+#sablier51 p{margin:0;font:300 21px/1.4 'Cinzel',serif;color:#ecd6a4}@media(prefers-reduced-motion:reduce){#sablier51 img{animation:none}}

@@ -131,7 +131,7 @@ function identity49(){
  const door=(cls,view,kind,name,text,go)=>{const b=btn('',()=>showView(view),'i49-door '+cls),f=el('span','i49-pic',null,b),c=el('span','i49-cap',null,b);el('small','',kind,c);el('strong','',name,c);if(text)el('span','',text,c);el('em','',go,c);g.append(b);return f}
  const last=spells.find(s=>s.id===db.known.at(-1)),beast=db.spirit&&typeof animals!=='undefined'&&animals.find(a=>a[1]===db.spirit),n=memories().length
  const rod=db.wand&&sealedRod46(),f1=door('wand','wand','Baguette',db.wand?db.wand.handle+' en '+db.wand.wood.toLowerCase():'Pas encore choisie',db.wand?[db.wand.core,db.wand.flex?.toLowerCase(),db.wand.length].filter(Boolean).join(', '):'',db.wand?'Voir la baguette':mine?'Entrer chez Ollivander':'Voir l’atelier');if(rod){rod.classList.add('i49-rod');f1.append(rod)}
- const f2=door('pat','patronus','Patronus',db.spirit||'Non révélé',beast?beast[2][0].toUpperCase()+beast[2].slice(1):'',db.spirit?'Voir le Patronus':mine?canCast()?'L’invoquer':'Voir le rituel':'Voir le rituel');if(beast){const i=el('img','',null,f2);i.alt='';i.src='patronus/'+beast[0]}else if(!db.spirit){f2.append(paint46(pat));f2.classList.add('veil')}
+ const f2=door('pat','patronus','Patronus',db.spirit||'Non révélé',beast?(beast[3]?beast[3]+' · ':'')+beast[2][0].toUpperCase()+beast[2].slice(1):'',db.spirit?'Voir le Patronus':mine?canCast()?'L’invoquer':'Voir le rituel':'Voir le rituel');if(beast){const i=el('img','',null,f2);i.alt='';i.src='patronus/'+beast[0]}else if(!db.spirit){f2.append(paint46(pat));f2.classList.add('veil')}
  const f3=door('i49-spell','grimoire',last?'Dernier sort appris':'Grimoire',last?last.nom.replace(/ \(.*\)$/,''):'Aucun sort appris',life?.status||db.known.length+' sur '+spells.length+' appris','Ouvrir le grimoire');f3.append(paint46(last||spells.find(s=>s.id==='sort-lumos')||spells[0]));if(!last)f3.classList.add('dim')
  const f4=door('mem','history','Pensine',n+(n>1?' souvenirs':' souvenir'),'',mine?'Plonger dans la Pensine':'Voir ses souvenirs'),i4=el('img','',null,f4);i4.alt='';i4.src='pensine.webp'
  if(life?.motto){const end=el('footer','i49-end',null,root);el('p','',life.motto,end)}
@@ -358,7 +358,7 @@ function manage(page=0){
  const grid=el('div','s48-grid beasts',null,main),mark=()=>grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.i===s48.beast?.[0])))
  const fill=()=>{
  grid.replaceChildren()
- for(const a of animals){if(!plain48(a[1]).includes(plain48(s48.q))||s48.fam&&a[2]!==s48.fam)continue
+ for(const a of animals){if(!plain48(a[1]+' '+a[3]).includes(plain48(s48.q))||s48.fam&&a[2]!==s48.fam)continue
  const b=btn('',()=>{s48.beast=a;s48.step='form';mark();panelAct();if(innerWidth<=900)panel.scrollTop=panel.querySelector('header').offsetHeight},'s48-tile');b.dataset.i=a[0];const f=el('span','s48-thumb',null,b),m=el('img','',null,f);m.alt='';m.loading='lazy';m.src='patronus/'+a[0];el('strong','',a[1],b);el('small',a[1]===db.spirit||a[1]===db.destined?'have':'',a[1]===db.spirit?'Son Patronus':a[1]===db.destined?'Préparé en secret':a[2][0].toUpperCase()+a[2].slice(1),b);grid.append(b)}
  if(!grid.children.length)el('p','s48-empty','Aucun animal ne correspond.',grid);mark()
  }
@@ -967,7 +967,7 @@ function card46(type,x){
  if(type==='sort'){const p=paint46(x);if(x.id==='sort-serpensortia')p.classList.add('flip');pic.append(p)}
  else for(let n=0;n<2;n++){const i=document.createElement('img');i.alt='';i.src=x.img;pic.append(i)}
  text.textContent=type==='sort'?x.long||x.court||'':type==='objet'?x.texte||x.phrase:x.phrase||x.texte;if(!text.textContent)text.remove()
- const facts=type==='sort'?[x.famille,x.annee_min?year46(x.annee_min):'Hors cursus',x.interdit?'Interdit':'']:type==='objet'?[x.tag,(x.qty||1)>1?x.qty+' exemplaires':'1 exemplaire']:['Patronus '+x.rarity,x.pct+' % des tirages']
+ const facts=type==='sort'?[x.famille,x.annee_min?year46(x.annee_min):'Hors cursus',x.interdit?'Interdit':'']:type==='objet'?[x.tag,(x.qty||1)>1?x.qty+' exemplaires':'1 exemplaire']:['Patronus '+x.rarity,animals.find(a=>a[1]===x.nom)?.[3],x.pct+' % des tirages']
  for(const f of facts)if(f){const s=document.createElement('span');s.textContent=f;c.querySelector('small').append(s)}
  if(x.rarity)c.dataset.rarity=x.rarity
  return c

@@ -24,7 +24,7 @@ const CRESTS48={Gryffondor:'gryffondor',Serdaigle:'serdaigle',Serpentard:'serpen
 const OWN48=P?P.first.row:{id:'gellert',name:'Gellert Grindelwald',faction:'Corps enseignant',year:0,made:'own'},folk48='revelio.fiches.1'
 let at48=ME,seen48=ME
 const slot48=id=>id==='gellert'?['revelio.registre.17','revelio.patronus.v1']:['revelio.registre.17.'+id,'revelio.patronus.v1.'+id]
-const crowd48=()=>P?P.folk:[OWN48,...(read(folk48)||[])]
+const crowd48=()=>P?P.folk:[OWN48,...(read(folk48)||[]).filter(x=>!x.gone)]
 const sheet48=id=>crowd48().find(x=>x.id===id)||OWN48
 const book48=id=>id===at48?db:P?P.sheets.get(id)?.db:read(slot48(id)[0])||blank48(0)
 const crest48=f=>'ecussons/'+(CRESTS48[f]||'sorciers')+'.webp'
@@ -70,6 +70,13 @@ function make48(row,n){
  const [k]=slot48(row.id);try{localStorage.setItem(k,JSON.stringify(blank48(n)))}catch{notify('Stockage indisponible sur ce navigateur',1);return}
  return keep48({...row,made:date()})
 }
+/* une fiche supprimée n'est pas effacée : elle quitte la liste et peut être récupérée */
+async function drop48(id){
+ if(seen48===id)await look48(ME);if(at48===id)await seat48(ME)
+ if(P)await P.drop(id);else keep48({...sheet48(id),gone:date()})
+}
+const gone48=async()=>P?P.gone():(read(folk48)||[]).filter(x=>x.gone)
+async function back48(x){if(P)await P.back(x.id);else{const {gone,...row}=x;keep48(row)}}
 const code48=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(10));return [...r].map((v,i)=>(i===5?'-':'')+a[v%a.length]).join('')}
 const FORUM48='https://reveliorpg.forumactif.com/',LINKS48={scorpius:'t55-topic',teddy:'t84-teddy-lupin-tom-webb-personnel-de-poudlard',gene:'t57-gene-melrose-ruaridh-mollica-ministere',moxxie:'t83-moxxie-greengrave-cara-delevingne-mage-noir'}
 /* une présentation est un sujet du forum : renvoie l'adresse complète, '' si vide, null si ce n'en est pas une */
@@ -489,6 +496,15 @@ function manage(page=0){
  mark()
  }
  q.oninput=()=>{s48.q=q.value;fill()};fill()
+ const bin=el('div','s48-bin',null,main),open=btn('Voir les fiches supprimées',async()=>{
+ if(open.getAttribute('aria-expanded')==='true'){open.setAttribute('aria-expanded','false');open.textContent='Voir les fiches supprimées';bin.lastElementChild.remove();return}
+ open.disabled=true;let rows;try{rows=await gone48()}catch(e){return tell(e)}finally{open.disabled=false}
+ open.setAttribute('aria-expanded','true');open.textContent='Masquer les fiches supprimées'
+ if(!rows.length){el('p','','Aucune fiche supprimée.',bin);return}
+ const u=el('ul','',null,bin)
+ for(const x of rows){const li=el('li','',null,u),m=el('img','',null,li),t=el('div','',null,li);m.alt='';face48(m,x);el('strong','',x.name,t);el('small','',rank48(x)+(x.gone?' · supprimée le '+x.gone:''),t)
+ const b=btn('Récupérer',async()=>{b.disabled=true;try{await back48(x);if(P)await P.open(x.id)}catch(e){b.disabled=false;return tell(e)}manage(5);panel.querySelector('.folk [data-i="'+x.id+'"]')?.click();notify('Fiche '+of48(x.name)+' récupérée')},'w46-link');b.setAttribute('aria-label','Récupérer la fiche '+of48(x.name));li.append(b)}
+ },'w46-link');open.setAttribute('aria-expanded','false');bin.append(open)
  el('p','s48-foot',P?'Version de test : ces fiches sont les vraies, chaque changement est enregistré.':'Maquette : la liste est un exemple et rien ne change sur le forum.',main)
  }
  function sheetAct(){
@@ -499,6 +515,11 @@ function manage(page=0){
  const f=el('div','s48-art item',null,act),i=el('img','',null,f);i.alt='';if(x)face48(i,x);else i.src=crest48('Sorciers')
  const go=(label,fn,cls)=>{const b=btn(label,fn,cls);b.type='button';return b}
  if(x?.made&&s48.step==='face'){f.remove();return shotAct(x)}
+ if(x?.made&&s48.step==='drop'){
+ el('h3','','Supprimer la fiche '+of48(x.name)+' ?',act);el('p','s48-note','Le joueur ne pourra plus l’ouvrir et elle quittera la liste. Rien n’est effacé : tu pourras la récupérer dans « Fiches supprimées », sous la liste.',act)
+ const yes=go('Supprimer la fiche',async()=>{yes.disabled=true;try{await drop48(id)}catch(e){yes.disabled=false;return tell(e)}manage(5);notify('Fiche '+of48(x.name)+' supprimée')},'x46-gold');act.append(yes)
+ el('div','s48-btns',null,act).append(go('Annuler',()=>{s48.step='form';panelAct()},'w46-link'));yes.focus({preventScroll:true,focusVisible:false});return
+ }
  if(x?.made&&!edit){
  act.append(go(shot50(id)||painted(x)?'Changer le portrait':'Ajouter un portrait',()=>{s48.step='face';s48.shot=shot50(id);panelAct()},'w46-link s50-open'))
  const d=book48(id)
@@ -513,6 +534,7 @@ function manage(page=0){
  act.append(go('Gérer cette fiche',()=>seat48(id).then(()=>manage(0),tell),'x46-gold'))
  const a=el('div','s48-btns',null,act);a.append(go('Consulter',()=>look48(id).then(()=>{panel.close();showView('identity')},tell),'w46-link'));if(P||id!=='gellert')a.append(go('Modifier',()=>{s48.step='edit';panelAct()},'w46-link'))
  if(P&&id!==ME)a.append(go('Nouveau mot de passe',()=>{if(s48.sure!==id){s48.sure=id;return notify('Le mot de passe actuel ne marchera plus. Clique encore pour confirmer.',1)}s48.sure=null;P.post('/admin/fiches/'+id+'/mot-de-passe',{}).then(r=>{s48.code=r.mot_de_passe_temporaire;s48.step='code';panelAct()},tell)},'w46-link'))
+ if(id!==ME)a.append(go('Supprimer',()=>{s48.step='drop';panelAct()},'w46-link'))
  return
  }
  el('h3','',edit?'Modifier la fiche':'Générer la fiche',act)

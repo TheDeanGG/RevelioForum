@@ -40,6 +40,7 @@ const SPECIAL_WINS: Record<number, string[]> = {
 }
 
 const COMPAT = readFileSync(new URL('./compat.lua', import.meta.url), 'utf8')
+const DESTINY = readFileSync(new URL('./destiny.lua', import.meta.url), 'utf8')
 
 let corePromise: Promise<OcgCoreSync> | null = null
 const getCore = (): Promise<OcgCoreSync> => (corePromise ??= createCore({ sync: true }))
@@ -146,6 +147,8 @@ interface Setup {
   /** Points de vie de départ de chaque équipe du moteur (index 0 : l'équipe qui commence). */
   lp: [number, number]
   drawPerTurn: number
+  /** [destiny] Destiny Cards de chaque duelliste (équipe du moteur). */
+  destiny?: { team: 0 | 1; duelist: number; codes: number[] }[]
   cards: { team: 0 | 1; duelist: number; code: number; location: number; sequence?: number; position?: number }[]
 }
 
@@ -243,20 +246,26 @@ export class Duel {
     }
     // Bac à sable : la Console est posée face recto au milieu des Zones Magie/Piège de chaque équipe.
     if (rules.sandbox) for (const p of [0, 1] as const) cards.push({ team: p, duelist: 0, code: CONSOLE_CODE, location: OcgLocation.SZONE, sequence: 2, position: OcgPosition.FACEUP_ATTACK | OcgPosition.FACEUP_DEFENSE })
+    const destiny: NonNullable<Setup['destiny']> = []
+    for (const p of [0, 1] as const) for (let duelist = 0; duelist < decks.length / 2; duelist++) {
+      const codes = (decks[seatOf[p] + 2 * duelist] as DeckList).destiny ?? []
+      if (codes.length) destiny.push({ team: p, duelist, codes })
+    }
     // Les Zones Monstre Extra ne servent qu'aux monstres Lien et aux Pendules revenant de l'Extra Deck :
     // sans eux, on garde le terrain classique et le placement automatique.
     const extraZones = cards.some((c) => ((cardData(c.code)?.type ?? 0) & (TYPE.LINK | TYPE.PENDULUM)) !== 0)
     // Un avantage de points de vie se donne à une équipe (équipe 1 = places paires = siège 0) ; le moteur compte par ordre de jeu.
     const bySeat = startingLp(rules.startLp ?? 8000, rules.handicap ?? 'none')
     const lp: [number, number] = [bySeat[seatOf[0]], bySeat[seatOf[1]]]
-    return new Duel(core, seatOf, decks.length, extraZones, { seed, startingHand: rigged?.hands ? 0 : (rules.startHand ?? 5), startLp: Math.max(...lp), lp, drawPerTurn: rules.drawPerTurn ?? 1, cards })
+    return new Duel(core, seatOf, decks.length, extraZones, { seed, startingHand: rigged?.hands ? 0 : (rules.startHand ?? 5), startLp: Math.max(...lp), lp, drawPerTurn: rules.drawPerTurn ?? 1, cards, destiny })
   }
 
   /** Crée le duel dans le moteur et remet tout l'état à zéro. Rejouable à l'identique (voir undo). */
   private boot(): void {
     const team = (p: 0 | 1) => ({ startingLP: this.setup.lp[p], startingDrawCount: this.setup.startingHand, drawCountPerTurn: this.setup.drawPerTurn })
     const handle = this.core.createDuel({
-      flags: OcgDuelMode.MODE_MR5,
+      // [destiny] Règles de l'époque GX.
+      flags: OcgDuelMode.MODE_MR1,
       seed: this.setup.seed,
       team1: team(0),
       team2: team(1),
@@ -268,6 +277,10 @@ export class Duel {
     for (const base of ['constant.lua', 'utility.lua']) this.core.loadScript(handle, base, readScript(base) ?? '')
     // Notre correctif de compatibilité entre les scripts de cartes et le moteur embarqué.
     this.core.loadScript(handle, 'compat.lua', COMPAT)
+    if (this.setup.destiny?.length) {
+      const calls = this.setup.destiny.flatMap((d) => d.codes.map((code) => `DestinyCard(${d.team},${d.duelist},${code})`))
+      this.core.loadScript(handle, 'destiny.lua', `${DESTINY}\nDestinySetup(${this.places / 2})\n${calls.join('\n')}`)
+    }
     for (const c of this.setup.cards) {
       this.core.duelNewCard(handle, { team: c.team, duelist: c.duelist, code: c.code, controller: c.team, location: c.location as never, sequence: c.sequence ?? 0, position: (c.position ?? OcgPosition.FACEDOWN_DEFENSE) as never })
     }
@@ -341,7 +354,13 @@ export class Duel {
     this.history.push(value)
     this.pending = null
     this.core.duelSetResponse(this.handle, response)
-    return this.advance([], p)
+    // [destiny] Activation acceptée : annonce et animation.
+    const first: Out[] = []
+    if (p.prompt.kind === 'yesno' && p.prompt.destiny && value === 1) {
+      this.say(p.seat, msg('log.destiny'))
+      first.push({ event: { type: 'destiny', player: p.seat } })
+    }
+    return this.advance(first, p)
   }
 
   /** Vrai si ce joueur peut revenir à sa dernière décision : rien de visible ne s'est produit depuis. */
@@ -440,8 +459,8 @@ export class Duel {
    * Tout ce qu'il faut pour refaire ce duel à l'identique : la graine du moteur, les cartes dans l'ordre où elles ont été mélangées
    * et chaque réponse donnée. Contient les Decks : à garder côté serveur, jamais dans un replay public.
    */
-  exportRecord(): { seed: string[]; startingHand: number; lp: [number, number]; drawPerTurn: number; seatOf: [Seat, Seat]; cards: Setup['cards']; answers: Answer[] } {
-    return { seed: this.setup.seed.map(String), startingHand: this.setup.startingHand, lp: [...this.setup.lp], drawPerTurn: this.setup.drawPerTurn, seatOf: [...this.seatOf], cards: this.setup.cards, answers: [...this.history] }
+  exportRecord(): { seed: string[]; startingHand: number; lp: [number, number]; drawPerTurn: number; seatOf: [Seat, Seat]; cards: Setup['cards']; destiny: Setup['destiny']; answers: Answer[] } {
+    return { seed: this.setup.seed.map(String), startingHand: this.setup.startingHand, lp: [...this.setup.lp], drawPerTurn: this.setup.drawPerTurn, seatOf: [...this.seatOf], cards: this.setup.cards, destiny: this.setup.destiny, answers: [...this.history] }
   }
 
   get answers(): number {

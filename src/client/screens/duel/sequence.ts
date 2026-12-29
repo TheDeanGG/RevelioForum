@@ -822,6 +822,20 @@ export async function playPre(events: GameEvent[], ctx: SeqCtx): Promise<Set<num
         break
       }
 
+      // ── [destiny] Destiny Draw ──
+      case 'destiny': {
+        const banner = document.createElement('div')
+        banner.className = 'destiny-banner'
+        banner.dataset.side = sideOf(ctx, e.player)
+        banner.setAttribute('role', 'status')
+        banner.textContent = 'DESTINY DRAW'
+        document.body.append(banner)
+        sfx('draw')
+        await sleep(1300)
+        banner.remove()
+        break
+      }
+
       // ── Dé, pièce ──
       case 'dice':
       case 'coin': {

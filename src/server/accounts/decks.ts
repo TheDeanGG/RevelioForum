@@ -2,13 +2,13 @@
 // lecture seule : pour en modifier un, le joueur en enregistre une copie dans sa bibliothèque.
 import { randomBytes } from 'node:crypto'
 import { msg } from '../../shared/msg.ts'
-import { checkDeckContents, coverOf } from '../ocg/decks.ts'
+import { checkDeckContents, cleanDestiny, coverOf } from '../ocg/decks.ts'
 import type { DeckList, UserDeck } from '../ocg/decks.ts'
 import type { DeckRecord, Storage } from '../store/types.ts'
 
 export const OWN_PREFIX = 'user-'
 
-const asList = (d: DeckRecord): DeckList => ({ id: d.id, name: d.name, series: d.series, cover: d.cover, mainCount: d.main.length, extraCount: d.extra.length, main: d.main, extra: d.extra })
+const asList = (d: DeckRecord): DeckList => ({ id: d.id, name: d.name, series: d.series, cover: d.cover, mainCount: d.main.length, extraCount: d.extra.length, main: d.main, extra: d.extra, destiny: d.destiny })
 
 /** Entiers positifs raisonnables, en quantité raisonnable : le client n'est jamais cru sur parole. */
 const clean = (v: unknown): number[] => (Array.isArray(v) ? (v.filter((n) => Number.isInteger(n) && n > 0 && n < 10_000_000_000) as number[]).slice(0, 90) : [])
@@ -23,6 +23,7 @@ export function readUserDeck(body: unknown): UserDeck | null {
     cover: Number.isInteger(deck.cover) ? deck.cover : undefined,
     main: clean(deck.main),
     extra: clean(deck.extra),
+    destiny: clean(deck.destiny),
     replaces: typeof deck.replaces === 'string' ? deck.replaces : undefined,
   }
 }
@@ -64,6 +65,7 @@ export class DeckService {
       cover: coverOf(deck.main, deck.extra, deck.cover),
       main: deck.main,
       extra: deck.extra,
+      destiny: cleanDestiny(deck.destiny, deck.main),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     }

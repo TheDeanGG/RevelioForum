@@ -43,6 +43,7 @@ const deck = (r: Row | undefined): DeckRecord | undefined =>
     cover: r.cover as number,
     main: ids(r.main as string),
     extra: ids(r.extra as string),
+    destiny: ids((r.destiny as string | undefined) ?? '[]'),
     createdAt: r.created_at as number,
     updatedAt: r.updated_at as number,
   }
@@ -91,10 +92,10 @@ function decks(db: Db): DeckRepo {
     save: (d) =>
       void db
         .prepare(
-          `INSERT INTO decks (id, user_id, name, series, cover, main, extra, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(id) DO UPDATE SET name = excluded.name, series = excluded.series, cover = excluded.cover, main = excluded.main, extra = excluded.extra, updated_at = excluded.updated_at`,
+          `INSERT INTO decks (id, user_id, name, series, cover, main, extra, destiny, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET name = excluded.name, series = excluded.series, cover = excluded.cover, main = excluded.main, extra = excluded.extra, destiny = excluded.destiny, updated_at = excluded.updated_at`,
         )
-        .run(d.id, d.userId, d.name, d.series, d.cover, JSON.stringify(d.main), JSON.stringify(d.extra), d.createdAt, d.updatedAt),
+        .run(d.id, d.userId, d.name, d.series, d.cover, JSON.stringify(d.main), JSON.stringify(d.extra), JSON.stringify(d.destiny ?? []), d.createdAt, d.updatedAt),
     delete: (id) => Number(db.prepare('DELETE FROM decks WHERE id = ?').run(id).changes) > 0,
     nameTaken: (userId, name, exceptId) =>
       userId === null

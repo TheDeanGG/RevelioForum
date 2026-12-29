@@ -320,7 +320,7 @@ export class Planner {
           return { answer: o.id, prior: 1 + (bonus + tempo) / 400, bonus, tempo }
         })]
       case 'yesno':
-        return [{ answer: 0, prior: 0 }, { answer: 1, prior: 0 }]
+        return p.destiny ? [{ answer: 1, prior: 0 }] : [{ answer: 0, prior: 0 }, { answer: 1, prior: 0 }]
       case 'option':
         // Pierre-feuille-ciseaux : aucun coup n'est meilleur qu'un autre, on tire au sort (sinon l'ordinateur jouerait toujours la même main).
         if (p.rps) return [{ answer: Math.floor(Math.random() * 3), prior: 0 }]

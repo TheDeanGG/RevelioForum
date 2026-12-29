@@ -160,7 +160,7 @@ export interface PlaceRef {
 export type Prompt = { id: number; undoable?: boolean; /** Console : seuls les choix sans conséquence peuvent être repris. Facultatif pour les autres clients. */ consoleNavigation?: { back: boolean; home: boolean } } & (
   | { kind: 'idle' | 'battle'; options: PromptOption[] }
   | { kind: 'chain'; forced: boolean; options: { id: number; uid: number | null; cardId: number; zone: Zone; label?: string; hasText?: true; effect?: number }[] }
-  | { kind: 'yesno'; text: string; cardId?: number; /** Choix d'attaque directe (indication système 31 du moteur). */ direct?: true }
+  | { kind: 'yesno'; text: string; cardId?: number; /** Choix d'attaque directe (indication système 31 du moteur). */ direct?: true; /** [destiny] Proposition de Destiny Draw. */ destiny?: true }
   /** pick : nombre d'options à choisir (la réponse est alors la liste de leurs rangs). */
   /** rps : la question est un pierre-feuille-ciseaux (options : ciseaux, pierre, feuille), montré sous forme de cartes. */
   | { kind: 'option'; text: string; options: string[]; cardId?: number; pick?: number; rps?: true }
@@ -217,6 +217,7 @@ export type GameEvent =
   | { type: 'turn'; player: Seat; turn: number }
   | { type: 'phase'; phase: Phase }
   | { type: 'draw'; player: Seat; count: number }
+  | { type: 'destiny'; player: Seat }
   | { type: 'summon'; player: Seat; uid: number; cardId: number; mode: 'normal' | 'flip' | 'special'; kind?: SummonKind; /** Matériaux devenus publics, fournis par le moteur pour une vraie Fusion. */ fusionMaterials?: { uid: number | null; cardId: number }[] }
   | { type: 'set'; player: Seat; uid: number; kind: 'monster' | 'spellTrap' }
   | { type: 'position'; player: Seat; uid: number; position: Position; faceUp: boolean; wasFaceUp: boolean }

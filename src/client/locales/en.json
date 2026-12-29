@@ -1309,5 +1309,8 @@
  "fx.effectNotice.resolve": "Resolving · Chain Link {n}",
  "fx.effectNotice.applied": "Effect applied",
  "fx.inspectRevealed": "Read the revealed card: {card}",
- "fx.inspectEffectText": "Read the effect of {card}"
+ "fx.inspectEffectText": "Read the effect of {card}",
+  "srv.destiny": "Your destiny calls: perform a Destiny Draw?",
+  "log.destiny": "Destiny Draw!",
+  "deck.destiny": "Destiny Card ({n}/3)"
 }

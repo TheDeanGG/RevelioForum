@@ -1309,5 +1309,8 @@
  "fx.effectNotice.resolve": "Résolution · Maillon {n}",
  "fx.effectNotice.applied": "Effet appliqué",
  "fx.inspectRevealed": "Consulter la carte révélée : {card}",
- "fx.inspectEffectText": "Lire l’effet de {card}"
+ "fx.inspectEffectText": "Lire l’effet de {card}",
+  "srv.destiny": "Ton destin t'appelle : tenter le Destiny Draw ?",
+  "log.destiny": "Destiny Draw !",
+  "deck.destiny": "Destiny Card ({n}/3)"
 }

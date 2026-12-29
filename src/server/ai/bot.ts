@@ -79,7 +79,7 @@ export class Bot {
         return option.id
       }
       case 'yesno':
-        return this.passive ? 0 : 1
+        return prompt.destiny ? 1 : this.passive ? 0 : 1
       case 'option':
         if (prompt.rps) return Math.floor(Math.random() * 3)
         return prompt.pick ? Array.from({ length: prompt.pick }, (_, i) => i) : 0

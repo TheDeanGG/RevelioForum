@@ -35,6 +35,7 @@ export interface DeckRecord {
   cover: number
   main: number[]
   extra: number[]
+  destiny?: number[]
   createdAt: number
   updatedAt: number
 }

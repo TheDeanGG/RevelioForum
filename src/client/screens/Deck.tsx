@@ -46,6 +46,7 @@ interface Opened {
   cover: number
   main: number[]
   extra: number[]
+  destiny?: number[]
   id: string
   own: boolean
 }
@@ -94,7 +95,7 @@ function Dialog({ title, onClose, wide, children }: { title: string; onClose: ()
 }
 
 /** Fiche d'une carte : lecture complète, et de quoi en ajouter ou en retirer. */
-function Sheet(p: { card: ClientCard; draft: Draft; onAdd: () => void; onRemove: () => void; onCover: () => void; onClose: () => void }): JSX.Element {
+function Sheet(p: { card: ClientCard; draft: Draft; onAdd: () => void; onRemove: () => void; onCover: () => void; onDestiny: () => void; onClose: () => void }): JSX.Element {
   const ref = useDialog(p.onClose)
   const copies = copiesOf(p.draft, p.card.id)
   const why = whyNotAdd(p.draft, p.card)
@@ -118,6 +119,18 @@ function Sheet(p: { card: ClientCard; draft: Draft; onAdd: () => void; onRemove:
             </button>
           </div>
           <small class="dk-why">{why ? t(why.key, why.params) : part === 'extra' ? t('deck.goesExtra') : t('deck.goesMain')}</small>
+          {copies > 0 && part === 'main' && (
+            <Button
+              small
+              icon="star"
+              variant={p.draft.destiny?.includes(p.card.id) ? 'primary' : undefined}
+              aria-pressed={!!p.draft.destiny?.includes(p.card.id)}
+              disabled={!p.draft.destiny?.includes(p.card.id) && (p.draft.destiny?.length ?? 0) >= 3}
+              onClick={p.onDestiny}
+            >
+              {t('deck.destiny', { n: p.draft.destiny?.length ?? 0 })}
+            </Button>
+          )}
           {copies > 0 && (
             <Button small icon="image" variant={p.draft.cover === p.card.id ? 'primary' : undefined} onClick={p.onCover}>
               {p.draft.cover === p.card.id ? t('deck.coverOn') : t('deck.coverSet')}
@@ -265,7 +278,7 @@ export function DeckScreen(): JSX.Element {
       const { ok, status, body } = await api<{ deck?: Mine; error?: string; unplayable?: number[] }>('/api/decks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        json: { deck: { name: sent.name, series: sent.series, cover: sent.cover ?? undefined, main: sent.main, extra: sent.extra, replaces: sent.editing ?? undefined } },
+        json: { deck: { name: sent.name, series: sent.series, cover: sent.cover ?? undefined, main: sent.main, extra: sent.extra, destiny: sent.destiny, replaces: sent.editing ?? undefined } },
       })
       if (!ok || !body?.deck) {
         setBad(new Set(body?.unplayable ?? []))
@@ -291,7 +304,7 @@ export function DeckScreen(): JSX.Element {
     try {
       const { ok, body } = await api<Opened>(`/api/decks/${encodeURIComponent(id)}`)
       if (!ok || !body) return say(t('deck.say.notFound'), false)
-      const next: Draft = { editing: body.own ? body.id : null, name: body.own ? body.name : t('deck.copyOf', { name: body.name }), series: body.own ? body.series : 'Mes decks', cover: body.cover || null, main: body.main, extra: body.extra }
+      const next: Draft = { editing: body.own ? body.id : null, name: body.own ? body.name : t('deck.copyOf', { name: body.name }), series: body.own ? body.series : 'Mes decks', cover: body.cover || null, main: body.main, extra: body.extra, destiny: body.destiny ?? [] }
       replaceDraft(next)
       setPrintSaved(body.own ? fingerprint(next) : '')
       setBad(new Set())
@@ -569,6 +582,7 @@ export function DeckScreen(): JSX.Element {
           onAdd={() => add(sheetCard)}
           onRemove={() => remove(sheetCard)}
           onCover={() => setDraft((d) => ({ ...d, cover: d.cover === sheetCard.id ? null : sheetCard.id }))}
+          onDestiny={() => setDraft((d) => ({ ...d, destiny: d.destiny?.includes(sheetCard.id) ? d.destiny.filter((id) => id !== sheetCard.id) : [...(d.destiny ?? []), sheetCard.id] }))}
           onClose={() => setSheet(null)}
         />
       )}

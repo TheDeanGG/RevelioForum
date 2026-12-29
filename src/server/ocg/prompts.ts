@@ -159,6 +159,12 @@ export function buildQuestion(m: OcgMessage, ctx: PromptCtx): Pending | OcgRespo
         toResponse: (v) => (v === 0 || v === 1 ? { type: R.SELECT_EFFECTYN, yes: v === 1 } : null),
       }
     case T.SELECT_YESNO:
+      // [destiny] La question posée par destiny.lua.
+      if (m.description === 999999901n << 20n) return {
+        seat: ctx.seat(m.player),
+        prompt: { id: ctx.nextId(), kind: 'yesno', text: msg('srv.destiny'), destiny: true },
+        toResponse: (v) => (v === 0 || v === 1 ? { type: R.SELECT_YESNO, yes: v === 1 } : null),
+      }
       return {
         seat: ctx.seat(m.player),
         prompt: { id: ctx.nextId(), kind: 'yesno', text: describeMsg(m.description) ?? (descriptionCard(m.description) ? msg('srv.useEffect2', { name: cardName(descriptionCard(m.description)), 'name@en': cardNameEn(descriptionCard(m.description)) }) : msg('srv.confirm')), ...cardOfDescription(m.description), ...(m.description === 31n ? { direct: true as const } : {}) },

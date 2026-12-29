@@ -25,12 +25,14 @@ export interface Draft {
   cover: number | null
   main: number[]
   extra: number[]
+  /** [destiny] Destiny Cards choisies (Main Deck). */
+  destiny?: number[]
 }
 
 export const emptyDraft = (): Draft => ({ editing: null, name: '', series: 'Mes decks', cover: null, main: [], extra: [] })
 
 /** Empreinte d'un brouillon : sert à savoir s'il a changé depuis le dernier enregistrement. */
-export const fingerprint = (d: Draft): string => JSON.stringify([d.name.trim(), d.cover, [...d.main].sort((a, b) => a - b), [...d.extra].sort((a, b) => a - b)])
+export const fingerprint = (d: Draft): string => JSON.stringify([d.name.trim(), d.cover, [...d.main].sort((a, b) => a - b), [...d.extra].sort((a, b) => a - b), ...(d.destiny?.length ? [[...d.destiny].sort((a, b) => a - b)] : [])])
 
 // ───────────────────────────── Classement des cartes ─────────────────────────────
 
@@ -77,7 +79,8 @@ export function removeCard(d: Draft, c: ClientCard, from: Part = partOf(c)): Dra
   const i = list.lastIndexOf(c.id)
   if (i < 0) return d
   list.splice(i, 1)
-  return { ...d, [part]: list, cover: d.cover === c.id && !list.includes(c.id) && !d[part === 'main' ? 'extra' : 'main'].includes(c.id) ? null : d.cover }
+  const destiny = part === 'main' && !list.includes(c.id) ? d.destiny?.filter((id) => id !== c.id) : d.destiny
+  return { ...d, ...(destiny ? { destiny } : {}), [part]: list, cover: d.cover === c.id && !list.includes(c.id) && !d[part === 'main' ? 'extra' : 'main'].includes(c.id) ? null : d.cover }
 }
 
 /** Les cartes d'une partie du deck, regroupées par carte et rangées : monstres (Niveau décroissant), Magies, Pièges. */
@@ -212,5 +215,5 @@ export function search(cards: Iterable<ClientCard>, f: Filters, limit: number): 
 
 /** Le .ydk du brouillon (format d'EDOPro), à copier ou à coller dans « Importer ». */
 export function toYdk(d: Draft): string {
-  return ['#created by Duelborne', `#name: ${d.name.trim() || 'Mon Deck'}`, '#main', ...d.main, '#extra', ...d.extra, '!side', ''].join('\n')
+  return ['#created by Duelborne', `#name: ${d.name.trim() || 'Mon Deck'}`, ...(d.destiny?.length ? [`#destiny: ${d.destiny.join(',')}`] : []), '#main', ...d.main, '#extra', ...d.extra, '!side', ''].join('\n')
 }

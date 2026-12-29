@@ -13,7 +13,13 @@ export const slug = (name: string): string => (name.toLowerCase().replace(/[^a-z
 export interface DeckList extends DeckInfo {
   main: number[]
   extra: number[]
+  /** [destiny] Cartes pouvant sortir sur un Destiny Draw. */
+  destiny?: number[]
 }
+
+export const DESTINY_MAX = 3
+/** Sans doublon, présentes dans le Main Deck, trois au plus. */
+export const cleanDestiny = (wanted: number[] | undefined, main: number[]): number[] => [...new Set(wanted ?? [])].filter((c) => main.includes(c)).slice(0, DESTINY_MAX)
 
 export function parseYdk(file: string): DeckList {
   const id = path.basename(file, '.ydk')
@@ -45,6 +51,7 @@ export function parseYdk(file: string): DeckList {
     extraCount: extra.length,
     main,
     extra,
+    destiny: cleanDestiny(meta.destiny?.split(',').map(Number), main),
   }
 }
 
@@ -65,7 +72,7 @@ export function loadDecks(): Map<string, DeckList> {
   return decks
 }
 
-export const deckInfo = ({ main: _m, extra: _e, ...info }: DeckList): DeckInfo => info
+export const deckInfo = ({ main: _m, extra: _e, destiny: _d, ...info }: DeckList): DeckInfo => info
 
 // ─────────────────── Règles de construction et contenu d'un deck de joueur ───────────────────
 
@@ -76,6 +83,7 @@ export interface UserDeck {
   cover?: number
   main: number[]
   extra: number[]
+  destiny?: number[]
   /** Identifiant du deck de joueur que celui-ci remplace (modification, y compris un changement de nom). */
   replaces?: string
 }

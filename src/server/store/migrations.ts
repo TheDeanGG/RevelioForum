@@ -193,4 +193,11 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    version: 6,
+    name: 'destiny-cards',
+    up(db) {
+      db.exec(`ALTER TABLE decks ADD COLUMN destiny TEXT NOT NULL DEFAULT '[]';`)
+    },
+  },
 ]

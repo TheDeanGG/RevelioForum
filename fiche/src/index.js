@@ -230,7 +230,8 @@ async function admin(M, chemin, q, request, moi, { env, db, maintenant }, points
     const i = await corps(request);
     const uid = idMembre(i.uid);
     const f = champs(i, false); verifierCursus(f, null);
-    if (await db.prepare('SELECT 1 AS x FROM fiches WHERE uid = ?').bind(uid).first()) throw new Refus('Ce membre a déjà une fiche.', 409);
+    const deja = await db.prepare('SELECT supprimee_le FROM fiches WHERE uid = ?').bind(uid).first();
+    if (deja) throw new Refus(deja.supprimee_le ? 'Ce membre a une fiche supprimée : récupère-la, puis modifie-la.' : 'Ce membre a déjà une fiche.', 409);
     const out = { uid };
     if (i.verifier === true) { // la nouvelle fiche refuse un numéro qui ne correspond à aucun membre
       const p = await lire(uid);

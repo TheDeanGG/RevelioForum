@@ -62,7 +62,7 @@ function auditOf(h) {
     'fiche.joueur': () => ['Fiche modifiée par le joueur', Object.keys(d.changements || {}).filter(k => k !== 'avatar_cadre' || !d.changements.avatar_url).map(k => FIELDS[k] || k).join(', ')],
     'fiche.baguette': () => d.attribue && ['Baguette attribuée', [d.style, d.bois, d.coeur].join(', ')], 'fiche.patronus': () => d.attribue && ['Patronus attribué', d.patronus],
     'fiche.patronus_prevu': () => d.patronus ? ['Patronus préparé en secret', d.patronus] : ['Patronus préparé annulé', 'le tirage redevient libre'],
-    'fiche.creation': () => ['Fiche générée', ''], 'compte.mot_de_passe_temporaire': () => ['Mot de passe provisoire donné', ''], 'fiche.archivage': () => ['Fiche archivée', ''], 'fiche.restauration': () => ['Fiche restaurée', ''],
+    'fiche.creation': () => ['Fiche générée', ''], 'compte.mot_de_passe_temporaire': () => ['Mot de passe provisoire donné', ''], 'fiche.suppression': () => ['Fiche supprimée', ''], 'fiche.recuperation': () => ['Fiche récupérée', ''], 'fiche.archivage': () => ['Fiche archivée', ''], 'fiche.restauration': () => ['Fiche restaurée', ''],
   }[h.action]?.()
   const kept = h.action === 'bourse.mouvement' || d.attribue // ces lignes ont un souvenir dans la Pensine
   return text && { id: kept ? h.id : null, quiet: !!d.discret, reason: d.motif || text[0], detail: [d.motif ? text[0] : '', text[1]].filter(Boolean).join(' : ') + (h.pseudo ? (text[1] || d.motif ? '. ' : '') + 'Par ' + h.pseudo : ''), when: new Date(h.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) }
@@ -107,6 +107,10 @@ const PONT = {
   },
   /* la liste des fiches, demandée à la première ouverture de l'espace staff */
   async list() { const r = await call('GET', '/admin/fiches?filtre=actives'); for (const f of r.fiches) { const old = PONT.folk.find(x => x.id === String(f.uid)), row = rowOf(f, old); if (!old) PONT.folk.push(row) } PONT.listed = true; return r.fiches.length },
+  /* supprimer une fiche la retire de la liste sans rien effacer ; on peut la récupérer */
+  async drop(id) { await call('DELETE', '/admin/fiches/' + id); PONT.folk = PONT.folk.filter(x => x.id !== id); PONT.sheets.delete(id) },
+  async gone() { return (await call('GET', '/admin/fiches?filtre=supprimees')).fiches.map(f => ({ ...rowOf(f), gone: day(f.supprimee_le) })) },
+  async back(id) { await call('POST', '/admin/fiches/' + id + '/recuperer', {}); await PONT.list() },
   async fill() { return PONT.listed ? 0 : PONT.list() },
   row(r) {
     const [prenom, ...rest] = r.name.split(' ')

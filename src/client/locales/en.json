@@ -1312,5 +1312,7 @@
  "fx.inspectEffectText": "Read the effect of {card}",
   "srv.destiny": "Your destiny calls: perform a Destiny Draw?",
   "log.destiny": "Destiny Draw!",
-  "deck.destiny": "Destiny Card ({n}/3)"
+  "deck.destiny": "Destiny Card ({n}/3)",
+  "fx.destinyCard": "Destiny Card",
+  "fx.destinyWords": "“My faithful friend…\nyou will never forsake me, will you?”"
 }

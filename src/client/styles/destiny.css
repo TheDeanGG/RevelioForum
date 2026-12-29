@@ -1,0 +1,71 @@
+/* [destiny] Scène du Destiny Draw (voir screens/duel/destinyScene.ts) : le script pose les mouvements, ce fichier l'habillage. */
+.destiny-stage { position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none; --c: var(--me); }
+.destiny-stage.foe { --c: var(--foe); }
+.destiny-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.destiny-night { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, transparent 31%, rgba(255, 186, 80, .3) 33.5%, rgba(255, 170, 70, .05) 39%, transparent 43%, transparent 51%, rgba(255, 170, 70, .05) 55%, rgba(255, 186, 80, .3) 60.5%, transparent 63%), radial-gradient(ellipse at 50% 47%, #251957, #0b0722 58%, #04020e); }
+
+/* Copies figées du plateau : deux moitiés tranchées par le trait, puis un arrière-plan hors du point. */
+.destiny-photo { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.destiny-copy { position: relative; height: 100dvh; }
+.destiny-copy * { animation: none !important; transition: none !important; }
+.destiny-photo.sliced { background-color: #0b0a1c !important; will-change: transform; }
+.destiny-photo.sliced > .destiny-copy { filter: grayscale(.7) brightness(.72) contrast(1.06); }
+.destiny-photo.sliced::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(5, 4, 18, .78), rgba(5, 4, 18, .4) 47%, rgba(5, 4, 18, .78)); }
+.destiny-photo.above { clip-path: inset(0 0 53% 0); }
+.destiny-photo.below { clip-path: inset(47% 0 0 0); }
+.destiny-seam { position: absolute; left: 0; right: 0; z-index: 2; height: 3px; opacity: 0; background: linear-gradient(90deg, #ffe9b0, #fff 22%, var(--gold-2) 55%, var(--gold)); box-shadow: 0 0 22px 2px rgba(245, 180, 70, .75); }
+.destiny-photo.above > .destiny-seam { bottom: 53%; }
+.destiny-photo.below > .destiny-seam { top: 47%; }
+.destiny-photo.faraway { filter: blur(20px) brightness(.34) saturate(1.2); transform-origin: 60% 80%; will-change: transform; }
+
+.destiny-speech { position: absolute; left: 6vw; right: 6vw; top: 47%; display: grid; justify-items: center; gap: 1.6dvh; text-align: center; visibility: hidden; }
+.destiny-speech small { color: var(--gold); font: 700 clamp(11px, 2.1dvh, 21px) / 1 var(--hud); letter-spacing: .5em; text-indent: .5em; text-transform: uppercase; }
+.destiny-speech p { font: 700 clamp(18px, 5.7dvh, 60px) / 1.25 var(--display); color: #fffaf0; text-wrap: balance; }
+.destiny-speech span, .destiny-speech i { display: inline-block; font-style: normal; }
+.destiny-speech span { white-space: nowrap; }
+.destiny-speech i { opacity: 0; }
+
+/* ── Le Deck en gros plan ── */
+.destiny-space { position: absolute; inset: 0; perspective-origin: 50% 50%; }
+.destiny-deck, .destiny-card { position: absolute; left: 50%; top: 50%; visibility: hidden; transform-style: preserve-3d; }
+.destiny-space .card { position: absolute; inset: 0; width: 100%; height: 100%; }
+.destiny-top { position: absolute; inset: 0; transform: translateZ(var(--th)); filter: brightness(calc(.5 + .3 * var(--lit, 0))); }
+.destiny-side { position: absolute; --e: rgba(255, 196, 92, calc(.1 + .75 * var(--lit, 0))); }
+/* La tranche : des dizaines de cartes serrées, éclairées par le dessus. */
+.destiny-side.near { left: 1.5%; right: 1.5%; top: 100%; height: var(--th); transform-origin: 50% 0; transform: rotateX(90deg); background: linear-gradient(0deg, var(--e), transparent 60%), repeating-linear-gradient(0deg, #d9cdb6 0 .5dvh, #6a5f74 .5dvh .62dvh, #bfb29f .62dvh 1.1dvh, #332a4c 1.1dvh 1.26dvh); }
+.destiny-side.west, .destiny-side.east { top: 1%; bottom: 1%; width: var(--th); transform-origin: 0 50%; transform: rotateY(-90deg); background: linear-gradient(270deg, var(--e), transparent 60%), repeating-linear-gradient(90deg, #a0969a 0 .5dvh, #453d5c .5dvh .62dvh, #857b88 .62dvh 1.1dvh, #221b3a 1.1dvh 1.26dvh); }
+.destiny-side.west { left: 0; }
+.destiny-side.east { left: 100%; }
+/* La lumière passe entre la première carte et le reste du Deck. */
+.destiny-leak { position: absolute; inset: -34%; opacity: 0; transform: translateZ(calc(var(--th) + 3px)); background: radial-gradient(ellipse closest-side, #fffdf2 0 38%, #ffdf8f 50%, rgba(255, 180, 66, .5) 62%, rgba(255, 160, 50, .14) 80%, transparent); filter: blur(14px); }
+
+/* ── La carte ── */
+.destiny-face { position: absolute; inset: 0; overflow: hidden; border-radius: 4.6%/3.2%; backface-visibility: hidden; box-shadow: 0 5dvh 9dvh rgba(2, 1, 10, .65), 0 0 0 1px rgba(255, 226, 160, .35); }
+.destiny-face.recto { transform: rotateY(180deg); }
+.destiny-dark { position: absolute; inset: 0; opacity: 0; background: #05030f; }
+.destiny-sheen { position: absolute; inset: 0; mix-blend-mode: screen; background: linear-gradient(108deg, transparent 40%, rgba(255, 236, 190, .18) 45%, rgba(255, 252, 240, .62) 50%, rgba(255, 236, 190, .18) 55%, transparent 60%) 135% 0 / 270% 100% no-repeat; }
+
+/* ── Le monde de la carte : son illustration, hors du point, devient le décor ── */
+.destiny-dream { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: radial-gradient(ellipse at 30% 50%, #4a2fa0, #150d3c 60%, #080519); }
+.destiny-picture { position: absolute; inset: -8%; background: 50% 38% / cover no-repeat; filter: blur(24px) saturate(1.55) brightness(.82); transform: scale(var(--zoom, 1.2)); will-change: transform; }
+.destiny-picture.scan { background-size: 150% auto; background-position: 50% 27%; }
+.destiny-shade { position: absolute; inset: 0; background: radial-gradient(circle at 30% 50%, rgba(255, 206, 110, .34), transparent 42%), linear-gradient(90deg, rgba(22, 8, 72, .5), rgba(22, 8, 72, .22) 30%, rgba(12, 5, 42, .8) 66%, rgba(7, 3, 26, .92)), radial-gradient(ellipse at 38% 50%, transparent 38%, rgba(4, 2, 16, .78)); }
+/* Quelques rais larges et doux, qui tournent à peine. */
+.destiny-beams { position: absolute; left: 30%; top: 50%; width: 190vw; aspect-ratio: 1; opacity: .5; background: conic-gradient(from 20deg, transparent 0 14deg, rgba(255, 224, 150, .5) 24deg, transparent 38deg 82deg, rgba(255, 224, 150, .32) 92deg, transparent 100deg 150deg, rgba(255, 224, 150, .45) 164deg, transparent 182deg 226deg, rgba(255, 224, 150, .3) 236deg, transparent 246deg 290deg, rgba(255, 224, 150, .45) 306deg, transparent 324deg); -webkit-mask: radial-gradient(circle, #000 8%, transparent 48%); mask: radial-gradient(circle, #000 8%, transparent 48%); mix-blend-mode: screen; filter: blur(10px); }
+
+.destiny-label { position: absolute; left: 50%; right: 3vw; top: 50%; visibility: hidden; }
+.destiny-label small { display: block; margin: 0 0 1.4dvh .3em; opacity: 0; color: var(--gold-2); font: 700 clamp(10px, 2.2dvh, 21px) / 1 var(--hud); letter-spacing: .5em; text-transform: uppercase; text-shadow: 0 1px 6px #000; }
+.destiny-title { --display: 'Exo 2', 'Cinzel', sans-serif; --ps: min(18.5dvh, 10.2vw); }
+/* Chaque mot monte de derrière le trait ; la marge du masque laisse passer le débord des lettres penchées. */
+.destiny-mask { overflow: hidden; margin: -.02em 0 0 -4vw; padding: .5dvh 0 1.4dvh 4vw; }
+.destiny-mask + .destiny-mask { margin-top: -2.6dvh; }
+.destiny-title .power-text { width: max-content; font-style: italic; letter-spacing: 0; line-height: 1; }
+.destiny-title .power-text, .destiny-title .power-text::before, .destiny-title .power-text::after { padding-right: .14em; }
+.destiny-line { height: 3px; margin: 0 -3vw 2.2dvh -.4vw; transform-origin: 100% 50%; background: linear-gradient(90deg, #fffbe8, var(--gold-2) 30%, var(--gold)); box-shadow: 0 0 16px rgba(245, 196, 81, .9); }
+.destiny-label h2 { margin-left: .1em; opacity: 0; font: 700 clamp(16px, 4.6dvh, 46px) / 1.15 var(--display); color: #fff; text-shadow: 0 2px 12px #000; text-wrap: balance; }
+.destiny-label h2:empty { display: none; }
+
+/* Écran en hauteur : la carte au-dessus, le titre dessous. */
+.destiny-stage.tall .destiny-beams { left: 50%; top: 36%; }
+.destiny-stage.tall .destiny-label { left: 6vw; right: 6vw; top: 77%; }
+.destiny-stage.tall .destiny-title { --ps: 15vw; }

@@ -251,11 +251,3 @@
   .activation-stage > .ghost.activation-lift::before,
   .activation-stage > .ghost.activation-lift::after { animation: none; }
 }
-
-/* [destiny] Bandeau du Destiny Draw. */
-.destiny-banner { position: fixed; inset: 38% 0 auto; z-index: 1000; padding: .35em 0; text-align: center; pointer-events: none;
-  font: 900 clamp(2rem, 9vw, 6rem)/1.1 Cinzel, serif; letter-spacing: .08em; color: #fff; text-shadow: 0 0 18px #ffd34d, 0 0 4px #000;
-  background: linear-gradient(90deg, transparent, rgb(150 20 20 / .92) 18% 82%, transparent); animation: destiny-in 1.3s ease-out both; }
-.destiny-banner[data-side="foe"] { background-image: linear-gradient(90deg, transparent, rgb(25 50 140 / .92) 18% 82%, transparent); }
-@keyframes destiny-in { 0% { opacity: 0; transform: translateX(-12%) scaleY(.2); } 18%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(8%); } }
-@media (prefers-reduced-motion: reduce) { .destiny-banner { animation: none; } }

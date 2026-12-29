@@ -62,12 +62,13 @@ import { showdown } from './clash.ts'
 import type { ClientCard } from '../../ui/cardview.ts'
 import { endJingle, sfx } from '../../ui/audio.ts'
 import { t as tr, tx } from '../../i18n.ts'
-import { esc as escHtml } from '../../ui/cardview.ts'
+import { esc as escHtml, nameOf } from '../../ui/cardview.ts'
 import { resetReveals, showRevealed } from './reveal.ts'
 import { negateCard } from './negation.tsx'
 import { chainPresentation } from './chainPresentation.ts'
 import { placeEffectSource } from './effectPlacement.ts'
 import { fusionSummon } from './fusion.ts'
+import { destinyLanding, destinyScene, resetDestiny, takeDestinyCard } from './destinyScene.ts'
 import { resetSummonPresentation, summonPresentation } from './summon.ts'
 import { MOTION } from './motion.ts'
 import type { MotionKind } from './motion.ts'
@@ -325,6 +326,7 @@ function clearPendingAttack(): void {
 
 /** Quitter une partie ne laisse ni flèche, ni carte flottante, ni scène à rejouer dans la suivante. */
 export function resetSequence(): void {
+  resetDestiny()
   resetSummonPresentation()
   resetFieldTransition()
   chainPresentation.reset()
@@ -824,15 +826,22 @@ export async function playPre(events: GameEvent[], ctx: SeqCtx): Promise<Set<num
 
       // ── [destiny] Destiny Draw ──
       case 'destiny': {
-        const banner = document.createElement('div')
-        banner.className = 'destiny-banner'
-        banner.dataset.side = sideOf(ctx, e.player)
-        banner.setAttribute('role', 'status')
-        banner.textContent = 'DESTINY DRAW'
-        document.body.append(banner)
-        sfx('draw')
-        await sleep(1300)
-        banner.remove()
+        const side = sideOf(ctx, e.player)
+        // La carte piochée est la nouvelle venue de la main, connue de son seul propriétaire.
+        const fresh = ctx.nextView?.players[e.player].hand.filter((c) => !cardEl(c.uid)).at(-1)
+        const card = fresh?.cardId ? ctx.cards.get(fresh.cardId) : undefined
+        const place = ctx.nextView?.playing?.[e.player]
+        const member = place === undefined ? undefined : duel.players.find((m) => m.place === place)
+        await destinyScene({
+          side,
+          front: card ? cardDom(card, { size: 'md' }) : null,
+          name: card ? nameOf(card) : '',
+          caption: tr('fx.destinyCard'),
+          duelist: member ? tx(member.name) : duelistName(duel.names, e.player),
+          words: tr('fx.destinyWords'),
+          title: 'Destiny Draw',
+          isCurrent: ctx.isCurrent,
+        })
         break
       }
 
@@ -1072,6 +1081,12 @@ export async function playPost(events: GameEvent[], old: Map<number, Snap>, hand
         // À la distribution de départ, les cartes arrivent une à une, chacune avec son bruit.
         const delay = (starting ? 150 : 80) * (drawn[side] = (drawn[side] ?? 0) + 1)
         if (starting && side === 'me') setTimeout(() => sfx('draw', { gap: 60 }), delay)
+        // [destiny] Déjà révélée au centre de l'écran : elle descend directement dans la main.
+        const revealed = takeDestinyCard(side)
+        if (revealed) {
+          jobs.push(flyTo(el, revealed, { motion: 'draw', fromBack: el.classList.contains('back'), fromAngle: 0 }).then(() => destinyLanding(el)))
+          continue
+        }
         // Une carte tirée du Deck (ou de l'Extra Deck) part de dos et se retourne en l'air pour se montrer ; une carte
         // qui vient d'une pile visible part de face (et se retourne si elle rentre dans la main de l'adversaire).
         if (pile) jobs.push(flyTo(el, holder ?? cardRectAt(pile), { motion: starting ? 'deal' : from && from !== 'deck' ? 'toHand' : 'draw', delay, fromAngle: holderSnap?.angle ?? ((o?.sourceSide ?? side) === 'foe' ? 180 : 0), fromBack: !o?.faceUp && (!from || from === 'deck' || from === 'extra'), ...(o?.card ? { fromFace: cardDom(o.card, { size: 'md' }) } : {}) }))
@@ -1140,6 +1155,7 @@ export async function playPost(events: GameEvent[], old: Map<number, Snap>, hand
     if (gy) jobs.push(vanishTo(snap.el, snap.rect, centerOf(gy)))
   }
 
+  resetDestiny()
   if (!starting && events.some((e) => e.type === 'draw')) sfx('draw')
   await Promise.all(jobs)
   if (ctx.isCurrent?.() === false) return

@@ -3332,12 +3332,12 @@ function rvHibouxSlide(R) {
 		var post = c.closest('.post'), L = parseLignes(c), m = /^STATUT\s*:\s*(.+)$/i.exec(L[0] || ''), et = m && etat(parts(m[1])[0]); if (!m || !DISPO[et]) { return null; }
 		var av = post && post.querySelector('.postprofile-avatar'), rg = post && post.querySelector('.postprofile-rank');
 		if (!((av && chef && av.getAttribute('data-id') === chef) || (rg && /^\s*(admin|mod[ée]r|staff)/i.test(rg.textContent)))) { return null; }
-		var k = kv(L.slice(1)), au = k['Jusqu’au'] || k['Jusqu\'au'] || '', v = [DISPO[et][0], k['Joueur'] || k['Joueuse'] || parts(m[1])[1] || '', au];
-		return { v: v.map(function (x) { return x.replace(/\|/g, ' '); }).join(' | '), note: L.slice(1).filter(function (x) { return !/^(Joueur|Joueuse|Jusqu[’']au)\s*:/.test(x); }) };
+		var k = kv(L.slice(1)), au = k['Jusqu’au'] || k['Jusqu\'au'] || '', v = [DISPO[et][0], (k['Joueur'] || k['Joueuse'] || parts(m[1])[1] || '').replace(/^@/, ''), au], mt = c.querySelector('a.mentiontag');
+		return { lien: mt ? safeUrl(mt.getAttribute('href')) : '', qui: v[1], v: v.map(function (x) { return x.replace(/\|/g, ' '); }).join(' | '), note: L.slice(1).filter(function (x) { return !/^(Joueur|Joueuse|Jusqu[’']au)\s*:/.test(x); }) };
 	}
 	function carteStatut(S, P, ctx) {
 		var d = dispo(S.v);
-		return '<div class="pl-card pl-sta e-' + d.e + '" style="--n:var(--e)">' + facet(P.img, ini(P.nm)) + '<div class="x"><small>' + esc(P.nm) + '</small><h3>' + esc(d.t) + '</h3><p>' + esc(d.s) + '</p>' + S.note.map(function (x) { return '<q>' + esc(x) + '</q>'; }).join('') + '</div>' + (d.ok && ctx.der ? '<a class="btn g" href="' + esc(ctx.reply) + '">Réserver ce personnage</a>' : '') + '</div>';
+		return '<div class="pl-card pl-sta e-' + d.e + '" style="--n:var(--e)">' + facet(P.img, ini(P.nm)) + '<div class="x"><small>' + esc(P.nm) + '</small><h3>' + esc(d.t) + '</h3><p>' + (S.lien && S.qui ? esc(d.s).replace(esc(S.qui), function (x) { return '<a href="' + esc(S.lien) + '">' + x + '</a>'; }) : esc(d.s)) + '</p>' + S.note.map(function (x) { return '<q>' + esc(x) + '</q>'; }).join('') + '</div>' + (d.ok && ctx.der ? '<a class="btn g" href="' + esc(ctx.reply) + '">Réserver ce personnage</a>' : '') + '</div>';
 	}
 	function avatars() {
 		var els = document.querySelectorAll('[data-pl-av]'); if (!els.length || !window.fetch) { return; }
@@ -3359,7 +3359,7 @@ function rvHibouxSlide(R) {
 			var D = parse(c), post = c.closest('.post') || c.parentNode, reply = document.querySelector('a[href*="mode=reply"]'), fo = document.querySelectorAll('a.nav[href^="/f"], .sub-header-path a[href^="/f"], .pathname-box a[href^="/f"]'), ctx = { reply: reply ? reply.getAttribute('href') : '#', statut: last, forum: fo.length ? fo[fo.length - 1].getAttribute('href') : '/f13-' };
 			try { c.innerHTML = '<div class="rv-pl">' + (first === 'FAMILLE ET LIENS' ? liens(D) : fiche(D, ctx)) + '</div>'; if (post && post.classList) { post.classList.add('rv-pd-post'); document.body.classList.add('rv-plp'); } } catch (e) { if (window.console) { console.log('rv-pd', e); } }
 		});
-		sts.forEach(function (x, i) { var c = x[0], post = c.closest('.post'), rp = document.querySelector('a[href*="mode=reply"]'); c.setAttribute('data-rv-pd', '1'); c.innerHTML = '<div class="rv-pl">' + carteStatut(x[1], P, { der: i === sts.length - 1, reply: rp ? rp.getAttribute('href') : '#' }) + '</div>'; if (post) { post.classList.add('rv-pd-post'); } });
+		sts.forEach(function (x, i) { var c = x[0], post = c.closest('.post'), rp = document.querySelector('a[href*="mode=reply"]'); c.setAttribute('data-rv-pd', '1'); c.innerHTML = '<div class="rv-pl">' + carteStatut(x[1], P, { der: i === sts.length - 1, reply: rp ? rp.getAttribute('href') : '#' }) + '</div>'; if (post) { post.classList.add('rv-st-post'); } });
 		avatars();
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 60); }); } else { setTimeout(run, 60); }

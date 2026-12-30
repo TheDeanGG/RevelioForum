@@ -3278,6 +3278,7 @@ function rvHibouxSlide(R) {
 	function crest(maison) { var f = CREST[(maison || '').toLowerCase()], s = document.querySelector('script[src*="RevelioForum@"][src*="revelio.js"]'); if (!f || !s) { return ''; } return '<img class="pd-crest" src="' + esc(s.src.replace(/revelio\.js.*$/, '') + 'img/ecussons/' + f + '.png') + '" alt="' + esc(f) + '">'; }
 	function ini(nm) { return nm.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
 	function kv(lines) { var o = {}; lines.forEach(function (l) { var m = /^([^:]+?)\s*:\s*(.*)$/.exec(l); if (m && !(m[1] in o)) { o[m[1]] = trim(m[2]); } }); return o; }
+	function parseLignes(c) { return plain(c.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li)>/gi, '\n')).replace(/\u00a0/g, ' ').split('\n').map(trim).filter(Boolean); }
 	function parse(c) {
 		var clone = c.cloneNode(true), img = '';
 		Array.prototype.forEach.call(clone.querySelectorAll('img'), function (im) { var s = im.getAttribute('src') || ''; if (!img && !/smil|emoticon|icon_/i.test(s)) { img = s; } im.parentNode.removeChild(im); });
@@ -3296,24 +3297,28 @@ function rvHibouxSlide(R) {
 	function por(img, nm, cap) { return '<div class="pl-por">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(nm) + '">' : '<b>' + esc(ini(nm)) + '</b>') + (cap ? '<em>' + esc(cap) + '</em>' : '') + '<i></i><i></i></div>'; }
 	function titre(t) { return '<h3 class="pl-h"><span>' + t + '</span></h3>'; }
 	function crest3(m) { return crest(m).replace('pd-crest', 'pl-crest'); }
-	function etat(t) { t = trim(t).toLowerCase(); return /libre|ouvert/.test(t) ? 'li' : /joué/.test(t) ? 'jo' : ''; }
+	function etat(t) { t = trim(t).toLowerCase(); return /lib[ée]r/.test(t) ? 'lb' : /libre|ouvert/.test(t) ? 'li' : /réserv|reserv/.test(t) ? 're' : /pris/.test(t) ? 'pr' : /joué/.test(t) ? 'jo' : ''; }
+	/* disponibilité du personnage : ligne « Statut : Libre », « Réservé | Nom », « Pris | Nom » ou « Libéré » du 1er message */
+	var DISPO = { li: ['Libre', 'À réserver avant de poster ta présentation'], re: ['Réservé', 'En attente de sa présentation', 'Pour '], pr: ['Pris', 'Le personnage est joué', 'Joué par '], lb: ['Libéré', 'De nouveau disponible'] };
+	function dispo(v) { var p = parts(v || 'Libre'), e = etat(p[0]); if (e === 'jo') { e = 'pr'; } var d = DISPO[e]; return d ? { e: e, t: d[0], s: (p[1] && d[2] ? d[2] + p[1] : d[1]) + (e === 're' && p[2] ? ', jusqu’au ' + p[2] : ''), ok: e === 'li' || e === 'lb' } : { e: '', t: p[0], s: p[1] || '', ok: true }; }
 	function fiche(D, ctx) {
 		var k = kv(sec(D, 'PERSONNAGE PRÉDÉFINI').lines), pn = k['Prénom'] || '', nf = k['Nom'] || '', nm = trim(pn + ' ' + nf);
 		var hc = HCOL[(k['Maison'] || '').toLowerCase()] || '#d9b36a', nc = AFF[(k['Nature'] || '').toLowerCase()] || '#d9b36a', lie = k['Lié à'] || k['Lie a'] || '';
-		var dp = Math.max(0, Math.min(5, parseInt(k['Profondeur'] || '0', 10) || 0)), st = k['Statut'] || 'Libre', img = safeUrl(k['Image']) || D.img;
+		var dp = Math.max(0, Math.min(5, parseInt(k['Profondeur'] || '0', 10) || 0)), st = dispo(ctx.statut || k['Statut']), img = safeUrl(k['Image']) || D.img;
 		function L(n) { return (sec(D, n) || { lines: [] }).lines; }
 		var traits = [], carP = [], an = L('ANECDOTES');
 		L('CARACTÈRE').forEach(function (x) { var t = /^Traits\s*:\s*(.*)$/.exec(x); if (t) { traits = t[1].split(',').map(trim).filter(Boolean); } else { carP.push(x); } });
 		function ps(a) { return '<div class="pl-tx">' + a.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>'; }
 		var facts = [['Âge', k['Âge']], ['Maison', k['Maison']], ['Statut du sang', k['Statut du sang']], ['Famille', k['Famille']], ['Allégeance', k['Allégeance'] || 'À choisir'], ['Avatar conseillé', k['Avatar'] || 'Libre, à ton choix']];
-		var h = '<div class="pl-card" style="--h:' + hc + ';--n:' + nc + '"><div class="pl-hero">' + por(img, nm) + '<div class="pl-id"><div class="pl-tags"><b class="c">' + esc(k['Type'] || 'Héritier') + '</b>' + (k['Maison'] ? '<b>' + esc(k['Maison']) + '</b>' : '') + '</div><h2 class="pl-name"><span>' + esc(pn) + '</span> ' + esc(nf) + '</h2>' + (k['Accroche'] ? '<p class="pl-alias">' + esc(k['Accroche']) + '</p>' : '') + '</div>' + crest3(k['Maison']) + '</div>';
+		var h = '<div class="pl-card" style="--h:' + hc + ';--n:' + nc + '"><div class="pl-hero">' + por(img, nm) + '<div class="pl-id"><div class="pl-tags"><b class="c">' + esc(k['Type'] || 'Héritier') + '</b>' + (k['Maison'] ? '<b>' + esc(k['Maison']) + '</b>' : '') + '<b class="e e-' + st.e + '">' + esc(st.t) + '</b></div><h2 class="pl-name"><span>' + esc(pn) + '</span> ' + esc(nf) + '</h2>' + (k['Accroche'] ? '<p class="pl-alias">' + esc(k['Accroche']) + '</p>' : '') + '</div>' + crest3(k['Maison']) + '</div>';
 		if (lie) { h += '<div class="pl-lien"><div class="l"><small>Lien de départ</small><em>' + esc(k['Relation'] || '') + '</em>' + (dp ? '<span class="pl-dp" title="Profondeur du lien : ' + dp + ' sur 5">' + [1, 2, 3, 4, 5].map(function (g) { return '<i class="' + (g <= dp ? 'on' : '') + '"></i>'; }).join('') + '</span>' : '') + '</div><div class="r" data-pl-av="' + esc(lie) + '">' + facet('', ini(lie)) + '<div><b>' + esc(lie) + '</b><small>' + esc(k['Nature'] || 'Lié à') + '</small></div><u class="pl-st jo">' + esc(k['Lié statut'] || 'Joué') + '</u></div></div>'; }
 		h += '<dl class="pl-facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1] || '—') + '</dd></div>'; }).join('') + '</dl><div class="pl-two">';
 		h += '<section>' + titre(lie ? 'Ce qui les lie' : 'Son histoire') + ps(L('HISTOIRE')) + '</section>';
 		h += '<section>' + titre('Caractère') + (traits.length ? '<div class="pl-tags">' + traits.map(function (t) { return '<b class="g">' + esc(t) + '</b>'; }).join('') + '</div>' : '') + ps(carP) + '</section>';
 		if (an.length) { h += '<section>' + titre('Anecdotes') + '<ul class="pl-li">' + an.map(function (a) { return '<li>' + esc(a.replace(/^[-•]\s*/, '')) + '</li>'; }).join('') + '</ul></section>'; }
 		h += '<section>' + titre('Ce que le staff attend') + '<ul class="pl-li or"><li><b>Respecter les points fixes.</b> Sa famille et son passé' + (lie ? ', ainsi que son lien de départ,' : '') + ' ne changent pas.</li><li><b>Libre à toi</b> pour le caractère, les projets et la suite de l’histoire.</li><li><b>Un seul joueur</b> par personnage : réserve-le avant de le présenter.</li></ul></section></div>';
-		return h + '<div class="pl-act"><a class="btn g" href="' + esc(ctx.reply) + '">Réserver ce personnage</a><a class="btn" href="/h2-">Voir le générateur</a><u class="pl-st ' + etat(st) + '">' + 'Statut : ' + esc(st) + '</u></div></div>';
+		h += '<div class="pl-act e-' + st.e + '"><div class="pl-dis"><i></i><div><b>' + esc(st.t) + '</b>' + (st.s ? '<span>' + esc(st.s) + '</span>' : '') + '</div></div>' + (st.ok ? '<a class="btn" href="/h2-">Voir le générateur</a><a class="btn g" href="' + esc(ctx.reply) + '">Réserver ce personnage</a>' : '<a class="btn" href="' + esc(ctx.forum) + '">Voir les autres personnages</a>') + '</div>';
+		return h + '</div>';
 	}
 	function liens(D) {
 		var k = kv(sec(D, 'FAMILLE ET LIENS').lines), nm = k['Personnage'] || '', hc = HCOL[(k['Maison'] || '').toLowerCase()] || '#d9b36a', img = safeUrl(k['Image']) || D.img;
@@ -3321,6 +3326,18 @@ function rvHibouxSlide(R) {
 		var fam = rows(sec(D, 'FAMILLE')), lk = rows(sec(D, 'LIENS DE DÉPART')), sc = sec(D, 'SCÈNE D’OUVERTURE') || sec(D, 'SCÈNE D\'OUVERTURE'), sh = '';
 		if (sc) { sc.lines.forEach(function (x) { var s = /^Scène\s*:\s*(.*)$/.exec(x); if (s) { var p = parts(s[1]); sh += '<div class="pl-sc"><div class="t"><small>À jouer ensemble</small><u class="pl-st bl">Ouvert</u></div><b>' + esc(p[0] || '') + '</b><em>' + esc(p[1] || '') + '</em><div class="pl-tx"><p>' + esc(p[2] || '') + '</p></div></div>'; } }); }
 		return '<div class="pl-card" style="--h:' + hc + ';--n:#d9b36a"><div class="pl-hero s">' + por(img, nm) + '<div class="pl-id"><div class="pl-tags"><b class="c">Famille &amp; liens</b></div><h2 class="pl-name">' + esc(nm) + '</h2></div></div><div class="pl-two">' + (fam ? '<section>' + titre('Sa famille') + '<ul class="pl-pe">' + fam + '</ul></section>' : '') + (lk ? '<section>' + titre('Liens de départ') + '<ul class="pl-pe">' + lk + '</ul></section>' : '') + (sh ? '<section class="w">' + titre('Scène d’ouverture proposée') + sh + '</section>' : '') + '</div></div>';
+	}
+	/* carte à poster à la suite : « STATUT : RÉSERVÉ », puis (facultatif) « Joueur : … », « Jusqu’au : … » et une phrase libre. La dernière carte postée commande la fiche du dessus. */
+	function lireStatut(c, chef) {
+		var post = c.closest('.post'), L = parseLignes(c), m = /^STATUT\s*:\s*(.+)$/i.exec(L[0] || ''), et = m && etat(parts(m[1])[0]); if (!m || !DISPO[et]) { return null; }
+		var av = post && post.querySelector('.postprofile-avatar'), rg = post && post.querySelector('.postprofile-rank');
+		if (!((av && chef && av.getAttribute('data-id') === chef) || (rg && /^\s*(admin|mod[ée]r|staff)/i.test(rg.textContent)))) { return null; }
+		var k = kv(L.slice(1)), au = k['Jusqu’au'] || k['Jusqu\'au'] || '', v = [DISPO[et][0], k['Joueur'] || k['Joueuse'] || parts(m[1])[1] || '', au];
+		return { v: v.map(function (x) { return x.replace(/\|/g, ' '); }).join(' | '), note: L.slice(1).filter(function (x) { return !/^(Joueur|Joueuse|Jusqu[’']au)\s*:/.test(x); }) };
+	}
+	function carteStatut(S, P, ctx) {
+		var d = dispo(S.v);
+		return '<div class="pl-card pl-sta e-' + d.e + '" style="--n:var(--e)">' + facet(P.img, ini(P.nm)) + '<div class="x"><small>' + esc(P.nm) + '</small><h3>' + esc(d.t) + '</h3><p>' + esc(d.s) + '</p>' + S.note.map(function (x) { return '<q>' + esc(x) + '</q>'; }).join('') + '</div>' + (d.ok && ctx.der ? '<a class="btn g" href="' + esc(ctx.reply) + '">Réserver ce personnage</a>' : '') + '</div>';
 	}
 	function avatars() {
 		var els = document.querySelectorAll('[data-pl-av]'); if (!els.length || !window.fetch) { return; }
@@ -3331,15 +3348,18 @@ function rvHibouxSlide(R) {
 	}
 	function run() {
 		var main = document.getElementById('main-content'); if (!main) { return; }
-		var cs = main.querySelectorAll('.postbody .content, .post .content');
+		var cs = main.querySelectorAll('.postbody .content, .post .content'), P = null, sts = [], last = '';
+		Array.prototype.forEach.call(cs, function (c) { if (!P && parseLignes(c)[0] === 'PERSONNAGE PRÉDÉFINI') { var D = parse(c), k = kv(sec(D, 'PERSONNAGE PRÉDÉFINI').lines), a = c.closest('.post'); a = a && a.querySelector('.postprofile-avatar'); P = { nm: trim((k['Prénom'] || '') + ' ' + (k['Nom'] || '')), img: safeUrl(k['Image']) || D.img, chef: a ? a.getAttribute('data-id') : '' }; } });
+		if (P) { Array.prototype.forEach.call(cs, function (c) { var S = lireStatut(c, P.chef); if (S) { sts.push([c, S]); last = S.v; } }); }
 		Array.prototype.forEach.call(cs, function (c) {
 			if (c.getAttribute('data-rv-pd')) { return; }
 			var first = trim(plain(c.innerHTML.replace(/<br\s*\/?>/gi, '\n')).replace(/ /g, ' ').split('\n').filter(function (x) { return trim(x); })[0] || '');
 			if (first !== 'PERSONNAGE PRÉDÉFINI' && first !== 'FAMILLE ET LIENS') { return; }
 			c.setAttribute('data-rv-pd', '1');
-			var D = parse(c), post = c.closest('.post') || c.parentNode, reply = document.querySelector('a[href*="mode=reply"]'), ctx = { reply: reply ? reply.getAttribute('href') : '#' };
+			var D = parse(c), post = c.closest('.post') || c.parentNode, reply = document.querySelector('a[href*="mode=reply"]'), fo = document.querySelectorAll('a.nav[href^="/f"], .sub-header-path a[href^="/f"], .pathname-box a[href^="/f"]'), ctx = { reply: reply ? reply.getAttribute('href') : '#', statut: last, forum: fo.length ? fo[fo.length - 1].getAttribute('href') : '/f13-' };
 			try { c.innerHTML = '<div class="rv-pl">' + (first === 'FAMILLE ET LIENS' ? liens(D) : fiche(D, ctx)) + '</div>'; if (post && post.classList) { post.classList.add('rv-pd-post'); document.body.classList.add('rv-plp'); } } catch (e) { if (window.console) { console.log('rv-pd', e); } }
 		});
+		sts.forEach(function (x, i) { var c = x[0], post = c.closest('.post'), rp = document.querySelector('a[href*="mode=reply"]'); c.setAttribute('data-rv-pd', '1'); c.innerHTML = '<div class="rv-pl">' + carteStatut(x[1], P, { der: i === sts.length - 1, reply: rp ? rp.getAttribute('href') : '#' }) + '</div>'; if (post) { post.classList.add('rv-pd-post'); } });
 		avatars();
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 60); }); } else { setTimeout(run, 60); }

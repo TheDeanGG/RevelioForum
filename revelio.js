@@ -3411,8 +3411,8 @@ function rvHibouxSlide(R) {
 			function liste(t, b) { return '<div class="jg-list" data-t="' + t + '"></div><button type="button" class="pf-btn ghost jg-add" data-add="' + t + '">+ ' + b + '</button>'; }
 			function tete(t) { return '<div class="jg-hd"><b>' + t + '</b><button type="button" class="jg-x" data-del="1">Retirer</button></div>'; }
 			var TPL = {
-				vis: function () { return tete('Un faceclaim') + '<div class="pf-row">' + field('n', 'Acteur ou actrice', 'Adria Arjona', 0, 1) + field('u', 'Adresse de l’avatar', 'https://… (400 × 640 px)', 0, 1) + '</div>'; },
-				fam: function () { return tete('Un proche') + '<div class="pf-row">' + field('l', 'Lien de parenté', 'Mère, frère, tante…', 1, 1) + field('n', 'Prénom et nom', 'À définir, si la place est libre', 1, 1) + '</div>' + gap(field('d', 'Quelques mots', 'Elle a tout sacrifié pour le nom', 0, 1)) + gap(lab('Qui le joue ?') + pills('s', PROCHE, 2)); },
+				vis: function () { return tete('Un faceclaim') + '<div class="pf-row">' + field('n', 'Acteur ou actrice', 'Prénom et nom', 0, 1) + field('u', 'Adresse de l’avatar', 'https://… (400 × 640 px)', 0, 1) + '</div>'; },
+				fam: function () { return tete('Un proche') + '<div class="pf-row">' + field('l', 'Lien de parenté', 'Mère, frère, tante…', 1, 1) + field('n', 'Prénom et nom', 'À définir, si la place est libre', 1, 1) + '</div>' + gap(field('d', 'Quelques mots', 'Ce qu’il faut savoir de cette personne', 0, 1)) + gap(lab('Qui le joue ?') + pills('s', PROCHE, 2)); },
 				lie: function () { return tete('Un lien') + field('n', 'Prénom et nom', 'Le nom exact, s’il est déjà joué', 1, 1) + gap(lab('Nature du lien') + pills('nat', NAT, 1)) + gap(field('d', 'Ce qui les unit', 'Ils partagent un secret depuis Poudlard', 0, 1)) + gap(lab('Ce personnage est') + pills('s', LIBRE, 0)); }
 			};
 
@@ -3420,18 +3420,18 @@ function rvHibouxSlide(R) {
 				'<div data-pane="p"><div class="pf-main"><form class="pf-box" onsubmit="return false">' +
 				bloc('I', 'Le personnage', 'Ce qui s’affiche en tête de sa fiche.',
 					lab('Type') + pills('type', TYPE, 0) + '<p class="pf-hint">Pré-lien : un personnage inventé, lié à quelqu’un du forum. Héritier : un personnage de la saga.</p>' +
-					'<div class="pf-row3 pf-gap">' + field('n', 'Prénom', 'Isolde', 1) + field('p', 'Nom', 'Selwyn', 1) + field('ag', 'Âge', '25 ans', 1) + '</div>' +
+					'<div class="pf-row3 pf-gap">' + field('n', 'Prénom', 'Son prénom', 1) + field('p', 'Nom', 'Son nom', 1) + field('ag', 'Âge', '25 ans', 1) + '</div>' +
 					gap(field('ac', 'Accroche', 'Un surnom, ou une phrase courte qui donne envie')) +
-					gap(lab('Faction', 1) + pills('fac', FACT, 3)) + gap(lab('Maison, actuelle ou passée') + pills('mai', MAIS, -1, 1)) + gap(lab('Statut du sang') + pills('sg', SANG, 0)) +
-					'<div class="pf-row pf-gap">' + field('fa', 'Famille', 'Selwyn') + field('al', 'Allégeance', 'Laisse vide pour « À choisir »') + '</div>' ) +
+					gap(lab('Faction', 1) + pills('fac', FACT, 3)) + gap(lab('Maison, actuelle ou passée') + pills('mai', MAIS, -1, 1)) + gap(lab('Statut du sang') + pills('sg', SANG, -1, 1)) +
+					'<div class="pf-row pf-gap">' + field('fa', 'Famille', 'Nom de sa famille') + field('al', 'Allégeance', 'Laisse vide pour « À choisir »') + '</div>' ) +
 				bloc('II', 'Son visage', 'Propose un ou plusieurs faceclaims, le futur joueur choisira.', liste('vis', 'Ajouter un faceclaim') +
 					gap(lab('En tête de la fiche') + pills('tete', TETE, 0) + '<p class="pf-hint">L’avatar affiché est celui du premier faceclaim.</p>') +
 					'<div class="pf-gap" id="pt-gz">' + field('gif', 'Adresse du GIF', 'https://….gif') + '<p class="pf-hint">Il remplace l’avatar, centré et en entier. Un format large, autour de 500 × 280 px, rend le mieux.</p></div>') +
 				bloc('III', 'Son lien de départ', 'La personne du forum à qui il est lié. Laisse vide s’il n’y en a pas.',
-					'<div class="pf-row"><div>' + lab('Lié à') + '<input id="pt-li" aria-label="Lié à" class="pf-in" type="text" list="pt-noms" autocomplete="off" placeholder="Elijah Gaunt"><datalist id="pt-noms"></datalist></div>' + field('re', 'Relation', 'Promise des familles') + '</div><p class="pf-hint">Avec le nom exact du forum, son visage apparaît tout seul sur la fiche.</p>' + gap(lab('Nature du lien') + pills('nat', NAT, 0))) +
+					'<div class="pf-row"><div>' + lab('Lié à') + '<input id="pt-li" aria-label="Lié à" class="pf-in" type="text" list="pt-noms" autocomplete="off" placeholder="Prénom et nom"><datalist id="pt-noms"></datalist></div>' + field('re', 'Relation', 'Ami d’enfance, rivale, mentor…') + '</div><p class="pf-hint">Avec le nom exact du forum, son visage apparaît tout seul sur la fiche.</p>' + gap(lab('Nature du lien') + pills('nat', NAT, 2))) +
 				bloc('IV', 'Son histoire', 'Donne une base forte, et garde des zones d’ombre pour son futur joueur.',
 					area('hi', 'Histoire, ou ce qui les lie', 'Saute une ligne entre deux paragraphes.', 1, 'tall') + '<p class="pf-wc" id="pt-wc">0 mot</p>' +
-					gap(area('ca', 'Caractère', 'Son tempérament en deux ou trois phrases.', 1)) + gap(field('tr', 'Traits', 'Loyale, Fière, Têtue')) + '<p class="pf-hint">Séparés par des virgules.</p>' +
+					gap(area('ca', 'Caractère', 'Son tempérament en deux ou trois phrases.', 1)) + gap(field('tr', 'Traits', 'Loyauté, Fierté, Curiosité')) + '<p class="pf-hint">Séparés par des virgules.</p>' +
 					gap(area('an', 'Anecdotes', 'Une par ligne.'))) +
 				bloc('V', 'Sa famille', 'Facultatif. Une carte par proche.', liste('fam', 'Ajouter un proche')) +
 				bloc('VI', 'Ses autres liens', 'Facultatif. Ceux qu’il connaît déjà, ou qu’il reste à inventer.', liste('lie', 'Ajouter un lien')) +
@@ -3477,6 +3477,12 @@ function rvHibouxSlide(R) {
 			function av() { return faces()[0] || ['', '']; }
 			function gif() { return gv(box, 'tete', TETE) === 'GIF' ? one(v('gif')) : ''; }
 			function nom() { return trim(cell(v('n')) + ' ' + cell(v('p'))); }
+			function modele(t) {
+				function l(k, d, ap) { if (!new RegExp('^' + k + ' : ', 'm').test(t)) { t = t.replace(ap, function (x) { return x + k + ' : ' + d + '\n'; }); } }
+				l('Prénom', 'Prénom', /^Type : .*\n/m); l('Nom', 'Nom', /^Prénom : .*\n/m); l('Accroche', 'Son accroche', /^Nom : .*\n/m); l('Traits', 'Trait, Trait, Trait', /\nCARACTÈRE\n(?:.+\n)*/);
+				if (!v('hi')) { t = t.replace('\nHISTOIRE\n', '\nHISTOIRE\nSon histoire s’écrira ici.\n'); } if (!v('ca')) { t = t.replace('\nCARACTÈRE\n', '\nCARACTÈRE\nSon caractère s’écrira ici.\n'); }
+				return v('an') ? t : t + '\nANECDOTES\n- Une première anecdote.\n- Une deuxième anecdote.\n';
+			}
 			function msg1() {
 				var vs = faces().filter(function (p) { return p[0]; }), li = one(v('li')), al = v('an').split('\n').map(function (x) { return trim(x).replace(/^[-•]\s*/, ''); }).filter(Boolean);
 				return 'PERSONNAGE PRÉDÉFINI\n' + ln('Type', gv(box, 'type', TYPE)) + ln('Prénom', cell(v('n'))) + ln('Nom', cell(v('p'))) + ln('Accroche', one(v('ac'))) + ln('Âge', one(v('ag'))) + ln('Maison', gv(box, 'mai', MAIS)) + ln('Statut du sang', gv(box, 'sg', SANG)) + ln('Famille', one(v('fa'))) + ln('Allégeance', one(v('al')) || 'À choisir') + ln('Avatar', av()[0]) + ln('Image', av()[1]) + ln('Gif', gif()) + (vs.length > 1 || gif() ? vs.map(function (p) { return ln('Visage', p.join(' | ').replace(/ \| $/, '')); }).join('') : '') +
@@ -3504,7 +3510,7 @@ function rvHibouxSlide(R) {
 				$('wc').textContent = w + ' mot' + (w > 1 ? 's' : '');
 				var ck = [[v('n') && v('p') && v('ag'), 'Prénom, nom et âge'], [av()[0], 'Au moins un faceclaim'], [im, 'Avatar ou GIF ajouté'], [li, 'Lien de départ, s’il y en a un'], [v('hi'), 'Histoire écrite'], [v('ca'), 'Caractère écrit'], [m2, 'Famille ou liens ajoutés']];
 				$('ck').innerHTML = ck.map(function (c) { if (c[0]) { n++; } return '<li' + (c[0] ? ' class="ok"' : '') + '>' + c[1] + '</li>'; }).join(''); $('pb').style.width = Math.round(n / ck.length * 100) + '%';
-				$('f1').innerHTML = '<div class="rv-pl">' + fiche(parse(lu(msg1())), { reply: '#', forum: '#', statut: '' }) + '</div>';
+				$('f1').innerHTML = '<div class="rv-pl">' + fiche(parse(lu(modele(msg1()))), { reply: '#', forum: '#', statut: '' }) + '</div>';
 				$('f2').innerHTML = m2 ? '<div class="rv-pl">' + liens(parse(lu(m2))) + '</div>' : '';
 				each(box.querySelectorAll('.pt-live .rv-pl a'), function (a) { a.setAttribute('tabindex', '-1'); });
 				$('gz').style.display = gv(box, 'tete', TETE) === 'GIF' ? '' : 'none';

@@ -3363,6 +3363,193 @@ function rvHibouxSlide(R) {
 		avatars();
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 60); }); } else { setTimeout(run, 60); }
+	/* ===== générateur de portrait (page HTML contenant <div id="rv-portrait"></div>) : écrit les messages lus ci-dessus et montre la vraie fiche en direct ===== */
+	(function () {
+		var PT_FORUM = 13;               /* id du forum « Les Héritiers & Portraits » */
+		var KEY = 'rv_pt_draft', KEY2 = 'rv_pt_suite', FKEY = 'rv_pt_form';
+		var NAT = [['Amour', '#d65a6b'], ['Amitié', '#8cc7a0'], ['Neutre', '#a8a193'], ['Rivalité', '#e0975f'], ['Ennemi', '#b79be0']];
+		var SANG = ['Sang-pur', 'Sang-mêlé', 'Né-moldu', 'Cracmol', 'Moldu'];
+		var MAIS = [['Gryffondor', '#d65a6b'], ['Serdaigle', '#6fb0cf'], ['Serpentard', '#5fc4a0'], ['Poufsouffle', '#d9b650']];
+		var FACT = ['Élève', 'Corps enseignant', 'Ministère', 'Sorciers', 'Serpentcendres', 'Sans pouvoirs magiques'];
+		var TYPE = ['Pré-lien', 'Héritier'], PROCHE = ['Joué', 'Libre', 'PNJ'], LIBRE = ['Joué', 'Libre'], ETAT = [['Libre', '#8cc7a0'], ['Réservé', '#e0975f'], ['Pris', '#d5cebd'], ['Libéré', '#8fb0d8']];
+		function each(l, f) { Array.prototype.forEach.call(l, f); }
+		function one(s) { return trim(s).replace(/\s*\n+\s*/g, ' '); }
+		function cell(s) { return one(s).replace(/\s*\|\s*/g, ' / '); }
+		function get(k) { try { var d = JSON.parse(localStorage.getItem(k)); return d && Date.now() - d.t < 3600000 ? d : null; } catch (e) { return null; } }
+		function put(k, d) { try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) { } }
+		function del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+
+		/* --- côté éditeur : message 1 dans le nouveau sujet, message 2 dans la réponse au sujet du même personnage --- */
+		function fillEditor() {
+			var ta = document.querySelector('textarea[name=message]'), sj = document.querySelector('input[name=subject]'), nv = /mode=newtopic/.test(location.search), d = get(nv ? KEY : KEY2);
+			if (!ta || !d) { return; }
+			if (!nv) {
+				var page = (document.body.textContent || '').toLowerCase();
+				if (!/mode=reply/.test(location.search) || trim(ta.value) || d.nom.some(function (n) { return page.indexOf(n.toLowerCase()) < 0; })) { return; }
+			}
+			ta.value = d.body; if (nv && sj && !sj.value) { sj.value = d.subject; }
+			try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
+			del(nv ? KEY : KEY2);
+		}
+
+		function page() {
+			var hote = document.getElementById('rv-portrait'), box;
+			if (!hote || hote.getAttribute('data-ok')) { return; }
+			hote.setAttribute('data-ok', '1');
+			hote.innerHTML = '<div id="rv-jr" data-ok="1"></div>'; box = hote.firstChild; /* même habillage que le générateur de journal */
+
+			function attr(k, card) { return card ? 'data-k="' + k + '" aria-label="' : 'id="pt-' + k + '" aria-label="'; }
+			function lab(t, req) { return '<span class="pf-lab">' + t + (req ? ' <em>*</em>' : '') + '</span>'; }
+			function field(k, t, ph, req, card) { return '<div>' + lab(t, req) + '<input ' + attr(k, card) + esc(t) + '" class="pf-in" type="text" placeholder="' + esc(ph || '') + '"></div>'; }
+			function area(k, t, ph, req, cls) { return '<div>' + lab(t, req) + '<textarea ' + attr(k) + esc(t) + '" class="pf-in pf-ta ' + (cls || '') + '" placeholder="' + esc(ph || '') + '"></textarea></div>'; }
+			function pills(k, list, on, opt) { return '<div class="pf-pills" data-g="' + k + '"' + (opt ? ' data-opt="1"' : '') + '>' + list.map(function (o, i) { var s = typeof o === 'string'; return '<button type="button" class="pf-pill' + (i === on ? ' on' : '') + '"' + (s ? '' : ' style="--c:' + o[1] + '"') + ' aria-pressed="' + (i === on) + '"><i></i>' + (s ? o : o[0]) + '</button>'; }).join('') + '</div>'; }
+			function bloc(n, t, sub, inner) { return '<div class="pf-sec"><h2 class="pf-h"><i><b>' + n + '</b></i>' + t + '</h2><p class="pf-sub">' + sub + '</p>' + inner + '</div>'; }
+			function gap(x) { return '<div class="pf-gap">' + x + '</div>'; }
+			function liste(t, b) { return '<div class="jg-list" data-t="' + t + '"></div><button type="button" class="pf-btn ghost jg-add" data-add="' + t + '">+ ' + b + '</button>'; }
+			function tete(t) { return '<div class="jg-hd"><b>' + t + '</b><button type="button" class="jg-x" data-del="1">Retirer</button></div>'; }
+			var TPL = {
+				fam: function () { return tete('Un proche') + '<div class="pf-row">' + field('l', 'Lien de parenté', 'Mère, frère, tante…', 1, 1) + field('n', 'Prénom et nom', 'À définir, si la place est libre', 1, 1) + '</div>' + gap(field('d', 'Quelques mots', 'Elle a tout sacrifié pour le nom', 0, 1)) + gap(lab('Qui le joue ?') + pills('s', PROCHE, 2)); },
+				lie: function () { return tete('Un lien') + field('n', 'Prénom et nom', 'Le nom exact, s’il est déjà joué', 1, 1) + gap(lab('Nature du lien') + pills('nat', NAT, 1)) + gap(field('d', 'Ce qui les unit', 'Ils partagent un secret depuis Poudlard', 0, 1)) + gap(lab('Ce personnage est') + pills('s', LIBRE, 0)); }
+			};
+
+			box.innerHTML = '<div class="pf-root"><div class="pt-tabs" role="tablist"><button type="button" role="tab" class="on" data-tab="p" aria-selected="true">Créer un portrait</button><button type="button" role="tab" data-tab="s" aria-selected="false">Changer un statut</button></div>' +
+				'<div data-pane="p"><div class="pf-main"><form class="pf-box" onsubmit="return false">' +
+				bloc('I', 'Le personnage', 'Ce qui s’affiche en tête de sa fiche.',
+					lab('Type') + pills('type', TYPE, 0) + '<p class="pf-hint">Pré-lien : un personnage inventé, lié à quelqu’un du forum. Héritier : un personnage de la saga.</p>' +
+					'<div class="pf-row3 pf-gap">' + field('n', 'Prénom', 'Isolde', 1) + field('p', 'Nom', 'Selwyn', 1) + field('ag', 'Âge', '25 ans', 1) + '</div>' +
+					gap(field('ac', 'Accroche', 'Un surnom, ou une phrase courte qui donne envie')) +
+					gap(lab('Faction', 1) + pills('fac', FACT, 3)) + gap(lab('Maison, actuelle ou passée') + pills('mai', MAIS, -1, 1)) + gap(lab('Statut du sang') + pills('sg', SANG, 0)) +
+					'<div class="pf-row pf-gap">' + field('fa', 'Famille', 'Selwyn') + field('al', 'Allégeance', 'Laisse vide pour « À choisir »') + '</div>' +
+					'<div class="pf-row pf-gap">' + field('av', 'Avatar conseillé', 'Nom de l’acteur ou de l’actrice') + field('im', 'Adresse de l’image', 'https://… (400 × 640 px)') + '</div>') +
+				bloc('II', 'Son lien de départ', 'La personne du forum à qui il est lié. Laisse vide s’il n’y en a pas.',
+					'<div class="pf-row"><div>' + lab('Lié à') + '<input id="pt-li" aria-label="Lié à" class="pf-in" type="text" list="pt-noms" autocomplete="off" placeholder="Elijah Gaunt"><datalist id="pt-noms"></datalist></div>' + field('re', 'Relation', 'Promise des familles') + '</div><p class="pf-hint">Avec le nom exact du forum, son visage apparaît tout seul sur la fiche.</p>' + gap(lab('Nature du lien') + pills('nat', NAT, 0))) +
+				bloc('III', 'Son histoire', 'Donne une base forte, et garde des zones d’ombre pour son futur joueur.',
+					area('hi', 'Histoire, ou ce qui les lie', 'Saute une ligne entre deux paragraphes.', 1, 'tall') + '<p class="pf-wc" id="pt-wc">0 mot</p>' +
+					gap(area('ca', 'Caractère', 'Son tempérament en deux ou trois phrases.', 1)) + gap(field('tr', 'Traits', 'Loyale, Fière, Têtue')) + '<p class="pf-hint">Séparés par des virgules.</p>' +
+					gap(area('an', 'Anecdotes', 'Une par ligne.'))) +
+				bloc('IV', 'Sa famille', 'Facultatif. Une carte par proche.', liste('fam', 'Ajouter un proche')) +
+				bloc('V', 'Ses autres liens', 'Facultatif. Ceux qu’il connaît déjà, ou qu’il reste à inventer.', liste('lie', 'Ajouter un lien')) +
+				bloc('VI', 'Scène d’ouverture', 'Facultatif. Le premier RP que tu proposes.', '<div class="pf-row">' + field('st', 'Titre', 'La lettre restée sans réponse') + field('sl', 'Lieu et date', 'Pré-au-Lard, hiver 2026') + '</div>' + gap(area('sr', 'Résumé', 'Comment la scène commence, en une ou deux phrases.'))) +
+				'<div class="pf-acts"><p><span class="jg-draft" id="pt-draft">Brouillon enregistré automatiquement sur cet appareil.</span> <button type="button" class="jg-clr" id="pt-clr">Effacer le brouillon</button></p><div><button type="button" class="pf-btn" id="pt-go">Générer mon portrait</button></div></div>' +
+				'<div class="pf-out" id="pt-out" style="display:none"></div></form>' +
+				'<aside class="pf-side"><section class="pf-box pf-card"><h3>Aperçu</h3><div class="pf-pv" id="pt-pv"></div><button type="button" class="pf-btn ghost pt-voir" id="pt-voir">Voir la fiche entière</button></section>' +
+				'<section class="pf-box pf-card"><h3>Avancement</h3><div class="pf-prog"><b id="pt-pb" style="width:0"></b></div><ul class="pf-ck" id="pt-ck"></ul></section></aside></div>' +
+				'<div class="pt-live" id="pt-live"><h2 class="pf-h">Ta fiche, telle qu’elle s’affichera</h2><div id="pt-f1"></div><div id="pt-f2"></div></div></div>' +
+				'<div data-pane="s" hidden><div class="pf-box">' +
+				bloc('I', 'Le statut', 'À poster en réponse dans le sujet du portrait. Seuls son auteur et le staff peuvent le faire.', pills('et', ETAT, 1) +
+					'<div class="pf-row pf-gap" id="pt-qui">' + field('jo', 'Joueur', 'Pseudo, facultatif') + field('ju', 'Jusqu’au', '7 janvier, facultatif') + '</div>' + gap(field('mo', 'Un mot', 'Une phrase libre, facultative'))) +
+				'<div class="pf-out"><div id="pt-sv" class="pt-sv"></div><div class="pt-code" id="pt-sc"></div></div></div></div></div>';
+
+			function $(id) { return document.getElementById('pt-' + id); }
+			function v(k) { var e = $(k); return e ? trim(e.value) : ''; }
+			function gi(g) { for (var i = 0; g && i < g.children.length; i++) { if (g.children[i].classList.contains('on')) { return i; } } return -1; }
+			function si(g, n) { each(g.children, function (x, i) { x.classList.toggle('on', i === n); x.setAttribute('aria-pressed', i === n); }); }
+			function gv(s, k, list) { var i = gi(s.querySelector('[data-g="' + k + '"]')); return i < 0 ? '' : typeof list[i] === 'string' ? list[i] : list[i][0]; }
+			function cards(t) { return Array.prototype.slice.call(box.querySelectorAll('[data-t="' + t + '"] .jg-card')); }
+			function cv(c, k) { return cell(c.querySelector('[data-k="' + k + '"]').value); }
+			function addCard(t, d) {
+				var c = document.createElement('div'); c.className = 'jg-card'; c.innerHTML = TPL[t](); box.querySelector('[data-t="' + t + '"]').appendChild(c);
+				if (d) { each(c.querySelectorAll('[data-k]'), function (e) { e.value = d.f[e.getAttribute('data-k')] || ''; }); each(c.querySelectorAll('[data-g]'), function (g) { si(g, d.g[g.getAttribute('data-g')]); }); }
+				return c;
+			}
+
+			/* --- brouillon --- */
+			function prise(s, f, a) { var o = { f: {}, g: {} }; each(s.querySelectorAll(f), function (e) { if (a || !e.closest('.jg-card')) { o.f[a ? e.getAttribute('data-k') : e.id.slice(3)] = e.value; } }); each(s.querySelectorAll('[data-g]'), function (g) { if (a || !g.closest('.jg-card')) { o.g[g.getAttribute('data-g')] = gi(g); } }); return o; }
+			var tm = null;
+			function save() { clearTimeout(tm); tm = setTimeout(function () { var d = prise(box, 'input[id^="pt-"],textarea[id^="pt-"]:not([readonly])'); d.L = {}; ['fam', 'lie'].forEach(function (t) { d.L[t] = cards(t).map(function (c) { return prise(c, '[data-k]', 1); }); }); try { localStorage.setItem(FKEY, JSON.stringify(d)); $('draft').textContent = 'Brouillon enregistré.'; } catch (e) { $('draft').textContent = 'Brouillon non enregistré (stockage du navigateur indisponible).'; } }, 400); }
+			function restore() {
+				var d = null; try { d = JSON.parse(localStorage.getItem(FKEY)); } catch (e) { }
+				d = d || window.RV_PT_EXEMPLE; if (!d) { return; }
+				Object.keys(d.f || {}).forEach(function (k) { var e = $(k); if (e) { e.value = d.f[k]; } });
+				Object.keys(d.g || {}).forEach(function (k) { var g = box.querySelector('[data-g="' + k + '"]'); if (g && !g.closest('.jg-card')) { si(g, d.g[k]); } });
+				['fam', 'lie'].forEach(function (t) { ((d.L || {})[t] || []).forEach(function (o) { addCard(t, o); }); });
+			}
+
+			/* --- les messages --- */
+			function ln(k, x) { return x ? k + ' : ' + x + '\n' : ''; }
+			function nom() { return trim(cell(v('n')) + ' ' + cell(v('p'))); }
+			function msg1() {
+				var li = one(v('li')), al = v('an').split('\n').map(function (x) { return trim(x).replace(/^[-•]\s*/, ''); }).filter(Boolean);
+				return 'PERSONNAGE PRÉDÉFINI\n' + ln('Type', gv(box, 'type', TYPE)) + ln('Prénom', cell(v('n'))) + ln('Nom', cell(v('p'))) + ln('Accroche', one(v('ac'))) + ln('Âge', one(v('ag'))) + ln('Maison', gv(box, 'mai', MAIS)) + ln('Statut du sang', gv(box, 'sg', SANG)) + ln('Famille', one(v('fa'))) + ln('Allégeance', one(v('al')) || 'À choisir') + ln('Avatar', one(v('av'))) + ln('Image', one(v('im'))) +
+					(li ? ln('Lié à', li) + ln('Nature', gv(box, 'nat', NAT)) + ln('Relation', one(v('re'))) : '') + 'Statut : Libre\n' +
+					'\nHISTOIRE\n' + v('hi') + '\n\nCARACTÈRE\n' + (v('ca') ? v('ca') + '\n' : '') + ln('Traits', one(v('tr'))) + (al.length ? '\nANECDOTES\n' + al.map(function (x) { return '- ' + x; }).join('\n') + '\n' : '');
+			}
+			function msg2() {
+				var F = cards('fam').filter(function (c) { return cv(c, 'l') || cv(c, 'n'); }), K = cards('lie').filter(function (c) { return cv(c, 'n'); }), sc = v('st') || v('sr');
+				if (!F.length && !K.length && !sc) { return ''; }
+				return 'FAMILLE ET LIENS\n' + ln('Personnage', nom()) + ln('Maison', gv(box, 'mai', MAIS)) + ln('Image', one(v('im'))) +
+					(F.length ? '\nFAMILLE\n' + F.map(function (c) { return 'Famille : ' + [cv(c, 'l'), cv(c, 'n') || 'À définir', cv(c, 'd'), gv(c, 's', PROCHE)].join(' | ') + '\n'; }).join('') : '') +
+					(K.length ? '\nLIENS DE DÉPART\n' + K.map(function (c) { return 'Lien : ' + [gv(c, 'nat', NAT), cv(c, 'n'), cv(c, 'd'), gv(c, 's', LIBRE)].join(' | ') + '\n'; }).join('') : '') +
+					(sc ? '\nSCÈNE D’OUVERTURE\nScène : ' + [cell(v('st')), cell(v('sl')), cell(v('sr'))].join(' | ') + '\n' : '');
+			}
+			function msg3() { var e = gv(box, 'et', ETAT), q = e === 'Réservé' || e === 'Pris'; return 'STATUT : ' + e.toUpperCase() + '\n' + (q ? ln('Joueur', cell(v('jo'))) : '') + (e === 'Réservé' ? ln('Jusqu’au', cell(v('ju'))) : '') + one(v('mo')); }
+			function titreSujet() { var f = gv(box, 'fac', FACT), m = gv(box, 'mai', MAIS); return [nom(), cell(v('av')) || 'Avatar libre', f === 'Élève' && m ? m : f].join(' | '); }
+			function lu(t) { var d = document.createElement('div'); d.innerHTML = esc(t.replace(/\[\/?(b|i|u|s|color|size|font|center|justify|left|right)(=[^\]]*)?\]/gi, '')).replace(/\n/g, '<br>'); return d; }
+
+			/* --- aperçu --- */
+			function champ(t) { return '<textarea readonly aria-label="Code à copier">' + esc(t) + '</textarea>'; }
+			function update() {
+				var m2 = msg2(), h = gv(box, 'mai', MAIS), li = v('li'), im = safeUrl(v('im')), w = (v('hi').match(/\S+/g) || []).length, e = gi(box.querySelector('[data-g="et"]')), n = 0, m3 = trim(msg3()), L = m3.split('\n'), k = kv(L.slice(1));
+				$('pv').style.setProperty('--c', HCOL[h.toLowerCase()] || '#d9b36a');
+				$('pv').innerHTML = '<div class="av"><i></i><b>' + esc(((v('n').charAt(0) || 'P') + (v('p').charAt(0) || 'N')).toUpperCase()) + '</b></div><strong>' + esc(nom() || 'Prénom Nom') + '</strong>' + (v('ac') ? '<small>' + esc(v('ac')) + '</small>' : '') + '<ul><span>Type</span><li>' + gv(box, 'type', TYPE) + '</li>' + (h ? '<span>Maison</span><li>' + h + '</li>' : '') + (li ? '<span>Lié à</span><li>' + esc(li) + '</li>' : '') + '<span>Famille</span><li>' + cards('fam').length + '</li><span>Liens</span><li>' + cards('lie').length + '</li></ul>';
+				$('wc').textContent = w + ' mot' + (w > 1 ? 's' : '');
+				var ck = [[v('n') && v('p') && v('ag'), 'Prénom, nom et âge'], [im, 'Image ajoutée'], [li, 'Lien de départ, s’il y en a un'], [v('hi'), 'Histoire écrite'], [v('ca'), 'Caractère écrit'], [m2, 'Famille ou liens ajoutés']];
+				$('ck').innerHTML = ck.map(function (c) { if (c[0]) { n++; } return '<li' + (c[0] ? ' class="ok"' : '') + '>' + c[1] + '</li>'; }).join(''); $('pb').style.width = Math.round(n / ck.length * 100) + '%';
+				$('f1').innerHTML = '<div class="rv-pl">' + fiche(parse(lu(msg1())), { reply: '#', forum: '#', statut: '' }) + '</div>';
+				$('f2').innerHTML = m2 ? '<div class="rv-pl">' + liens(parse(lu(m2))) + '</div>' : '';
+				each(box.querySelectorAll('.pt-live .rv-pl a'), function (a) { a.setAttribute('tabindex', '-1'); });
+				$('qui').style.display = e === 1 || e === 2 ? '' : 'none'; $('ju').parentNode.style.display = e === 1 ? '' : 'none';
+				$('sv').innerHTML = '<div class="rv-pl">' + carteStatut({ lien: '', qui: k['Joueur'] || '', v: [gv(box, 'et', ETAT), k['Joueur'] || '', k['Jusqu’au'] || ''].join(' | '), note: v('mo') ? [one(v('mo'))] : [] }, { nm: nom() || 'Ton personnage', img: im }, { der: false, reply: '#' }) + '</div>';
+				$('sc').innerHTML = champ(m3) + '<div class="pf-bar2"><button type="button" class="pf-btn" data-copy="1">Copier le code</button><span class="pf-ok" role="status"></span></div>';
+				visages();
+				if ($('out').style.display !== 'none') { sortie(); }
+			}
+			function sortie() {
+				var m = [], a = msg1(), b = msg2(), t = titreSujet();
+				if (!v('n') || !v('p')) { m.push('prénom et nom'); } if (!v('ag')) { m.push('âge'); } if (!v('hi')) { m.push('histoire'); } if (!v('ca')) { m.push('caractère'); }
+				if (v('im') && !safeUrl(v('im'))) { m.push('une adresse d’image qui commence par https://'); }
+				$('out').innerHTML = (m.length ? '<div class="pf-err" style="margin:0 0 20px"><b>Il manque encore :</b> ' + m.join(', ') + '.</div>' : '') +
+					'<div class="pt-code">' + lab('1. Le sujet') + champ(a) + '<div class="pf-bar2"><a class="pf-btn" data-open="1" href="/post?mode=newtopic&f=' + PT_FORUM + '">Ouvrir l’éditeur</a><button type="button" class="pf-btn ghost" data-copy="1">Copier le code</button><span class="pf-ok" role="status"></span></div><p class="pf-hint">Titre du sujet : <b>' + esc(t) + '</b></p></div>' +
+					(b ? '<div class="pt-code pt-2">' + lab('2. La réponse, juste après') + champ(b) + '<div class="pf-bar2"><button type="button" class="pf-btn" data-copy="1">Copier le code</button><span class="pf-ok" role="status"></span></div><p class="pf-hint">Une fois le sujet posté, clique sur Répondre et colle ce deuxième message.</p></div>' : '');
+			}
+
+			/* --- noms et visages du forum --- */
+			var AV = {};
+			function visages() { each(box.querySelectorAll('[data-pl-av]'), function (e) { var s = AV[e.getAttribute('data-pl-av')], z = e.querySelector('.pl-dia'); if (s && z) { z.innerHTML = '<img src="' + esc(s) + '" alt="">'; } }); }
+			function membres() {
+				if (window.RV_PT_VISAGES) { AV = window.RV_PT_VISAGES; $('noms').innerHTML = Object.keys(AV).map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); visages(); return; }
+				if (!window.fetch) { return; }
+				fetch('/memberlist', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
+					each(new DOMParser().parseFromString(t, 'text/html').querySelectorAll('.mbx-av img'), function (i) { var n = i.getAttribute('alt'), s = safeUrl(i.getAttribute('src')); if (n && s) { AV[n] = s; } });
+					$('noms').innerHTML = Object.keys(AV).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); visages();
+				})['catch'](function () { });
+			}
+
+			box.addEventListener('click', function (e) {
+				var b = e.target.closest('button, a'), t; if (!b) { return; }
+				if (b.closest('.rv-pl')) { e.preventDefault(); return; }
+				if (t = b.getAttribute('data-tab')) { each(box.querySelectorAll('[data-tab]'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); each(box.querySelectorAll('[data-pane]'), function (x) { x.hidden = x.getAttribute('data-pane') !== t; }); return; }
+				if (t = b.getAttribute('data-add')) { t = addCard(t); update(); save(); t.querySelector('input').focus(); return; }
+				if (b.getAttribute('data-del')) { t = b.closest('.jg-card'); t.parentNode.removeChild(t); update(); save(); return; }
+				if (b.classList.contains('pf-pill')) { t = b.parentNode; si(t, b.classList.contains('on') && t.getAttribute('data-opt') ? -1 : Array.prototype.indexOf.call(t.children, b)); update(); save(); return; }
+				if (b.getAttribute('data-open')) { put(KEY, { t: Date.now(), body: msg1(), subject: titreSujet() }); if (msg2()) { put(KEY2, { t: Date.now(), body: msg2(), nom: [v('n'), v('p')] }); } else { del(KEY2); } return; }
+				if (b.getAttribute('data-copy')) {
+					var z = b.closest('.pt-code'), ta = z.querySelector('textarea'), ok = function () { z.querySelector('.pf-ok').textContent = 'Code copié.'; }, vieux = function () { ta.select(); try { if (document.execCommand('copy')) { ok(); } } catch (x) { } };
+					if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(ok, vieux); } else { vieux(); } return;
+				}
+				if (b.id === 'pt-voir') { $('live').scrollIntoView({ behavior: 'smooth' }); return; }
+				if (b.id === 'pt-go') { $('out').style.display = 'block'; sortie(); $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+				if (b.id === 'pt-clr') {
+					if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'Confirmer : tout effacer'; setTimeout(function () { b.removeAttribute('data-sure'); b.textContent = 'Effacer le brouillon'; }, 4000); return; }
+					clearTimeout(tm); del(FKEY); window.RV_PT_EXEMPLE = null; hote.removeAttribute('data-ok'); page(); hote.scrollIntoView();
+				}
+			});
+			box.addEventListener('input', function () { update(); save(); });
+			restore(); update(); membres();
+		}
+		function depart() { if (/\/post/.test(location.pathname)) { fillEditor(); } page(); }
+		if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', depart); } else { depart(); }
+	})();
 })();
 
 /* REVELIO — contenu du menu latéral : appelé par le script de la barre du haut (template overall_header) */

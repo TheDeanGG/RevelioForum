@@ -3864,3 +3864,25 @@ body.rv-plp .rv-vt{grid-template-columns:minmax(0,1fr)!important}
 #main-content .rv-pl .pl-sta q{display:block;margin-top:8px;quotes:none;font:italic 400 20px/1.45 'EB Garamond',serif;color:#cfc8b8}
 @container rvl (max-width:640px){#main-content .rv-pl .pl-sta{flex-wrap:wrap;gap:18px;padding:24px 20px}#main-content .rv-pl .pl-sta .pl-dia{width:104px;height:104px}#main-content .rv-pl .pl-sta small{font-size:10px;letter-spacing:1.8px}#main-content .rv-pl .pl-sta h3{font-size:31px;letter-spacing:1px}#main-content .rv-pl .pl-sta p{font-size:15.5px}}
 #main-content .rv-pl .pl-sta p a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--e) 60%,transparent);text-underline-offset:4px}
+
+/* ===== générateur de portrait (#rv-portrait) : reprend l'habillage du générateur de journal, plus les onglets et la fiche en direct ===== */
+#rv-portrait .pt-tabs{display:flex;flex-wrap:wrap;gap:28px;border-bottom:1px solid rgba(255,255,255,.1)}
+#rv-portrait .pt-tabs button{margin:0 0 -1px;padding:12px 0;cursor:pointer;background:none !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0;box-shadow:none;color:#a8a193 !important;font:500 15px 'Cinzel',serif;letter-spacing:.06em}
+#rv-portrait .pt-tabs button.on{color:#f4efe0 !important;border-bottom-color:#d9b36a !important}
+#rv-portrait button:focus-visible{outline:2px solid #d9b36a;outline-offset:3px}
+#rv-portrait [data-pane="s"]{margin-top:28px}
+#rv-portrait [hidden]{display:none !important}
+#rv-portrait .pt-voir{display:block;width:100%;margin:14px 0 0 !important;padding:12px 10px}
+#rv-portrait .pt-live{margin-top:44px}
+#rv-portrait .pt-live>.pf-h{margin:0 0 18px}
+#rv-portrait #pt-f2:not(:empty){margin-top:24px}
+#rv-portrait .pt-live .rv-pl a{cursor:default}
+#rv-portrait .pt-2{margin-top:30px}
+#rv-portrait .pt-sv{margin:0 0 22px}
+#rv-portrait [data-pane="s"] .pf-out textarea{min-height:104px}
+#rv-portrait .pf-ta{min-height:112px}
+#rv-portrait .pf-ta.tall{min-height:240px}
+@container pf (max-width:519px){#rv-portrait .pf-row,#rv-portrait .pf-row3{grid-template-columns:minmax(0,1fr)}#rv-portrait #pt-qui{grid-template-columns:1fr 1fr}#rv-portrait .pf-out{padding:22px 18px}#rv-portrait .pt-tabs{gap:20px}#rv-portrait .pt-tabs button{font-size:13px;letter-spacing:.03em}}
+
+/* générateurs (présentation, journal, portrait) : une seule colonne sur téléphone et tablette, le formulaire y était écrasé par l'aperçu */
+@container pf (max-width:799px){#rv-pres .pf-main,#rv-jr .pf-main{grid-template-columns:minmax(0,1fr)}}

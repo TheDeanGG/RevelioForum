@@ -4193,6 +4193,14 @@ a.rvt-b{display:inline-block;text-decoration:none !important}
 .rvt a.rvt-b:not(.p){color:#f0d28f !important;font-family:'Montserrat',sans-serif !important}
 .rvv-c .rvt-2{gap:6px;flex-wrap:nowrap}.rvv-c .rvt-2 .rvt-b{padding-left:11px;padding-right:11px}.rvt-b{box-shadow:none !important}
 /* page du sujet */
-.rvv-page:not(.rvv-voir) .rvv-vote,.rvv-page:not(.rvv-voir) .rv-vt .topic-actions .pagination,.rvv-page .rv-vt .rv-aside .rv-turn{display:none !important}
+.rvv-simple .rvv-vote,.rvv-simple .rv-vt .topic-actions .pagination,.rvv-page .rv-vt .rv-aside .rv-turn{display:none !important}
+/* messages habituels ou vue simplifiée */
+.rvv-page:not(.rvv-simple) .rvv-s,.rvv-simple .rvv-new{display:none}
+.rvv-reg .rvv-h{align-items:center;margin-bottom:16px}.rvv-s>span{display:block;margin:0 4px 4px;font:400 13px 'Poppins',sans-serif;color:#a8a193}
+.rvv-vue{display:flex;flex:none;gap:4px;padding:4px;border:1px solid rgba(217,179,106,.35);border-radius:999px}
+.rvv-vue button{min-height:34px;padding:8px 16px;border:0;border-radius:999px;background:none;color:#cfc9ba;font:600 11px/1.2 'Montserrat',sans-serif;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.rvv-vue button:hover{color:#f0d28f}.rvv-vue button[aria-pressed=true]{background:#e3c27c;color:#17110a}.rvv-vue button:focus-visible{outline:2px solid #f0d28f;outline-offset:2px}
+.rvv-new{margin:0 4px 16px;font:400 14px/1.5 'Poppins',sans-serif;color:#cfc9ba}.rvv-new:empty{display:none}.rvv-new .rvv-f{display:inline;margin:0 0 0 6px;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.rvv-reg .rvv-h{display:flex;flex-wrap:wrap}.rvv-vue button{min-height:40px}}
 .rvv-0{margin:0;padding:16px 4px;font:400 14px/1.6 'Poppins',sans-serif;color:#a8a193}
 .rvv-r a{color:inherit !important;text-decoration:none}.rvv-r a:hover b{text-decoration:underline}

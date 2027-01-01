@@ -4302,7 +4302,7 @@ function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_V
 (function () {
   var TID = window.RV_VOTE_T || 0, H = 7200000, FLOOD = 11000;
   var S = [['fp', 'Forum RPG Portal', 'https://www.forumrpg.fr/vote/revelio-forum-rpg-harry-potter-ndgs8x'], ['ap', 'Airpéger', 'https://www.rpg-tops.com/vote/6b29bf2114f32a3a109d559c']];
-  var U, UID, ME, KEY, st, topic = false, tab, vol, W, sig = '', open = false, list = [], busy = false, err = '';
+  var U, UID, ME, KEY, st, topic = false, tab, vol, W, sig = '', open = false, list = [], busy = false, err = '', simple = false, fin = 0;
   function site(k) { return k === 'ap' ? S[1] : S[0]; }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;'); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -4338,7 +4338,7 @@ function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_V
   /* du plus récent au plus ancien, 24 h au plus, 5 pages au plus */
   function collect() {
     return get(turl(0)).then(function (first) {
-      var all = votes(first), max = lastStart(first), sz = step(first), n = 0;
+      var all = votes(first), max = lastStart(first); fin = max; var sz = step(first), n = 0;
       function back(s) {
         if (!sz || s <= 0 || n++ >= 5) { return all; }
         return get(turl(s)).then(function (d) { var v = votes(d); all = all.concat(v); var old = v.length && Math.min.apply(null, v.map(function (x) { return x.t || Date.now(); })) < Date.now() - 86400000; return old ? all : back(s - sz); });
@@ -4378,7 +4378,7 @@ function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_V
     var x = st.q[0];
     post(x.k).then(function (ok) {
       read(); busy = false;
-      if (ok) { err = ''; st.q = st.q.filter(function (y) { return y.t !== x.t; }); st.lock = 0; save(); draw(); if (topic) { sync(); } if (st.q.length) { setTimeout(function () { flush(0); }, FLOOD); } return; }
+      if (ok) { err = ''; st.q = st.q.filter(function (y) { return y.t !== x.t; }); st.lock = 0; save(); draw(); if (topic) { sync().then(neuf); } if (st.q.length) { setTimeout(function () { flush(0); }, FLOOD); } return; }
       save(); setTimeout(function () { flush(tries || 0); }, FLOOD);
     })['catch'](function () {
       busy = false; read(); st.lock = 0; save(); tries = (tries || 0) + 1;
@@ -4416,6 +4416,11 @@ function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_V
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-rvt]'), function (e) { e.textContent = long(left(e.getAttribute('data-rvt'))); });
   }
+  /* en vue habituelle, la page ne se recharge pas après un vote : on propose d'aller lire le message */
+  function neuf() {
+    var z = document.getElementById('rvv-new'), v = list.filter(function (x) { return x.n === ME; }).sort(function (a, b) { return +(b.id || '').slice(1) - +(a.id || '').slice(1); })[0]; if (!z || !v) { return; }
+    z.innerHTML = 'Ta réponse est postée. <button type="button" class="rvv-f" data-rvv="lire" data-h="' + turl(fin) + '#' + (v.id || '').slice(1) + '">Voir mon message</button>';
+  }
   function rows() {
     var by = {}, out = [];
     list.forEach(function (v) { if (v.t < Date.now() - 86400000) { return; } var o = by[v.n]; if (!o) { by[v.n] = o = { v: v, k: {} }; out.push(o); } if (o.v.t - v.t < H) { v.k.forEach(function (k) { o.k[k] = 1; }); } });
@@ -4430,19 +4435,25 @@ function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_V
   }
   function more(b, on) { var n = +b.getAttribute('data-n'); b.textContent = on ? 'Réduire' : b.classList.contains('rvv-m') ? (n > 1 ? 'Voir les ' + n + ' autres' : 'Voir 1 autre') : 'Voir plus'; b.setAttribute('aria-expanded', on); }
 
-  /* le sujet lui-même : cartes, registre, « Voté ! » repliés */
+  /* le sujet lui-même : messages habituels par défaut, vue simplifiée (registre) au choix de chacun */
+  function vue(s) { return '<div class="rvv-vue" role="group" aria-label="Affichage des votes"><button type="button" data-rvv="vue" data-v="0" aria-pressed="' + !s + '">Messages</button><button type="button" data-rvv="vue" data-v="1" aria-pressed="' + s + '">Vue simplifiée</button></div>'; }
   function page() {
-    var g = document.querySelector('.rvv-g'), staff = +U.user_level > 0, voir = false, V = votes(document);
-    try { voir = staff && sessionStorage.getItem('rvv_voir') === '1'; } catch (e) { }
-    if (!g) { /* page 2 et suivantes : elles ne contiennent que des « Voté ! » */
-      if (!voir && V.length && V.length === document.querySelectorAll('.post .postprofile-name').length) { location.replace(turl(0)); } return;
+    var g = document.querySelector('.rvv-g'), V = votes(document), d = document.createElement('div');
+    try { simple = localStorage.getItem('rvv_simple') === '1'; } catch (e) { }
+    d.className = 'rvv-reg';
+    if (!g) { /* page 2 et suivantes */
+      if (simple && V.length && V.length === document.querySelectorAll('.post .postprofile-name').length) { location.replace(turl(0)); return; }
+      var f = document.querySelector('.rv-vt .post'); if (f) { d.innerHTML = '<div class="rvv-h"><h3>Les votes</h3>' + vue(false) + '</div>'; f.parentNode.insertBefore(d, f); } return;
     }
-    topic = true; document.documentElement.classList.add('rvv-page'); if (voir) { document.documentElement.classList.add('rvv-voir'); }
+    topic = true; document.documentElement.classList.add('rvv-page');
     g.innerHTML = '<div class="rvv-c" id="rvv-fp"></div><div class="rvv-c" id="rvv-ap"></div>';
     V.forEach(function (v) { v.el.classList.add('rvv-vote'); });
-    var po = g.closest('.post'), d = document.createElement('div'); d.className = 'rvv-reg';
-    d.innerHTML = '<div class="rvv-h"><h3>Qui a voté</h3><span id="rvv-n"></span></div><div id="rvv-l"><p class="rvv-0">Lecture des votes…</p></div><button type="button" class="rvt-b rvv-m" id="rvv-b" data-rvv="plus" data-m="rvv-l" style="display:none"></button>' + (staff ? '<button type="button" class="rvv-f" data-rvv="voir">' + (voir ? 'Masquer les messages (staff)' : 'Voir les messages (staff)') + '</button>' : '');
-    po.parentNode.insertBefore(d, po.nextSibling);
+    d.innerHTML = '<div class="rvv-h"><h3></h3>' + vue(simple) + '</div><p class="rvv-new" id="rvv-new" role="status"></p><div class="rvv-s"><span id="rvv-n"></span><div id="rvv-l"><p class="rvv-0">Lecture des votes…</p></div><button type="button" class="rvt-b rvv-m" id="rvv-b" data-rvv="plus" data-m="rvv-l" style="display:none"></button></div>';
+    var po = g.closest('.post'); po.parentNode.insertBefore(d, po.nextSibling); mode();
+  }
+  function mode() {
+    document.documentElement.classList.toggle('rvv-simple', simple); document.querySelector('.rvv-h h3').textContent = simple ? 'Qui a voté' : 'Les votes';
+    Array.prototype.forEach.call(document.querySelectorAll('.rvv-vue button'), function (b) { b.setAttribute('aria-pressed', (b.getAttribute('data-v') === '1') === simple); });
   }
   /* carte « Participants » de tous les sujets : 8 noms, puis voir plus */
   function gens(n) {
@@ -4459,7 +4470,11 @@ function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_V
     if (!b) { if (open && W && !W.contains(e.target)) { open = false; draw(); } return; }
     var a = b.getAttribute('data-rvv'), k = b.getAttribute('data-k');
     if (a === 'plus') { var z = document.getElementById(b.getAttribute('data-m')); more(b, z.classList.toggle('all')); return; }
-    if (a === 'voir') { try { sessionStorage.setItem('rvv_voir', document.documentElement.classList.contains('rvv-voir') ? '0' : '1'); } catch (x) { } location.reload(); return; }
+    if (a === 'vue') {
+      simple = b.getAttribute('data-v') === '1'; try { localStorage.setItem('rvv_simple', simple ? '1' : '0'); } catch (x) { }
+      if (topic) { mode(); } else if (simple) { location.href = turl(0); } return;
+    }
+    if (a === 'lire') { location.replace(b.getAttribute('data-h')); location.reload(); return; }
     if (a === 'ouvrir') { open = true; draw(); return; }
     if (a === 'fermer') { open = false; draw(); return; }
     if (!ME) { return; }

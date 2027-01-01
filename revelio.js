@@ -4296,7 +4296,7 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 
 /* REVELIO — SUJET DE VOTE : deux boutons par top-site, chrono de 2 h par membre, réponse « Voté ! » automatique.
    RV_VOTE_T = numéro du sujet (0 = tout est désactivé). Le premier message du sujet contient <div class="rvv-g"></div>. */
-window.RV_VOTE_T = window.RV_VOTE_T || 0;
+window.RV_VOTE_T = window.RV_VOTE_T || 106;
 /* vrai si ce lien est le sujet de vote (retiré des « Derniers hiboux ») */
 function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_VOTE_T + '(p\\d+)?-').test(h || ''); }
 (function () {
@@ -4313,7 +4313,7 @@ function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_V
   function long(ms) { var a = parts(ms); return a[0] + ':' + p2(a[1]) + ':' + p2(a[2]); }
   function clock(t) { var d = new Date(t); return d.getHours() + ' h ' + p2(d.getMinutes()); }
   function get(u) { return fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { return new DOMParser().parseFromString(t, 'text/html'); }); }
-  function turl(n) { return '/t' + TID + (n ? 'p' + n : '') + '-vote'; }
+  function turl(n) { return '/t' + TID + (n ? 'p' + n : '') + '-faites-rayonner-revelio'; }
 
   /* ---- lecture des votes dans le sujet ---- */
   function when(s) {

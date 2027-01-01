@@ -1310,28 +1310,139 @@ if (/^\/c\d+/.test(location.pathname)) { document.documentElement.className += '
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 50); }); } else { setTimeout(run, 50); }
 })();
 
-/* REVELIO — carrousel : diapositive « Derniers hiboux » (1re position, injectée avant l'init du carrousel) — rendu fidèle à la maquette */
-function rvHibouxSlide(R) {
-  var CDN = (function () { var m = /cdn\.jsdelivr\.net\/gh\/TheDeanGG\/RevelioForum@[^\/"']+/.exec(document.documentElement.innerHTML); return m ? 'https://' + m[0] : 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main'; })();
-  var slides = R.querySelector('.rvc-slides'), tabs = R.querySelector('.rvc-tabs'); if (!slides || !tabs) { return; }
-  var logged = false; try { var u = window._userdata || {}; logged = u.session_logged_in === 1 || u.session_logged_in === '1'; } catch (e) {}
-  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
-  var OWL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#0b0a08" stroke="#f0d28f" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l4 3h6l4-3v8a7 7 0 0 1-14 0z"/><circle cx="9.5" cy="11" r="1.7"/><circle cx="14.5" cy="11" r="1.7"/><path d="M12 13.2l-1.1 2.2h2.2z"/></svg>';
-  var sl = document.createElement('div'); sl.className = 'rvc-sl rvh-sl'; sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositive');
-  sl.innerHTML = '<div class="rvh-bg"></div><div class="rvh"><div class="rvh-hd"></div><div class="rvh-gr"><article class="rvh-card"></article><div class="rvh-col"><div class="rvh-cnt"></div><div class="rvh-lw"><i class="rvh-ln"></i><span class="rvh-cur" aria-hidden="true">' + OWL + '</span><div class="rvh-list" role="list"></div></div><div class="rvh-ft"></div></div></div></div>';
-  slides.insertBefore(sl, slides.firstChild);
-  var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'rvc-tab'; tb.setAttribute('aria-label', 'Diapositive 1 : Derniers hiboux');
-  tb.innerHTML = '<b></b><em>01</em><span>Derniers hiboux</span>'; tabs.insertBefore(tb, tabs.firstChild);
-  var all = slides.querySelectorAll('.rvc-sl'), allT = tabs.querySelectorAll('.rvc-tab');
-  for (var i = 0; i < all.length; i++) { all[i].setAttribute('aria-label', (i + 1) + ' sur ' + all.length); var em = allT[i].querySelector('em'); if (em) { em.textContent = (i < 9 ? '0' : '') + (i + 1); } if (i) { allT[i].setAttribute('aria-label', 'Diapositive ' + (i + 1) + ' : ' + allT[i].querySelector('span').textContent); } }
-  tabs.style.gridTemplateColumns = 'repeat(' + all.length + ',minmax(0,1fr))';
-  var hd = sl.querySelector('.rvh-hd'), card = sl.querySelector('.rvh-card'), cnt = sl.querySelector('.rvh-cnt'), list = sl.querySelector('.rvh-list'), cur = sl.querySelector('.rvh-cur'), ft = sl.querySelector('.rvh-ft');
-  var LIEUX = [[/grand hall/i, 'grand-hall'], [/biblioth/i, 'bibliotheque'], [/infirmerie/i, 'infirmerie'], [/for[êe]t/i, 'foret-interdite'], [/lac/i, 'lac-noir'], [/quidditch/i, 'terrain-quidditch'], [/cours/i, 'salles-de-cours'], [/couloir/i, 'couloirs'], [/bureau/i, 'bureau-directeur'], [/gryffondor/i, 'salle-commune-gryffondor'], [/serdaigle/i, 'salle-commune-serdaigle'], [/serpentard/i, 'salle-commune-serpentard'], [/express|quai/i, 'poudlard-nuit']];
-  var MAISON = { 4: ['Gryffondor', '#e8806a'], 5: ['Serpentard', '#6fbf8a'], 6: ['Serdaigle', '#6fb0cf'], 7: ['Poufsouffle', '#e0c15a'], 8: ['Poudlard-4-maisons', '#c98a52'], 9: ['Ministere-de-la-Magie', '#d9b36a'], 10: ['sor', '#8fb0d8'], 11: ['mol', '#c9a24f'], 12: ['mag', '#aeb6c2'] };
+/* ===== REVELIO — P.A (page d'accueil) : sommaire à gauche, sept pages, bande du bas =====
+   Remplace le contenu du bloc .rvc du template index_body ; le corps du forum n'est pas touché.
+   Textes à modifier : PAGES et les fonctions page2() à page7(). Dates : tableau CAL. Staff : tableau STAFF. */
+function rvPA(R) {
+  var CDN = (function () { var m = /cdn\.jsdelivr\.net\/gh\/TheDeanGG\/RevelioForum@[^\/"']+/, q = document.querySelector('script[src*="RevelioForum"][src*="revelio.js"]'), r = m.exec((q && q.src) || '') || m.exec(document.documentElement.innerHTML); return r ? 'https://' + r[0] : 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main'; })();
+  var U = window._userdata || {}, logged = U.session_logged_in === 1 || U.session_logged_in === '1', ME = logged ? String(U.username || '') : '';
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML.replace(/"/g, '&quot;'); }
+  function get(u, ok, ko) { var x = new XMLHttpRequest(); x.open('GET', u); x.onload = function () { try { ok(new DOMParser().parseFromString(x.responseText, 'text/html')); } catch (e) { if (ko) { ko(); } } }; x.onerror = function () { if (ko) { ko(); } }; x.send(); }
+  function img(f, pos) { return '<img class="rvp-cv" src="' + CDN + '/img/' + f + '" alt="" loading="lazy" style="object-position:' + pos + '">'; }
+  function btn(h, t, main) { return '<a class="rvp-b' + (main ? ' p' : '') + '" href="' + h + '">' + t + '</a>'; }
+  function left(eb, ti, tx, bt) { return '<div><p class="rvp-eb">' + eb + '</p><h2 class="rvp-ti">' + ti + '</h2><p class="rvp-lo">' + tx + '</p><div class="rvp-ac">' + bt + '</div></div>'; }
+  function line(h, n, d, r) { return '<a class="rvp-li" href="' + esc(h) + '"><span><b>' + esc(n) + '</b><small>' + esc(d) + '</small></span><em>' + esc(r) + '</em></a>'; }
+  var NB = '\u00a0', CTX = '/h10-guidebook-le-contexte-et-la-chronologie', CALURL = '/h12-guidebook-grandir-et-etudier', FICHE_URL = 'https://revelio-fiche.w58v9gr74s.workers.dev/nouvelle/';
+  var PAGES = ['Derniers hiboux', 'Bienvenue', logged ? 'Mon personnage' : 'Ton personnage', 'L’intrigue', 'La Répartition', 'L’année', 'Le staff'], ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+  /* --- calendrier (repris du Guide, « Grandir et étudier ») : [début, fin, date affichée, nom, détail, sur la frise ?] --- */
+  var CAL = [
+    ['2026-09-01', '2026-09-01', '1er septembre', 'La Rentrée', 'Répartition et Levée des sceaux', 1],
+    ['2026-12-19', '2026-12-19', '19 décembre', 'Bal de Yule', 'Au château', 1],
+    ['2026-12-20', '2027-01-03', 'Jusqu’au 3 janvier', 'Vacances d’hiver', 'On peut rester au château', 1],
+    ['2027-01-04', '2027-03-26', '4 janvier', 'Trimestre d’hiver', 'Reprise des cours', 1, '4 janvier, reprise des cours'],
+    ['2027-03-27', '2027-04-11', '27 mars', 'Vacances de printemps', '', 0, '27 mars, vacances de printemps'],
+    ['2027-04-30', '2027-04-30', '30 avril', 'Nuit de Walpurgis', '', 0, '30 avril, Nuit de Walpurgis'],
+    ['2027-06-01', '2027-06-18', '1er au 18 juin', 'Examens', 'BUSE et ASPIC', 1, '1er juin, début des examens'],
+    ['2027-06-21', '2027-06-21', '21 juin', 'Jour de la Concorde', 'Finale de Quidditch et Coupe', 1, '21 juin, Jour de la Concorde']
+  ];
+  var STAFF = [[1, 'Gellert Grindelwald', 'Fondateur', 'Il veille sur Poudlard et sur ses secrets.', '#c98a52'], [9, 'Elijah Gaunt', 'Administrateur', 'Il répond toujours, mais jamais tout de suite.', '#d9b36a']];
+  /* forums où l'on joue (catégories IV à VIII) : seuls leurs sujets comptent dans « À ton tour » */
+  var JEU = [5, 17, 19, 24, 25, 26, 27, 28, 29, 30, 31, 37, 38, 39, 40, 46, 47, 48, 49, 50, 55, 56, 57, 58, 59, 60, 61, 67, 68, 69, 70, 71, 72, 73, 74, 82, 83, 84, 85, 86, 87, 88, 89];
+  var NOMG = { 4: 'Gryffondor', 5: 'Serpentard', 6: 'Serdaigle', 7: 'Poufsouffle', 8: 'Personnel de Poudlard', 9: 'Ministère de la Magie', 10: 'Sorciers', 11: 'Sans pouvoirs magiques', 12: 'Serpentcendres' };
+  var n0 = new Date(), TODAY = n0.getFullYear() + '-' + ('0' + (n0.getMonth() + 1)).slice(-2) + '-' + ('0' + n0.getDate()).slice(-2);
+
+  function page1() {
+    return '<section class="rvp-sc"><div class="rvp-in n"><div class="rvp-hd"></div><div class="rvp-vo"><article class="rvp-card"><p class="rvp-load">Les hiboux arrivent…</p></article><div><p class="rvp-nv"></p><div class="rvp-lg"><i class="rvp-fl"></i><span class="rvp-ow" aria-hidden="true">' + OWL + '</span><div class="rvp-list" role="list"></div></div><div class="rvp-ft"></div></div></div></div></section>';
+  }
+  function scene(pic, pos, veil, body) { return '<section class="rvp-sc">' + img(pic, pos) + '<div class="rvp-vl ' + veil + '"></div><div class="rvp-in">' + body + '</div></section>'; }
+  function page2() { return scene('lieux/poudlard-nuit.jpg', '40% 62%', '', left('Bienvenue', 'En 1945, Grindelwald a' + NB + 'gagné', 'Depuis, la magie n’est plus un secret et Poudlard est une université. On y entre à dix-huit ans, avec sa toute première baguette.', logged ? btn(CTX, 'Lire le contexte', 1) + btn('/t15-reglement-interieur', 'Relire le règlement') : btn('/register', 'Créer mon personnage', 1) + btn(CTX, 'Lire le contexte'))); }
+  function page3() {
+    var g = logged ? left('Mon personnage', esc(ME), '<span class="rvp-me"></span>', btn(FICHE_URL, 'Ouvrir ma fiche', 1) + btn('/search?search_id=egosearch', 'Mes prophéties'))
+      : left('Ton personnage', 'Qui seras-tu' + NB + '?', 'Invente ton sorcier de zéro, ou reprends un portrait dont le passé est déjà écrit. La suite t’appartient.', btn('/f8-les-presentations', 'Écrire ma présentation', 1) + btn('/t14-listing-des-avatars', 'Voir les avatars pris'));
+    var av = '';
+    if (logged) { var m = /src="([^"]+)"/.exec(U.avatar || ''), src = U.avatar_link || (m ? m[1] : ''); if (src && !/pp-blank/.test(src)) { av = '<img class="rvp-pt" src="' + esc(src) + '" alt="">'; } }
+    return scene('lieux/bibliotheque.jpg', '2% 54%', 'h', '<div class="rvp-du' + (av ? ' av' : '') + '">' + av + g + '<div class="rvp-px"><p class="rvp-eb">' + (logged ? 'À ton tour' : 'Portraits à incarner') + '</p><div class="rvp-dyn"><p class="rvp-wait">Un instant…</p></div>' + (logged ? line('/f15-le-carnet-des-relations', 'Mes liens', 'Le Carnet des Relations', 'Ouvrir') : line('/f13-les-heritiers-portraits-predefinis', 'Tous les portraits', 'Les Héritiers & Portraits', 'Ouvrir')) + '</div></div>');
+  }
+  function page4() { return scene('lieux/bureau-directeur.jpg', '60% 50%', '', left('L’intrigue', 'Le fauteuil est vide', 'À Poudlard, le fauteuil du Directeur est vide. Les lettres arrivent toujours, signées d’une main qui n’écrit plus. Et sur ce fauteuil, une plume rouge et or que personne n’a osé toucher.', btn(CTX, 'Comprendre l’intrigue', 1) + btn('/f46-le-bureau-du-directeur', 'Entrer dans le bureau'))); }
+  function page5() {
+    var c = [[4, 'Gryffondor', '/g4-gryffondor'], [5, 'Serpentard', '/g5-serpentard'], [6, 'Serdaigle', '/g6-serdaigle'], [7, 'Poufsouffle', '/g7-poufsouffle']].map(function (h) { return '<a href="' + h[2] + '"><img src="' + CDN + '/img/ecussons/' + h[1] + '.png" alt="" loading="lazy"><b>' + h[1] + '</b><small data-g="' + h[0] + '">' + NB + '</small></a>'; }).join('');
+    return scene('categories/choixpeau.jpg', '60% 40%', 'h', '<div class="rvp-du">' + left('La Répartition', 'Le Choixpeau t’attend', 'Il dit ne plus deviner ce qu’on deviendra, mais lire ce qu’on a déjà choisi d’être.', btn('/h4-quiz-du-choixpeau', 'Passer la Répartition', 1) + btn('/f8-les-presentations', 'Les Présentations')) + '<div class="rvp-px rvp-cr">' + c + '</div></div>');
+  }
+  function page6() {
+    var st = CAL.filter(function (e) { return e[5]; }).map(function (e) { var now = e[0] <= TODAY && TODAY <= e[1], ok = e[1] < TODAY; return '<div class="' + (now ? 'now' : ok ? 'ok' : '') + '"><em>' + e[2] + '</em><b>' + e[3] + '</b><small>' + (now ? 'En ce moment' : e[4]) + '</small></div>'; }).join('');
+    return scene('lieux/poudlard-jour.jpg', '30% 36%', 'f', '<p class="rvp-eb">L’année universitaire</p><h2 class="rvp-ti">De septembre 2026 à juin 2027</h2><div class="rvp-an">' + st + '</div><div class="rvp-ac">' + btn(CALURL, 'Voir tout le calendrier', 1) + '</div>');
+  }
+  function page7() {
+    var c = STAFF.map(function (p) { return '<a class="rvp-px" href="/privmsg?mode=post&amp;u=' + p[0] + '"><span class="rvp-sa" data-u="' + p[0] + '" style="box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + p[4] + '">' + p[1].charAt(0) + '</span><span><em>' + p[2] + '</em><b>' + p[1] + '</b><small>' + p[3] + '</small><i>Écrire un hibou</i></span></a>'; }).join('');
+    return scene('lieux/grand-hall.jpg', '50% 50%', 'h', '<div class="rvp-du">' + left('Le staff', 'Une question' + NB + '? Ils sont là', 'Une énigme, un bug, un doute sur le règlement : écris un hibou à l’un d’entre eux.', btn('/contact', 'Contacter le staff', 1) + btn('/h14-guidebook-questions-frequentes', 'Questions fréquentes')) + '<div class="rvp-st">' + c + '</div></div>');
+  }
+  var OWL = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#0b0a08" stroke="#f0d28f" stroke-width="1.4" stroke-linejoin="round"><path d="M5 4l4 3h6l4-3v8a7 7 0 0 1-14 0z"/><circle cx="9.5" cy="11" r="1.7"/><circle cx="14.5" cy="11" r="1.7"/><path d="M12 13.2l-1.1 2.2h2.2z"/></svg>';
+  function arrow(d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+
+  /* --- structure --- */
+  var nxt = CAL.filter(function (e) { return e[6] && e[0] > TODAY; })[0];
+  R.classList.add('rvp');
+  R.innerHTML = '<div class="rvp-box"><div class="rvp-mv"><button type="button" data-go="-1" aria-label="Page précédente">' + arrow('M15 5l-7 7 7 7') + '</button><span aria-live="polite"><b></b><small></small></span><button type="button" data-go="1" aria-label="Page suivante">' + arrow('M9 5l7 7-7 7') + '</button></div>' +
+    '<div class="rvp-g"><div class="rvp-ix" role="tablist" aria-orientation="vertical" aria-label="Pages de l’accueil">' + PAGES.map(function (p, i) { return '<button type="button" role="tab" id="rvp-t' + i + '" aria-controls="rvp-p' + i + '"><i aria-hidden="true">' + ROM[i] + '</i><span>' + p + '</span></button>'; }).join('') + '</div>' +
+    '<div class="rvp-pp">' + [page1, page2, page3, page4, page5, page6, page7].map(function (f, i) { return '<div class="rvp-p" role="tabpanel" id="rvp-p' + i + '" aria-labelledby="rvp-t' + i + '" hidden>' + f() + '</div>'; }).join('') + '</div></div>' +
+    '<div class="rvp-bar"><p><small>Prochain rendez-vous</small><a href="' + CALURL + '">' + (nxt ? nxt[6] : 'Voir le calendrier') + '</a></p><div><small>Un vote, et Revelio se voit de plus loin</small><a class="rvp-b" href="https://www.forumrpg.fr/vote/revelio-forum-rpg-harry-potter-ndgs8x" target="_blank" rel="noopener">Voter sur Forum RPG Portal</a><a class="rvp-b" href="https://www.rpg-tops.com/vote/6b29bf2114f32a3a109d559c" target="_blank" rel="noopener">Voter sur Airpéger</a></div></div></div>';
+  var tabs = R.querySelectorAll('.rvp-ix button'), pans = R.querySelectorAll('.rvp-p'), mv = R.querySelector('.rvp-mv span'), curP = -1, seenP = {};
+  function go(i, focus) {
+    curP = (i + PAGES.length) % PAGES.length;
+    for (var k = 0; k < tabs.length; k++) { var on = k === curP; tabs[k].setAttribute('aria-selected', on ? 'true' : 'false'); tabs[k].tabIndex = on ? 0 : -1; pans[k].hidden = !on; }
+    mv.querySelector('b').textContent = PAGES[curP]; mv.querySelector('small').textContent = (curP + 1) + ' sur ' + PAGES.length;
+    if (focus) { tabs[curP].focus(); }
+    if (!seenP[curP]) { seenP[curP] = 1; if (curP === 2) { (logged ? mine : portraits)(); } if (curP === 6) { staff(); } }
+  }
+  for (var t = 0; t < tabs.length; t++) { (function (k) { tabs[k].addEventListener('click', function () { go(k); }); })(t); }
+  R.querySelector('.rvp-ix').addEventListener('keydown', function (e) { var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(curP + d, true); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); go(e.key === 'Home' ? 0 : PAGES.length - 1, true); } });
+  R.querySelector('.rvp-mv').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { go(curP + (+b.getAttribute('data-go'))); } });
+
+  /* --- III, membre : ses sujets en jeu où quelqu'un d'autre a posté en dernier --- */
+  function rows(d) {
+    return [].map.call(d.querySelectorAll('li.row'), function (r) {
+      var a = r.querySelector('a.topictitle'), f = r.querySelector('a[href^="/f"]'), lp = r.querySelector('dd.lastpost'), w = lp ? [].filter.call(lp.querySelectorAll('a[href^="/u"]'), function (x) { return x.textContent.trim(); })[0] : null, l = lp ? lp.querySelector('a[href*="#"]') : null, wm = lp ? (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \S+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i) : null;
+      return a ? { t: pills(a.textContent).title, h: a.getAttribute('href').replace(/[#?].*$/, ''), hl: l ? l.getAttribute('href').replace(/^https?:\/\/[^\/]+/, '') : '', f: f ? f.textContent.trim() : '', n: f ? +(/^\/f(\d+)/.exec(f.getAttribute('href')) || [])[1] : 0, by: w ? w.textContent.trim() : '', d: wm ? parseWhen(wm[0]) : null, note: /(^|\s)(Note|Annonce|Post-it)\s*:/i.test(r.textContent) } : null;
+    }).filter(Boolean);
+  }
+  function mine() {
+    var box = pans[2].querySelector('.rvp-dyn');
+    function ko() { box.innerHTML = line('/search?search_id=egosearch', 'Mes prophéties', 'La liste n’a pas pu être lue ici', 'Ouvrir'); meLine(-1); }
+    get('/search?search_id=egosearch', function (d) {
+      if (!d.querySelector('li.row') && /login/.test((d.querySelector('form[action*="login"]') || { action: '' }).action)) { ko(); return; }
+      var L = rows(d).filter(function (r) { return JEU.indexOf(r.n) > -1 && !r.note && r.by && r.by.toLowerCase() !== ME.toLowerCase(); });
+      box.innerHTML = L.length ? L.slice(0, 3).map(function (r) { return line(r.hl || r.h, r.t, r.f + ', ' + r.by, ago(r.d)); }).join('') : '<p class="rvp-wait">Aucune prophétie ne t’attend.</p>';
+      meLine(L.length);
+    }, ko);
+  }
+  var pend = null;
+  function meLine(n) {
+    if (n !== undefined) { pend = n; } var e = pans[2].querySelector('.rvp-me'); if (!e) { return; }
+    var g = HOUSE[ME] ? NOMG[HOUSE[ME]] + '. ' : '', N = ['', 'Une prophétie attend', 'Deux prophéties attendent', 'Trois prophéties attendent'];
+    e.textContent = g + (pend === null || pend < 0 ? '' : pend ? (N[pend] || pend + ' prophéties attendent') + ' ta plume.' : 'Tu es à jour dans tes prophéties.');
+    var pt = pans[2].querySelector('.rvp-pt'); if (pt) { pt.style.boxShadow = '0 0 0 3px #0b0a08,0 0 0 5px ' + (HOUSE[ME] ? MAISON[HOUSE[ME]][1] : '#d9b36a'); }
+  }
+  /* --- III, visiteur : les portraits dont la fiche dit « Statut : Libre » --- */
+  function portraits() {
+    var box = pans[2].querySelector('.rvp-dyn');
+    get('/f13-les-heritiers-portraits-predefinis', function (d) {
+      var T = [].filter.call(d.querySelectorAll('li.row'), function (r) { return r.querySelector('a.topictitle') && !/(^|\s)(Note|Annonce|Post-it)\s*:/i.test(r.textContent); }).slice(0, 6).map(function (r) { var a = r.querySelector('a.topictitle'); return { h: a.getAttribute('href').replace(/[#?].*$/, ''), p: a.textContent.split('|').map(function (x) { return x.trim(); }) }; }), left2 = T.length;
+      function end() { if (--left2 > 0) { return; } var F = T.filter(function (x) { return x.ok; }).slice(0, 2); box.innerHTML = F.map(function (x) { return line(x.h, x.p[0], x.ds, 'Libre'); }).join(''); }
+      if (!T.length) { box.innerHTML = ''; return; }
+      T.forEach(function (x) { get(x.h, function (q) { var c = q.querySelector('.postbody .content'), tx = ''; if (c) { [].forEach.call(c.querySelectorAll('br'), function (b) { b.parentNode.replaceChild(q.createTextNode('\n'), b); }); tx = c.textContent; } x.ok = /^\s*Statut\s*:\s*Libre/mi.test(tx); var ag = /^\s*[ÂA]ge\s*:\s*(\d+)/mi.exec(tx), li = /^\s*Lié à\s*:\s*(.+)$/mi.exec(tx), re = /^\s*Relation\s*:\s*(.+)$/mi.exec(tx), who = li ? li[1].trim() : ''; x.ds = [ag ? ag[1] + ' ans' : '', re ? re[1].trim() + (who ? (/^[aeiouyéèêh]/i.test(who) ? ' d’' : ' de ') + who : '') : x.p[2] || ''].filter(Boolean).join('. '); end(); }, end); });
+    }, function () { box.innerHTML = ''; });
+  }
+  /* --- VII : avatars du staff, lus dans le registre --- */
+  function staff() {
+    get('/memberlist', function (d) { [].forEach.call(pans[6].querySelectorAll('.rvp-sa'), function (s) {
+      var u = s.getAttribute('data-u'), A = d.querySelectorAll('a[href="/u' + u + '"]'), src = '';
+      for (var i = 0; i < A.length && !src; i++) { var b = A[i].closest('.mbx-who') || A[i].parentNode, m = b.querySelector('img'); if (m) { src = m.getAttribute('src') || ''; } }
+      if (src && !/pp-blank/.test(src)) { s.innerHTML = '<img src="' + esc(src) + '" alt="">'; }
+    }); });
+  }
+  /* --- V : effectif des maisons --- */
+  var GROUPS = {};
+  function onGroups() { [].forEach.call(pans[4].querySelectorAll('[data-g]'), function (e) { var n = (GROUPS[e.getAttribute('data-g')] || []).filter(function (x, i, a) { return x !== 'La Mort' && a.indexOf(x) === i; }).length; e.textContent = n ? n + (n > 1 ? ' sorciers' : ' sorcier') : 'À rejoindre'; }); meLine(); }
+
+  /* --- I : la Volière --- */
+  var sl = pans[0], hd = sl.querySelector('.rvp-hd'), card = sl.querySelector('.rvp-card'), cnt = sl.querySelector('.rvp-nv'), list = sl.querySelector('.rvp-list'), cur = sl.querySelector('.rvp-ow'), ft = sl.querySelector('.rvp-ft');
+  var LIEUX = [[/grand hall/i, 'grand-hall'], [/biblioth/i, 'bibliotheque'], [/r[ée]serve/i, 'reserve'], [/infirmerie/i, 'infirmerie'], [/for[êe]t/i, 'foret-interdite'], [/lac/i, 'lac-noir'], [/quidditch/i, 'terrain-quidditch'], [/cours/i, 'salles-de-cours'], [/couloir/i, 'couloirs'], [/bureau de la ministre/i, 'bureau-ministre'], [/bureau/i, 'bureau-directeur'], [/gryffondor/i, 'salle-commune-gryffondor'], [/serdaigle/i, 'salle-commune-serdaigle'], [/serpentard/i, 'salle-commune-serpentard'], [/poufsouffle/i, 'salle-commune-poufsouffle'], [/mangouste/i, 'sainte-mangouste'], [/chaudron/i, 'chaudron-baveur'], [/londres moldu/i, 'londres-moldu'], [/traverse/i, 'chemin-de-traverse'], [/embrumes/i, 'allee-des-embrumes'], [/king/i, 'kings-cross'], [/gringotts/i, 'gringotts'], [/ollivander/i, 'ollivander'], [/barjow/i, 'barjow-et-beurk'], [/atrium/i, 'atrium'], [/justice/i, 'justice-magique'], [/instruction/i, 'instruction-magique'], [/sans pouvoirs/i, 'relations-sans-pouvoirs']];
+  var MAISON = { 4: ['Gryffondor', '#d65a6b'], 5: ['Serpentard', '#5fc4a0'], 6: ['Serdaigle', '#6fb0cf'], 7: ['Poufsouffle', '#d9b36a'], 8: ['Poudlard-4-maisons', '#c98a52'], 9: ['Ministere-de-la-Magie', '#7b82d6'], 10: ['sor', '#4fa3a5'], 11: ['mol', '#ffa57d'], 12: ['mag', '#aeb6c2'] };
   var HRP = /gazette|tableau|guide|magenmagot|r[èe]glement|annonce/i, FICHE = /pr[ée]sentation|fiche|portrait|h[ée]ritier|lien/i;
   function cat(f) { return FICHE.test(f) ? 'fiche' : (HRP.test(f) ? 'hrp' : 'rp'); }
   var KIND = { rp: 'En jeu', fiche: 'Fiche', hrp: 'Hors-jeu' };
-  function lieuImg(f) { for (var i = 0; i < LIEUX.length; i++) { if (LIEUX[i][0].test(f)) { return CDN + '/img/lieux/' + LIEUX[i][1] + '.jpg'; } } return CDN + '/img/lieux/poudlard-nuit.jpg'; }
+  function lieuImg(r) { if (r.cat === 'fiche') { return CDN + '/img/categories/miroir.jpg'; } if (r.cat === 'hrp') { return CDN + '/img/categories/quai.jpg'; } for (var i = 0; i < LIEUX.length; i++) { if (LIEUX[i][0].test(r.f)) { return CDN + '/img/lieux/' + LIEUX[i][1] + '.jpg'; } } return CDN + '/img/lieux/poudlard-nuit.jpg'; }
   var ROWS = [], sel = 0, filt = 'all', HOUSE = {}, TOTAL = '';
   function pills(t) { var p = String(t).split('|').map(function (s) { return s.trim(); }); return { title: p[0], date: p[1] || '', moment: p[2] || '', meteo: p[3] || '' }; }
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], MC = { janv: 0, févr: 1, fevr: 1, mars: 2, avr: 3, mai: 4, juin: 5, juil: 6, août: 7, aout: 7, sept: 8, oct: 9, nov: 10, déc: 11, dec: 11 };
@@ -1346,32 +1457,31 @@ function rvHibouxSlide(R) {
   function vis() { return ROWS.filter(function (r) { return filt === 'all' || r.cat === filt; }).slice(0, 5); }
   function houseOf(r) { var h = HOUSE[r.by]; return h ? MAISON[h] : ['', '#d9b36a']; }
   function avatar(r, size, ring, crest) {
-    var im = r.av ? '<img src="' + esc(r.av) + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;object-position:50% 25%;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' : '<span class="rvh-ini" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' + esc((r.by || '?').charAt(0)) + '</span>';
-    return im + (crest ? '<img src="' + CDN + '/img/ecussons/' + crest + '.png" alt="" style="position:absolute;right:-6px;bottom:-4px;width:17px;height:auto;filter:drop-shadow(0 2px 3px #000)">' : '');
+    var im = r.av ? '<img src="' + esc(r.av) + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;object-position:50% 25%;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' : '<span class="rvp-ini" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' + esc((r.by || '?').charAt(0)) + '</span>';
+    return im + (crest ? '<img src="' + CDN + '/img/ecussons/' + crest + '.png" alt="" style="position:absolute;right:-8px;bottom:-6px;width:21px;height:auto;filter:drop-shadow(0 2px 3px #000)">' : '');
   }
   function renderCard(r) {
-    if (!r) { card.innerHTML = '<p class="rvh-load">Aucun hibou pour ce filtre.</p>'; return; }
-    var hs = houseOf(r), rp = r.cat === 'rp', portrait = r.cat === 'fiche' && r.av;
-    var pl = rp ? '<div class="rvh-pl">' + [r.p.date, r.p.moment, r.p.meteo].filter(Boolean).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' : '';
-    card.innerHTML = '<img class="rvh-cbg" src="' + esc(portrait ? r.av : lieuImg(r.f)) + '" alt="" style="object-position:50% ' + (portrait ? '20' : '40') + '%;opacity:' + (portrait ? '.45' : '.7') + ';filter:' + (portrait ? 'grayscale(.3) blur(1px)' : 'none') + '"><div class="rvh-csh"></div>' +
-      '<div class="rvh-top"><span class="rvh-kind">' + esc(KIND[r.cat]) + '</span><span class="rvh-lieu">' + esc(r.f) + '</span></div>' +
-      '<div class="rvh-bot"><div class="rvh-when">' + esc(longWhen(r.d)) + '</div><h3><a class="rvh-tl" href="' + esc(r.hl || r.h) + '">' + esc(r.p.title) + '</a></h3>' + pl + '<p class="rvh-ex">' + esc(r.ex ? '« ' + r.ex + ' »' : '') + '</p>' +
-      '<div class="rvh-by"><span class="rvh-av">' + avatar(r, 34, hs[1], '') + '</span><div class="rvh-bn">Dernier hibou de ' + (r.pu ? '<a class="rvh-au" href="' + esc(r.pu) + '" style="color:' + hs[1] + ';font-weight:700">' + esc(r.by) + '</a>' : '<b style="color:' + hs[1] + '">' + esc(r.by) + '</b>') + '</div><span class="rvh-n">' + esc(r.cnt || '') + '<span>HIBOUX</span></span><a class="rvh-lire" href="' + esc(r.hl || r.h) + '">LIRE</a></div></div>';
+    if (!r) { card.innerHTML = '<p class="rvp-load">Aucun hibou pour ce filtre.</p>'; return; }
+    var hs = houseOf(r), h = esc(r.hl || r.h), n = r.cnt || 1;
+    var pl = r.cat === 'rp' ? [r.p.date, r.p.moment, r.p.meteo].filter(Boolean).map(function (s) { return '<span class="rvp-pi">' + esc(s) + '</span>'; }).join('') : '';
+    card.innerHTML = '<img class="rvp-cv" src="' + esc(lieuImg(r)) + '" alt=""><div class="rvp-ve"></div><p class="rvp-ca"><span class="rvp-pi k">' + esc(KIND[r.cat]) + '</span><span>' + esc(r.f) + '</span></p><div class="rvp-cb"><p class="rvp-eb">' + esc(longWhen(r.d)) + '</p><h3><a href="' + h + '">' + esc(r.p.title) + '</a></h3>' + (pl ? '<div class="rvp-pis">' + pl + '</div>' : '') + (r.ex ? '<p class="rvp-ex">« ' + esc(r.ex) + ' »</p>' : '') +
+      '<div class="rvp-by"><span class="rvp-av">' + avatar(r, 34, hs[1], '') + '</span><small>Dernier hibou de ' + (r.pu ? '<a href="' + esc(r.pu) + '" style="color:' + hs[1] + ' !important">' + esc(r.by) + '</a>' : '<b style="color:' + hs[1] + '">' + esc(r.by) + '</b>') + '</small><small class="n"><b>' + n + '</b> ' + (n > 1 ? 'hiboux' : 'hibou') + '</small><a class="rvp-b p" href="' + h + '">Lire</a></div></div>';
   }
+  function moveOwl() { cur.style.top = (sel * 64 + 19) + 'px'; [].forEach.call(list.children, function (e, i) { e.classList.toggle('on', i === sel); }); renderCard(vis()[sel]); }
   function render() {
     var V = vis(); if (sel >= V.length) { sel = 0; }
-    var nu = V.filter(function (r) { return r.unread; }).length, n = function (k) { return ROWS.filter(function (r) { return k === 'all' || r.cat === k; }).length; };
-    var fl = [['all', 'Tous'], ['rp', 'En jeu'], ['fiche', 'Fiches'], ['hrp', 'Hors-jeu']].map(function (f) { return '<button type="button" data-f="' + f[0] + '" class="' + (f[0] === filt ? 'on' : '') + '">' + f[1] + '<span>' + n(f[0]) + '</span></button>'; }).join('');
-    hd.innerHTML = '<div><div class="rvh-eb">I · La Volière</div><h2>DERNIERS HIBOUX</h2></div><div class="rvh-hr"><div class="rvh-fl">' + fl + '</div><a class="rvh-all" href="/discover">TOUS LES HIBOUX →</a></div>';
-    cnt.innerHTML = '<span class="rvh-pt"></span>' + (logged ? (nu ? nu + ' nouveau' + (nu > 1 ? 'x' : '') + ' depuis ta dernière visite' : 'Tu es à jour') : 'Connecte-toi pour suivre les nouveaux hiboux');
-    cur.style.top = (sel * 54 + 16) + 'px';
-    list.innerHTML = V.map(function (r, i) { var hs = houseOf(r), on = i === sel;
-      return '<div role="listitem" class="rvh-row' + (on ? ' on' : '') + '" data-i="' + i + '"><span class="rvh-nd"><i' + (on ? ' style="opacity:0"' : '') + '></i></span><span class="rvh-av">' + avatar(r, 38, hs[1], hs[0]) + '</span><span class="rvh-t"><a class="rvh-lk" href="' + esc(r.hl || r.h) + '"><b>' + esc(r.p.title) + '</b></a><small>' + (r.pu ? '<a class="rvh-au" href="' + esc(r.pu) + '" style="color:' + hs[1] + '">' + esc(r.by) + '</a>' : '<u style="color:' + hs[1] + '">' + esc(r.by) + '</u>') + ' · ' + esc(r.f) + '</small></span><span class="rvh-ag">' + esc(ago(r.d)) + '<i' + (r.unread ? ' class="un"' : '') + '></i></span></div>'; }).join('');
-    ft.innerHTML = '<span>' + (TOTAL ? esc(TOTAL) + ' hiboux envoyés depuis l’ouverture' : '') + '</span><a href="/search?search_id=unanswered">SANS RÉPONSE →</a>';
-    renderCard(V[sel]);
+    var nu = ROWS.filter(function (r) { return r.unread; }).length, n = function (k) { return ROWS.filter(function (r) { return k === 'all' || r.cat === k; }).length; };
+    hd.innerHTML = '<div><p class="rvp-eb">La Volière</p><h2 class="rvp-ti">Derniers hiboux</h2></div><div class="rvp-fil">' + [['all', 'Tous'], ['rp', 'En jeu'], ['fiche', 'Fiches'], ['hrp', 'Hors-jeu']].map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filt) + '">' + f[1] + ' <span>' + n(f[0]) + '</span></button>'; }).join('') + '</div>';
+    cnt.innerHTML = '<i></i>' + (logged ? (nu ? nu + ' nouveau' + (nu > 1 ? 'x' : '') + ' depuis ta dernière visite' : 'Tu es à jour') : 'Connecte-toi pour suivre les nouveaux hiboux');
+    cur.style.display = V.length ? '' : 'none';
+    list.innerHTML = V.map(function (r) { var hs = houseOf(r); return '<div role="listitem" class="rvp-row"><span class="rvp-nd"><i></i></span><span class="rvp-av">' + avatar(r, 42, hs[1], hs[0]) + '</span><span class="rvp-t"><a class="rvp-rt" href="' + esc(r.hl || r.h) + '">' + esc(r.p.title) + '</a><small>' + (r.pu ? '<a class="rvp-au" href="' + esc(r.pu) + '" style="color:' + hs[1] + ' !important">' + esc(r.by) + '</a>' : '<b style="color:' + hs[1] + '">' + esc(r.by) + '</b>') + ' · ' + esc(r.f) + '</small></span><time>' + esc(ago(r.d)) + (r.unread ? '<i title="Nouveau"></i>' : '') + '</time></div>'; }).join('');
+    ft.innerHTML = '<span>' + (TOTAL ? esc(TOTAL) + ' hiboux envoyés depuis l’ouverture' : '') + '</span><span><a href="/search?search_id=unanswered">Sans réponse</a><a href="/discover">Tous les hiboux</a></span>';
+    moveOwl();
   }
-  sl.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button[data-f]') : null; if (b) { filt = b.getAttribute('data-f'); sel = 0; render(); return; } b = e.target.closest ? e.target.closest('.rvh-row') : null; if (b) { sel = +b.getAttribute('data-i'); render(); } });
-  if (window.matchMedia && matchMedia('(hover:hover)').matches) { sl.addEventListener('mouseover', function (e) { var b = e.target.closest ? e.target.closest('.rvh-row') : null; if (b && +b.getAttribute('data-i') !== sel) { sel = +b.getAttribute('data-i'); render(); } }); }
+  sl.addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (b) { filt = b.getAttribute('data-f'); sel = 0; render(); var f = hd.querySelector('[data-f="' + filt + '"]'); if (f) { f.focus(); } } });
+  function pick(e) { var b = e.target.closest ? e.target.closest('.rvp-row') : null, i = b ? [].indexOf.call(list.children, b) : -1; if (i > -1 && i !== sel) { sel = i; moveOwl(); } }
+  if (window.matchMedia && matchMedia('(hover:hover)').matches) { list.addEventListener('mouseover', pick); }
+  list.addEventListener('focusin', pick);
   function txt(h) { return new DOMParser().parseFromString(h || '', 'text/html').body.textContent.replace(/\[\/?[a-z]+(=[^\]]*)?\]/gi, ' ').replace(/\s+/g, ' ').replace(/[«»"“”]/g, '').trim(); }
   function topic(r, done) {
     var x = new XMLHttpRequest(); x.open('GET', r.h); x.onload = function () {
@@ -1392,7 +1502,7 @@ function rvHibouxSlide(R) {
   function houses(cb) {
     var ids = [9, 8, 12, 4, 5, 6, 7, 10, 11], left = ids.length, res = {};
     ids.forEach(function (g) { var x = new XMLHttpRequest(); x.open('GET', '/g' + g + '-x'); x.onload = function () { try { var d = new DOMParser().parseFromString(x.responseText, 'text/html'); var rows = d.querySelectorAll('tr'), sec = '', names = [], hasSec = false; for (var q = 0; q < rows.length; q++) { if (/row3/.test(rows[q].className)) { sec = rows[q].textContent; hasSec = true; continue; } if (/attente/i.test(sec)) { continue; } [].forEach.call(rows[q].querySelectorAll('a[href^="/u"]'), function (a) { var t = a.textContent.trim(); if (t) { names.push(t); } }); } res[g] = hasSec ? names : [].map.call(d.querySelectorAll('a[href^="/u"]'), function (a) { return a.textContent.trim(); }).filter(Boolean); } catch (e) {} if (!--left) { fin(); } }; x.onerror = function () { if (!--left) { fin(); } }; x.send(); });
-    function fin() { [9, 8, 12, 4, 5, 6, 7, 10, 11].forEach(function (g) { (res[g] || []).forEach(function (n) { if (!HOUSE[n]) { HOUSE[n] = g; } }); }); cb(); }
+    function fin() { [9, 8, 12, 4, 5, 6, 7, 10, 11].forEach(function (g) { (res[g] || []).forEach(function (n) { if (!HOUSE[n]) { HOUSE[n] = g; } }); }); GROUPS = res; if (onGroups) { onGroups(); } cb(); }
   }
   function loadRss() {
     var y = new XMLHttpRequest(); y.open('GET', '/rss'); y.onload = function () {
@@ -1404,7 +1514,7 @@ function rvHibouxSlide(R) {
           var fn = q('category'), by = (it[k].getElementsByTagName('dc:creator')[0] || {}).textContent || '', ex = txt(q('description'));
           ROWS.push({ h: q('link').replace(/^https?:\/\/[^\/]+/, ''), p: pills(q('title')), by: by, f: fn, cat: cat(fn), ex: ex.length > 150 ? ex.slice(0, 147) + '…' : ex, av: '', d: new Date(q('pubDate')), cnt: 1, unread: false });
         }
-        if (!ROWS.length) { card.innerHTML = '<p class="rvh-load">Aucun hibou pour le moment.</p>'; return; }
+        if (!ROWS.length) { card.innerHTML = '<p class="rvp-load">Aucun hibou pour le moment.</p>'; return; }
         render();
         var left = ROWS.length + 1, fini = function () {
           if (--left > 0) { return; }
@@ -1412,9 +1522,9 @@ function rvHibouxSlide(R) {
           render();
         };
         ROWS.forEach(function (r) { topic(r, fini); }); houses(fini);
-      } catch (e) { card.innerHTML = '<p class="rvh-load">Impossible de lire les hiboux.</p>'; }
+      } catch (e) { card.innerHTML = '<p class="rvp-load">Impossible de lire les hiboux.</p>'; }
     };
-    y.onerror = function () { card.innerHTML = '<p class="rvh-load">Impossible de lire les hiboux.</p>'; }; y.send();
+    y.onerror = function () { card.innerHTML = '<p class="rvp-load">Impossible de lire les hiboux.</p>'; }; y.send();
   }
   /* source principale : /latest = sujets triés par DERNIER message (une réponse dans un vieux sujet le fait remonter) */
   function topicLast(r, done) {
@@ -1433,7 +1543,7 @@ function rvHibouxSlide(R) {
     x.onerror = done; x.send();
   }
   function load() {
-    try { var bt = document.body.innerText.match(/(\d+)\s*hiboux envoy/i); if (bt) { TOTAL = bt[1]; } } catch (e) {}
+    try { var bt = (document.body.innerText.match(/(\d+)\s*hiboux envoy/i) || (document.querySelector('.rv-main') || document.body).textContent.match(/(\d+)\s*hiboux envoy/i)); if (bt) { TOTAL = bt[1]; } } catch (e) {}
     var y = new XMLHttpRequest(); y.open('GET', '/latest'); y.onload = function () {
       try {
         var d = new DOMParser().parseFromString(y.responseText, 'text/html'), L = d.querySelectorAll('li.row'), prev = null, seenMap = {};
@@ -1457,48 +1567,12 @@ function rvHibouxSlide(R) {
     };
     y.onerror = function () { loadRss(); }; y.send();
   }
+  /* un visiteur (souvent venu d'un top site) arrive sur « Bienvenue », un membre sur les derniers hiboux */
+  go(logged ? 0 : 1);
   load();
 }
-
-/* REVELIO — carrousel d'accueil */
 (function () {
-  function init() {
-    var R = document.querySelector('.rvc'); if (!R || R.__rvc) { return; } R.__rvc = 1;
-    try { rvHibouxSlide(R); } catch (e) {}
-    var S = R.querySelectorAll('.rvc-sl'), T = R.querySelectorAll('.rvc-tab'), N = S.length, cur = 0, prog = 0, paused = false, hover = false;
-    try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paused = true; } } catch (e) {}
-    var btnP = R.querySelector('[data-rvc=pause]'), stage = R.querySelector('.rvc-stage'), roll = R.querySelector('.rvc-ht');
-    function paint() {
-      for (var i = 0; i < N; i++) {
-        var on = i === cur; S[i].classList.toggle('on', on); S[i].setAttribute('aria-hidden', on ? 'false' : 'true');
-        S[i].style.opacity = on ? 1 : 0; S[i].style.visibility = on ? 'visible' : 'hidden';
-        T[i].classList.toggle('on', on); T[i].setAttribute('aria-current', on ? 'true' : 'false');
-        T[i].querySelector('b').style.width = on ? '100%' : '0%';
-      }
-    }
-    function go(i) { cur = (i + N) % N; prog = 0; paint(); }
-    function state() {
-      if (roll) { roll.style.animationPlayState = hover ? 'paused' : 'running'; }
-      stage.querySelector('.rvc-slides').setAttribute('aria-live', (paused || hover) ? 'polite' : 'off');
-      btnP.setAttribute('aria-label', paused ? 'Reprendre le défilement' : 'Mettre le défilement en pause'); btnP.title = btnP.getAttribute('aria-label');
-      btnP.querySelector('.ic-p').style.display = paused ? 'none' : ''; btnP.querySelector('.ic-g').style.display = paused ? '' : 'none';
-    }
-    for (var k = 0; k < T.length; k++) { (function (j) { T[j].addEventListener('click', function () { go(j); }); })(k); }
-    R.querySelector('[data-rvc=prev]').addEventListener('click', function () { go(cur - 1); });
-    R.querySelector('[data-rvc=next]').addEventListener('click', function () { go(cur + 1); });
-    btnP.style.display = 'none';
-    stage.addEventListener('mouseenter', function () { hover = true; state(); }); stage.addEventListener('mouseleave', function () { hover = false; state(); });
-    stage.addEventListener('focusin', function () { hover = true; state(); }); stage.addEventListener('focusout', function () { hover = false; state(); });
-    /* défilement automatique supprimé : on change de diapositive avec les flèches et les onglets */
-    // personnage connecté
-    try {
-      var u = window._userdata || {}, nm = u.username || '', logged = u.session_logged_in === 1 || u.session_logged_in === '1';
-      var f = R.querySelector('[data-rvc=first]'), l = R.querySelector('[data-rvc=last]'), av = R.querySelector('[data-rvc=avatar]');
-      if (logged && nm && f && l) { var p = String(nm).split(/\s+/); f.textContent = p.shift(); l.textContent = p.join(' '); if (!p.length) { l.textContent = ''; } }
-      if (av) { var src = (u.avatar && /src="([^"]+)"/.exec(u.avatar)); src = src ? src[1] : (/^https?:/.test(u.avatar || '') ? u.avatar : ''); if (src) { av.src = src; } else { av.parentNode.style.display = 'none'; } }
-    } catch (x) {}
-    paint(); state();
-  }
+  function init() { var R = document.querySelector('.rvc'); if (!R || R.__rvc || document.documentElement.classList.contains('rv-cat')) { return; } R.__rvc = 1; try { rvPA(R); } catch (e) { if (window.console) { console.error('P.A', e); } } }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();
 

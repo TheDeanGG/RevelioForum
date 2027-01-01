@@ -1318,117 +1318,174 @@ function rvPA(R) {
   var U = window._userdata || {}, logged = U.session_logged_in === 1 || U.session_logged_in === '1', ME = logged ? String(U.username || '') : '';
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML.replace(/"/g, '&quot;'); }
   function get(u, ok, ko) { var x = new XMLHttpRequest(); x.open('GET', u); x.onload = function () { try { ok(new DOMParser().parseFromString(x.responseText, 'text/html')); } catch (e) { if (ko) { ko(); } } }; x.onerror = function () { if (ko) { ko(); } }; x.send(); }
-  function img(f, pos) { return '<img class="rvp-cv" src="' + CDN + '/img/' + f + '" alt="" loading="lazy" style="object-position:' + pos + '">'; }
-  function btn(h, t, main) { return '<a class="rvp-b' + (main ? ' p' : '') + '" href="' + h + '">' + t + '</a>'; }
-  function left(eb, ti, tx, bt) { return '<div><p class="rvp-eb">' + eb + '</p><h2 class="rvp-ti">' + ti + '</h2><p class="rvp-lo">' + tx + '</p><div class="rvp-ac">' + bt + '</div></div>'; }
-  function line(h, n, d, r) { return '<a class="rvp-li" href="' + esc(h) + '"><span><b>' + esc(n) + '</b><small>' + esc(d) + '</small></span><em>' + esc(r) + '</em></a>'; }
-  var NB = '\u00a0', CTX = '/h10-guidebook-le-contexte-et-la-chronologie', CALURL = '/h12-guidebook-grandir-et-etudier', FICHE_URL = 'https://revelio-fiche.w58v9gr74s.workers.dev/nouvelle/';
+  function img(f, pos) { return '<img class="rvp-bg" src="' + CDN + '/img/' + f + '" alt="" loading="lazy" style="object-position:' + pos + '">'; }
+  function btn(h, t, main) { return '<a class="rvp-b' + (main ? ' rvp-p' : '') + '" href="' + h + '">' + t + '</a>'; }
+  function acts() { return '<div class="rvp-ac">' + [].join.call(arguments, '') + '</div>'; }
+  /* titre composé : « _mot » = petite ligne en italique, le reste = grandes lettres dorées ; z = taille, réduite si le mot est long */
+  function title(z, parts, cls) { var long = Math.max.apply(null, parts.map(function (x) { return x.charAt(0) === '_' ? 0 : x.length; })); z = Math.min(z, 47 / Math.max(long, 1)); return '<h2 class="rvp-tt' + (cls || '') + '" style="--z:' + z.toFixed(2) + '">' + parts.map(function (x) { return x.charAt(0) === '_' ? '<em>' + esc(x.slice(1)) + '</em>' : '<b>' + esc(x) + '</b>'; }).join(' ') + '</h2>'; }
+  function tg(t) { return '<p class="rvp-tg">' + t + '</p>'; }
+  function lf(h) { return '<div class="rvp-lf">' + h + '</div>'; }
+  function line(h, n, d, r) { return '<a class="rvp-li" href="' + esc(h) + '"><div><h3>' + esc(n) + '</h3><p class="rvp-sm">' + esc(d) + '</p></div><span class="rvp-go">' + esc(r) + '</span></a>'; }
+  var NB = '\u00a0', CTX = '/h10-guidebook-le-contexte-et-la-chronologie', CALURL = '/h12-guidebook-grandir-et-etudier', FICHE_URL = 'https://revelio-fiche.w58v9gr74s.workers.dev/nouvelle/', EGO = '/search?search_id=egosearch';
   var PAGES = ['Derniers hiboux', 'Bienvenue', logged ? 'Mon personnage' : 'Ton personnage', 'L’intrigue', 'La Répartition', 'L’année', 'Le staff'], ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
-  /* --- calendrier (repris du Guide, « Grandir et étudier ») : [début, fin, date affichée, nom, détail, sur la frise ?] --- */
+  /* --- calendrier (repris du Guide, « Grandir et étudier ») : d début, f fin, q date affichée, n nom, t titre de la page, x phrase, m médaillon de la frise (image;position;luminosité;zoom) --- */
   var CAL = [
-    ['2026-09-01', '2026-09-01', '1er septembre', 'La Rentrée', 'Répartition et Levée des sceaux', 1],
-    ['2026-12-19', '2026-12-19', '19 décembre', 'Bal de Yule', 'Au château', 1],
-    ['2026-12-20', '2027-01-03', 'Jusqu’au 3 janvier', 'Vacances d’hiver', 'On peut rester au château', 1],
-    ['2027-01-04', '2027-03-26', '4 janvier', 'Trimestre d’hiver', 'Reprise des cours', 1, '4 janvier, reprise des cours'],
-    ['2027-03-27', '2027-04-11', '27 mars', 'Vacances de printemps', '', 0, '27 mars, vacances de printemps'],
-    ['2027-04-30', '2027-04-30', '30 avril', 'Nuit de Walpurgis', '', 0, '30 avril, Nuit de Walpurgis'],
-    ['2027-06-01', '2027-06-18', '1er au 18 juin', 'Examens', 'BUSE et ASPIC', 1, '1er juin, début des examens'],
-    ['2027-06-21', '2027-06-21', '21 juin', 'Jour de la Concorde', 'Finale de Quidditch et Coupe', 1, '21 juin, Jour de la Concorde']
+    { d: '2026-09-01', f: '2026-09-01', q: '1er septembre', n: 'La Rentrée', t: ['_La', 'Rentrée'], x: 'Répartition et Levée des sceaux, le 1er septembre.', m: ['categories/poudlard.jpg', '52% 50%', 1.7, 1.5] },
+    { d: '2026-12-19', f: '2026-12-19', q: '19 décembre', n: 'Bal de Yule', t: ['_Bal de', 'Yule'], x: 'Au château, le 19 décembre.', m: ['categories/choixpeau.jpg', '62% 50%', 1, 1] },
+    { d: '2026-12-20', f: '2027-01-03', q: 'Jusqu’au 3 janvier', n: 'Vacances d’hiver', t: ['_Vacances', 'd’Hiver'], x: 'On peut rester au château jusqu’au 3 janvier.', m: ['categories/preaulard.jpg', '50% 50%', 1, 1] },
+    { d: '2027-01-04', f: '2027-03-26', q: '4 janvier', n: 'Reprise des cours', t: ['_Trimestre', 'd’Hiver'], x: 'Les cours ont repris le 4 janvier.', m: ['lieux/bureau-directeur.jpg', '50% 50%', 2.1, 1] },
+    { d: '2027-03-27', f: '2027-04-11', q: '27 mars', n: 'Vacances de printemps', t: ['_Vacances de', 'Printemps'], x: 'Du 27 mars au 11 avril.' },
+    { d: '2027-04-30', f: '2027-04-30', q: '30 avril', n: 'Nuit de Walpurgis', t: ['_Nuit de', 'Walpurgis'], x: 'Le 30 avril.' },
+    { d: '2027-06-01', f: '2027-06-18', q: '1er juin', n: 'Examens', t: ['_Les', 'Examens'], x: 'BUSE et ASPIC, du 1er au 18 juin.', m: ['lieux/bibliotheque.jpg', '50% 50%', 2.2, 1] },
+    { d: '2027-06-21', f: '2027-06-21', q: '21 juin', n: 'Jour de la Concorde', t: ['_Jour de la', 'Concorde'], x: 'Finale de Quidditch et Coupe, le 21 juin.', m: ['categories/reste.jpg', '50% 50%', 1, 1] }
   ];
-  var STAFF = [[1, 'Gellert Grindelwald', 'Fondateur', 'Il veille sur Poudlard et sur ses secrets.', '#c98a52'], [9, 'Elijah Gaunt', 'Administrateur', 'Il répond toujours, mais jamais tout de suite.', '#d9b36a']];
+  /* staff : id, nom, rôle, phrase, couleur, écusson, cadrage du portrait, luminosité */
+  var STAFF = [[1, 'Gellert Grindelwald', 'Fondateur', 'Il veille sur Poudlard et sur ses secrets.', '#c98a52', 'Poudlard-4-maisons', '60% 0', 1.05], [9, 'Elijah Gaunt', 'Administrateur', 'Il répond toujours, mais jamais tout de suite.', '#7b82d6', 'Ministere-de-la-Magie', '50% 20%', .95], [3, 'Scorpius Malefoy', 'Modération', 'Il n’a pas l’intention de devenir une légende.', '#5fc4a0', 'Serpentard', '42% 62%', .66]];
+  /* L'intrigue : nom, x et y sur l'image (en %), texte, question, classe */
+  var INDICES = [['Le fauteuil', 44.1, 42, 'Le Directeur n’est plus là, mais l’université continue. On regarde sa place comme on regarde un trône.', 'Où est Gellert Grindelwald' + NB + '?', ''], ['Les lettres', 51.5, 65.5, 'Elles arrivent toujours, signées d’une main qui n’écrit plus.', 'Qui les envoie' + NB + '?', ''], ['La plume', 43.9, 51.6, 'Rouge et or, elle a été trouvée sur le fauteuil. Personne n’a osé la toucher.', 'Qui l’a laissée là' + NB + '?', ' rvp-fp'], ['La devise', 64.3, 38.5, 'C’est au nom de ces mots que Grindelwald gouverne depuis 1945. Dumbledore, lui, a disparu' + NB + ': ni corps, ni dernier mot.', 'Où est passé Dumbledore' + NB + '?', ' rvp-dv']];
   /* forums où l'on joue (catégories IV à VIII) : seuls leurs sujets comptent dans « À ton tour » */
   var JEU = [5, 17, 19, 24, 25, 26, 27, 28, 29, 30, 31, 37, 38, 39, 40, 46, 47, 48, 49, 50, 55, 56, 57, 58, 59, 60, 61, 67, 68, 69, 70, 71, 72, 73, 74, 82, 83, 84, 85, 86, 87, 88, 89];
   var NOMG = { 4: 'Gryffondor', 5: 'Serpentard', 6: 'Serdaigle', 7: 'Poufsouffle', 8: 'Personnel de Poudlard', 9: 'Ministère de la Magie', 10: 'Sorciers', 11: 'Sans pouvoirs magiques', 12: 'Serpentcendres' };
   var n0 = new Date(), TODAY = n0.getFullYear() + '-' + ('0' + (n0.getMonth() + 1)).slice(-2) + '-' + ('0' + n0.getDate()).slice(-2);
 
+  var PLUME = '<svg class="rvp-plu" viewBox="0 0 60 100" aria-hidden="true"><defs><linearGradient id="rvp-pl" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd777"/><stop offset=".4" stop-color="#e2622b"/><stop offset="1" stop-color="#9c1620"/></linearGradient></defs><path d="M52 3C30 8 13 27 11 50c-1 9 0 17 2 24l3-5 1 7c14-5 25-16 29-30l-6 2 8-9c3-11 5-24 4-36z" fill="url(#rvp-pl)"/><path d="M50 7C34 28 21 52 9 97" fill="none" stroke="#ffe3a0" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var OWL = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4l4 3h6l4-3v8a7 7 0 0 1-14 0z" fill="#0b0a08" stroke="#0b0a08" stroke-width="4.4"/><path d="M5 4l4 3h6l4-3v8a7 7 0 0 1-14 0z" fill="#15110a" stroke="#f0d28f" stroke-width="1.3"/><g stroke="#f0d28f" stroke-width="1.2"><circle cx="9.4" cy="11" r="1.8"/><circle cx="14.6" cy="11" r="1.8"/></g><path d="M12 13.1l-1 2h2z" fill="#f0d28f"/></svg>';
+  function face(src, cls, pos) { return src ? '<img class="' + cls + '" src="' + esc(src) + '" alt=""' + (pos || '') + '>' : ''; }
+  function scene(bg, body, wide, after) { return '<section class="rvp-sc' + (wide ? ' rvp-w' : '') + '">' + bg + '<div class="rvp-vl"></div><div class="rvp-in">' + body + '</div>' + (after || '') + '</section>'; }
   function page1() {
-    return '<section class="rvp-sc"><div class="rvp-in n"><div class="rvp-hd"></div><div class="rvp-vo"><article class="rvp-card"><p class="rvp-load">Les hiboux arrivent…</p></article><div><p class="rvp-nv"></p><div class="rvp-lg"><i class="rvp-fl"></i><span class="rvp-ow" aria-hidden="true">' + OWL + '</span><div class="rvp-list" role="list"></div></div><div class="rvp-ft"></div></div></div></div></section>';
+    return scene('', lf('<p class="rvp-eb">La Volière</p><h2 class="rvp-v">Derniers hiboux</h2><i class="rvp-ru"></i><div class="rvp-let"><p class="rvp-load">Les hiboux arrivent…</p></div>') +
+      '<div class="rvp-rt rvp-vo"><div class="rvp-top"><span class="rvp-sm rvp-su"></span><div class="rvp-fi" role="group" aria-label="Filtrer les hiboux"></div></div><div class="rvp-fil"><i class="rvp-wire"></i><span class="rvp-owl" aria-hidden="true">' + OWL + '</span><div class="rvp-list" role="list"></div></div><p class="rvp-ft rvp-sm"><span class="rvp-tot"></span><a class="rvp-go" href="/discover">Tous les hiboux</a></p></div>', 1);
   }
-  function scene(pic, pos, veil, body) { return '<section class="rvp-sc">' + img(pic, pos) + '<div class="rvp-vl ' + veil + '"></div><div class="rvp-in">' + body + '</div></section>'; }
-  function page2() { return scene('lieux/poudlard-nuit.jpg', '40% 62%', '', left('Bienvenue', 'En 1945, Grindelwald a' + NB + 'gagné', 'Depuis, la magie n’est plus un secret et Poudlard est une université. On y entre à dix-huit ans, avec sa toute première baguette.', logged ? btn(CTX, 'Lire le contexte', 1) + btn('/t15-reglement-interieur', 'Relire le règlement') : btn('/register', 'Créer mon personnage', 1) + btn(CTX, 'Lire le contexte'))); }
+  function page2() { return scene(img('lieux/poudlard-nuit.jpg', '50% 55%'), lf('<p class="rvp-an45" aria-hidden="true">1945</p>' + title(4.3, ['Grindelwald', '_a gagné']) + tg('Le monde ne s’en est jamais remis.') + '<p class="rvp-tx">La magie n’est plus un secret et Poudlard est une université. On y entre à dix-huit ans, avec sa toute première baguette.</p>' + (logged ? acts(btn(CTX, 'Lire le contexte', 1)) : acts(btn('/register', 'Créer mon personnage', 1), btn(CTX, 'Lire le contexte'))))); }
   function page3() {
-    var g = logged ? left('Mon personnage', esc(ME), '<span class="rvp-me"></span>', btn(FICHE_URL, 'Ouvrir ma fiche', 1) + btn('/search?search_id=egosearch', 'Mes prophéties'))
-      : left('Ton personnage', 'Qui seras-tu' + NB + '?', 'Invente ton sorcier de zéro, ou reprends un portrait dont le passé est déjà écrit. La suite t’appartient.', btn('/f8-les-presentations', 'Écrire ma présentation', 1) + btn('/t14-listing-des-avatars', 'Voir les avatars pris'));
-    var av = '';
-    if (logged) { var m = /src="([^"]+)"/.exec(U.avatar || ''), src = U.avatar_link || (m ? m[1] : ''); if (src && !/pp-blank/.test(src)) { av = '<img class="rvp-pt" src="' + esc(src) + '" alt="">'; } }
-    return scene('lieux/bibliotheque.jpg', '2% 54%', 'h', '<div class="rvp-du' + (av ? ' av' : '') + '">' + av + g + '<div class="rvp-px"><p class="rvp-eb">' + (logged ? 'À ton tour' : 'Portraits à incarner') + '</p><div class="rvp-dyn"><p class="rvp-wait">Un instant…</p></div>' + (logged ? line('/f15-le-carnet-des-relations', 'Mes liens', 'Le Carnet des Relations', 'Ouvrir') : line('/f13-les-heritiers-portraits-predefinis', 'Tous les portraits', 'Les Héritiers & Portraits', 'Ouvrir')) + '</div></div>');
+    if (!logged) { return scene(img('lieux/bibliotheque.jpg', '50% 50%'), lf(title(4.6, ['_Qui', 'Seras-tu' + NB + '?']) + tg('Invente ton sorcier, ou reprends un portrait déjà écrit.') + acts(btn('/f8-les-presentations', 'Écrire ma présentation', 1), btn('/f13-les-heritiers-portraits-predefinis', 'Tous les portraits'))) + '<div class="rvp-rt"><p class="rvp-eb">Portraits libres</p><div class="rvp-dyn"><p class="rvp-load">Un instant…</p></div></div>', 1); }
+    var m = /src="([^"]+)"/.exec(U.avatar || ''), src = U.avatar_link || (m ? m[1] : ''), nm = ME.trim().split(/\s+/), last = nm.pop();
+    if (/pp-blank/.test(src)) { src = ''; }
+    return scene(img('lieux/bibliotheque.jpg', '50% 50%'), lf('<div class="rvp-me">' + (face(src, 'rvp-pt', ' style="object-position:50% 20%"') || '<span class="rvp-pt rvp-ini">' + esc(ME.charAt(0)) + '</span>') + '</div>' + title(4.6, nm.length ? ['_' + nm.join(' '), last] : [last]) + '<p class="rvp-tg rvp-etat"></p>' + acts('<a class="rvp-b rvp-p" href="' + FICHE_URL + '">Ouvrir ma fiche</a>', btn('/f15-le-carnet-des-relations', 'Mes liens'))) +
+      '<div class="rvp-rt rvp-pro"><div class="rvp-top"><p class="rvp-eb">Mes prophéties</p><div class="rvp-fi" role="group" aria-label="Filtrer mes prophéties"></div></div><div class="rvp-pl"><p class="rvp-load">Un instant…</p></div><p class="rvp-ft rvp-sm"><span class="rvp-npr"></span><a class="rvp-go" href="' + EGO + '">Toutes mes prophéties</a></p></div>', 1);
   }
-  function page4() { return scene('lieux/bureau-directeur.jpg', '60% 50%', '', left('L’intrigue', 'Le fauteuil est vide', 'À Poudlard, le fauteuil du Directeur est vide. Les lettres arrivent toujours, signées d’une main qui n’écrit plus. Et sur ce fauteuil, une plume rouge et or que personne n’a osé toucher.', btn(CTX, 'Comprendre l’intrigue', 1) + btn('/f46-le-bureau-du-directeur', 'Entrer dans le bureau'))); }
+  function page4() {
+    return scene('<div class="rvp-plan"><img src="' + CDN + '/img/lieux/bureau-directeur.jpg" alt="" loading="lazy">' + PLUME + '<i class="rvp-lum"></i></div>',
+      lf(title(5.4, ['_Le fauteuil est', 'Vide']) + '<div class="rvp-enq"><div class="rvp-fi" role="group" aria-label="Indices">' + INDICES.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + x[0] + '</button>'; }).join('') + '</div><div aria-live="polite"><p class="rvp-tg"></p><p class="rvp-qs"></p></div></div>' + acts(btn(CTX, 'Comprendre l’intrigue', 1), btn('/f46-le-bureau-du-directeur', 'Entrer dans le bureau'))), 0,
+      '<div class="rvp-plan rvp-mk">' + INDICES.map(function (x, i) { return '<button type="button" class="rvp-pt4' + x[5] + '" data-i="' + i + '" style="left:' + x[1] + '%;top:' + x[2] + '%" aria-label="' + x[0] + '"><b>' + x[0] + '</b></button>'; }).join('') + '</div>');
+  }
   function page5() {
-    var c = [[4, 'Gryffondor', '/g4-gryffondor'], [5, 'Serpentard', '/g5-serpentard'], [6, 'Serdaigle', '/g6-serdaigle'], [7, 'Poufsouffle', '/g7-poufsouffle']].map(function (h) { return '<a href="' + h[2] + '"><img src="' + CDN + '/img/ecussons/' + h[1] + '.png" alt="" loading="lazy"><b>' + h[1] + '</b><small data-g="' + h[0] + '">' + NB + '</small></a>'; }).join('');
-    return scene('categories/choixpeau.jpg', '60% 40%', 'h', '<div class="rvp-du">' + left('La Répartition', 'Le Choixpeau t’attend', 'Il dit ne plus deviner ce qu’on deviendra, mais lire ce qu’on a déjà choisi d’être.', btn('/h4-quiz-du-choixpeau', 'Passer la Répartition', 1) + btn('/f8-les-presentations', 'Les Présentations')) + '<div class="rvp-px rvp-cr">' + c + '</div></div>');
+    return scene(img('categories/choixpeau.jpg', '50% 40%'), lf(title(4.6, ['_Le', 'Choixpeau', '_t’attend']) + tg('Il lit ce que tu as déjà choisi d’être.') + acts(btn('/h4-quiz-du-choixpeau', 'Passer la Répartition', 1))) + '<div class="rvp-rt rvp-ma">' +
+      [[4, 'Gryffondor', '#5e1220'], [5, 'Serpentard', '#0d4031'], [6, 'Serdaigle', '#12365c'], [7, 'Poufsouffle', '#5b420f']].map(function (h) { var k = h[1].toLowerCase(); return '<a class="rvp-ban" href="/g' + h[0] + '-' + k + '" style="--c:' + h[2] + '"><span><img class="rvp-sa" src="' + CDN + '/img/lieux/salle-commune-' + k + '.jpg" alt="" loading="lazy"><img class="rvp-cr" src="' + CDN + '/img/ecussons/' + h[1] + '.png" alt="" loading="lazy"><b>' + h[1] + '</b><small data-g="' + h[0] + '">' + NB + '</small></span></a>'; }).join('') + '</div>', 1);
   }
   function page6() {
-    var st = CAL.filter(function (e) { return e[5]; }).map(function (e) { var now = e[0] <= TODAY && TODAY <= e[1], ok = e[1] < TODAY; return '<div class="' + (now ? 'now' : ok ? 'ok' : '') + '"><em>' + e[2] + '</em><b>' + e[3] + '</b><small>' + (now ? 'En ce moment' : e[4]) + '</small></div>'; }).join('');
-    return scene('lieux/poudlard-jour.jpg', '30% 36%', 'f', '<p class="rvp-eb">L’année universitaire</p><h2 class="rvp-ti">De septembre 2026 à juin 2027</h2><div class="rvp-an">' + st + '</div><div class="rvp-ac">' + btn(CALURL, 'Voir tout le calendrier', 1) + '</div>');
+    var now = CAL.filter(function (e) { return e.d <= TODAY && TODAY <= e.f; })[0], nxt = CAL.filter(function (e) { return e.d > TODAY; })[0], cur = now || nxt, fr = CAL.filter(function (e) { return e.m; }), at = -1;
+    fr.forEach(function (e, i) { if (e.d <= TODAY) { at = i; } });
+    return scene(img('lieux/poudlard-jour.jpg', '50% 40%'), '<div class="rvp-arc"><div class="rvp-mid"><p class="rvp-eb">' + (now ? 'En ce moment' : cur ? 'Prochain rendez-vous' : 'L’année universitaire') + '</p>' + (cur ? title(5, cur.t) + tg(cur.x) : title(5, ['_L’année', 's’achève']) + tg('À la prochaine Rentrée.')) + '</div><div class="rvp-frz" style="--pg:' + (at < 0 ? 0 : (at + .5) / fr.length * 100).toFixed(2) + '%">' +
+      fr.map(function (e, i) { var c = e === now ? 'now' : e.d <= TODAY ? 'ok' : ''; return '<a class="rvp-st ' + c + '" href="' + CALURL + '"><span class="rvp-md"><img src="' + CDN + '/img/' + e.m[0] + '" alt="" loading="lazy" style="object-position:' + e.m[1] + ';--b:' + e.m[2] + ';--z:' + e.m[3] + '">' + (c === 'now' ? '<i class="rvp-ow">' + OWL + '</i>' : '') + '</span><h3>' + e.n + '</h3><span class="rvp-sm">' + e.q + '</span></a>'; }).join('') + '</div>' + acts(btn(CALURL, 'Voir tout le calendrier', 1)) + '</div>', 1);
   }
   function page7() {
-    var c = STAFF.map(function (p) { return '<a class="rvp-px" href="/privmsg?mode=post&amp;u=' + p[0] + '"><span class="rvp-sa" data-u="' + p[0] + '" style="box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + p[4] + '">' + p[1].charAt(0) + '</span><span><em>' + p[2] + '</em><b>' + p[1] + '</b><small>' + p[3] + '</small><i>Écrire un hibou</i></span></a>'; }).join('');
-    return scene('lieux/grand-hall.jpg', '50% 50%', 'h', '<div class="rvp-du">' + left('Le staff', 'Une question' + NB + '? Ils sont là', 'Une énigme, un bug, un doute sur le règlement : écris un hibou à l’un d’entre eux.', btn('/contact', 'Contacter le staff', 1) + btn('/h14-guidebook-questions-frequentes', 'Questions fréquentes')) + '<div class="rvp-st">' + c + '</div></div>');
+    return scene(img('lieux/grand-hall.jpg', '50% 50%'), lf(title(4.6, ['_Une', 'Question' + NB + '?']) + tg('Écris un hibou, on te répond.') + acts(btn('/h14-guidebook-questions-frequentes', 'Questions fréquentes', 1))) + '<div class="rvp-gal">' + STAFF.map(function (p) { return '<a class="rvp-tb" href="/privmsg?mode=post&amp;u=' + p[0] + '" style="--c:' + p[4] + '"><span class="rvp-cd" data-u="' + p[0] + '" data-s="object-position:' + p[6] + ';--l:' + p[7] + '"><span class="rvp-ph">' + p[1].charAt(0) + '</span></span><img class="rvp-bl" src="' + CDN + '/img/ecussons/' + p[5] + '.png" alt="" loading="lazy"><em>' + p[2] + '</em><h3>' + p[1].replace(' ', '<br>') + '</h3><p>' + p[3] + '</p><span class="rvp-ecr">Écrire un hibou</span></a>'; }).join('') + '</div>', 1);
   }
-  var OWL = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#0b0a08" stroke="#f0d28f" stroke-width="1.4" stroke-linejoin="round"><path d="M5 4l4 3h6l4-3v8a7 7 0 0 1-14 0z"/><circle cx="9.5" cy="11" r="1.7"/><circle cx="14.5" cy="11" r="1.7"/><path d="M12 13.2l-1.1 2.2h2.2z"/></svg>';
-  function arrow(d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  function arrow(d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
 
-  /* --- structure --- */
-  var nxt = CAL.filter(function (e) { return e[6] && e[0] > TODAY; })[0];
+  /* --- structure : la scène prend toute la largeur de la fenêtre --- */
+  var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400&display=swap'; document.head.appendChild(fl);
+  function wide() { var w = document.documentElement.clientWidth; if (w) { R.style.setProperty('--rvw', w + 'px'); } }
+  wide(); window.addEventListener('resize', wide); window.addEventListener('load', wide);
+  var AL = arrow('M15 5l-7 7 7 7'), AR = arrow('M9 5l7 7-7 7');
   R.classList.add('rvp');
-  R.innerHTML = '<div class="rvp-box"><div class="rvp-mv"><button type="button" data-go="-1" aria-label="Page précédente">' + arrow('M15 5l-7 7 7 7') + '</button><span aria-live="polite"><b></b><small></small></span><button type="button" data-go="1" aria-label="Page suivante">' + arrow('M9 5l7 7-7 7') + '</button></div>' +
-    '<div class="rvp-g"><div class="rvp-ix" role="tablist" aria-orientation="vertical" aria-label="Pages de l’accueil">' + PAGES.map(function (p, i) { return '<button type="button" role="tab" id="rvp-t' + i + '" aria-controls="rvp-p' + i + '"><i aria-hidden="true">' + ROM[i] + '</i><span>' + p + '</span></button>'; }).join('') + '</div>' +
-    '<div class="rvp-pp">' + [page1, page2, page3, page4, page5, page6, page7].map(function (f, i) { return '<div class="rvp-p" role="tabpanel" id="rvp-p' + i + '" aria-labelledby="rvp-t' + i + '" hidden>' + f() + '</div>'; }).join('') + '</div></div>' +
-    '<div class="rvp-bar"><p><small>Prochain rendez-vous</small><a href="' + CALURL + '">' + (nxt ? nxt[6] : 'Voir le calendrier') + '</a></p><div><small>Un vote, et Revelio se voit de plus loin</small><a class="rvp-b" href="https://www.forumrpg.fr/vote/revelio-forum-rpg-harry-potter-ndgs8x" target="_blank" rel="noopener">Voter sur Forum RPG Portal</a><a class="rvp-b" href="https://www.rpg-tops.com/vote/6b29bf2114f32a3a109d559c" target="_blank" rel="noopener">Voter sur Airpéger</a></div></div></div>';
-  var tabs = R.querySelectorAll('.rvp-ix button'), pans = R.querySelectorAll('.rvp-p'), mv = R.querySelector('.rvp-mv span'), curP = -1, seenP = {};
-  function go(i, focus) {
+  R.innerHTML = '<div class="rvp-pa">' + [page1, page2, page3, page4, page5, page6, page7].map(function (f, i) { return '<div class="rvp-page" role="tabpanel" id="rvp-p' + i + '" aria-labelledby="rvp-t' + i + '" hidden>' + f() + '</div>'; }).join('') +
+    '<button type="button" class="rvp-ar rvp-l" data-go="-1" aria-label="Page précédente">' + AL + '</button><button type="button" class="rvp-ar rvp-n" data-go="1" aria-label="Page suivante">' + AR + '</button>' +
+    '<div class="rvp-nv" role="tablist" aria-label="Pages de l’accueil">' + PAGES.map(function (p, i) { return '<button type="button" role="tab" id="rvp-t' + i + '" aria-controls="rvp-p' + i + '"><i aria-hidden="true">' + ROM[i] + '</i>' + p + '</button>'; }).join('') + '</div>' +
+    '<div class="rvp-mv"><button type="button" data-go="-1" aria-label="Page précédente">' + AL + '</button><span aria-live="polite"><b></b><small class="rvp-sm"></small></span><button type="button" data-go="1" aria-label="Page suivante">' + AR + '</button></div></div>';
+  var tabs = R.querySelectorAll('.rvp-nv button'), pans = R.querySelectorAll('.rvp-page'), mv = R.querySelector('.rvp-mv span'), curP = -1, seenP = {};
+  function go(i) {
     curP = (i + PAGES.length) % PAGES.length;
     for (var k = 0; k < tabs.length; k++) { var on = k === curP; tabs[k].setAttribute('aria-selected', on ? 'true' : 'false'); tabs[k].tabIndex = on ? 0 : -1; pans[k].hidden = !on; }
     mv.querySelector('b').textContent = PAGES[curP]; mv.querySelector('small').textContent = (curP + 1) + ' sur ' + PAGES.length;
-    if (focus) { tabs[curP].focus(); }
     if (!seenP[curP]) { seenP[curP] = 1; if (curP === 2) { (logged ? mine : portraits)(); } if (curP === 6) { staff(); } }
   }
   for (var t = 0; t < tabs.length; t++) { (function (k) { tabs[k].addEventListener('click', function () { go(k); }); })(t); }
-  R.querySelector('.rvp-ix').addEventListener('keydown', function (e) { var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(curP + d, true); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); go(e.key === 'Home' ? 0 : PAGES.length - 1, true); } });
-  R.querySelector('.rvp-mv').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { go(curP + (+b.getAttribute('data-go'))); } });
+  R.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { go(curP + (+b.getAttribute('data-go'))); } });
+  /* flèches gauche et droite du clavier, quand la P.A est à l'écran et qu'on n'écrit pas */
+  document.addEventListener('keydown', function (e) {
+    var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], el = e.target, r = R.getBoundingClientRect();
+    if (!d || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || r.bottom < 120 || r.top > window.innerHeight - 120) { return; }
+    e.preventDefault(); go(curP + d); if (el.getAttribute && el.getAttribute('role') === 'tab' && R.contains(el)) { tabs[curP].focus(); }
+  });
+  /* --- IV : les indices --- */
+  function clue(i) {
+    var x = INDICES[i], p = pans[3], l = p.querySelector('.rvp-lum'); l.style.left = x[1] + '%'; l.style.top = x[2] + '%';
+    p.querySelector('.rvp-tg').textContent = x[3]; p.querySelector('.rvp-qs').textContent = x[4];
+    [].forEach.call(p.querySelectorAll('[data-i]'), function (b) { var on = +b.getAttribute('data-i') === i; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('on', on); });
+  }
+  pans[3].addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) { clue(+b.getAttribute('data-i')); } });
+  clue(0);
 
-  /* --- III, membre : ses sujets en jeu où quelqu'un d'autre a posté en dernier --- */
+  /* --- III, membre : ses sujets en jeu où on attend sa réponse, et ceux où il attend celle d'un autre --- */
   function rows(d) {
     return [].map.call(d.querySelectorAll('li.row'), function (r) {
       var a = r.querySelector('a.topictitle'), f = r.querySelector('a[href^="/f"]'), lp = r.querySelector('dd.lastpost'), w = lp ? [].filter.call(lp.querySelectorAll('a[href^="/u"]'), function (x) { return x.textContent.trim(); })[0] : null, l = lp ? lp.querySelector('a[href*="#"]') : null, wm = lp ? (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \S+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i) : null;
       return a ? { t: pills(a.textContent).title, h: a.getAttribute('href').replace(/[#?].*$/, ''), hl: l ? l.getAttribute('href').replace(/^https?:\/\/[^\/]+/, '') : '', f: f ? f.textContent.trim() : '', n: f ? +(/^\/f(\d+)/.exec(f.getAttribute('href')) || [])[1] : 0, by: w ? w.textContent.trim() : '', d: wm ? parseWhen(wm[0]) : null, note: /(^|\s)(Note|Annonce|Post-it)\s*:/i.test(r.textContent) } : null;
     }).filter(Boolean);
   }
+  var PRO = null, pq = 'tour', pend = null;
   function mine() {
-    var box = pans[2].querySelector('.rvp-dyn');
-    function ko() { box.innerHTML = line('/search?search_id=egosearch', 'Mes prophéties', 'La liste n’a pas pu être lue ici', 'Ouvrir'); meLine(-1); }
-    get('/search?search_id=egosearch', function (d) {
+    var box = pans[2].querySelector('.rvp-pl');
+    function ko() { box.innerHTML = '<div class="rvp-rien"><p>La liste n’a pas pu être lue ici.</p><a class="rvp-go" href="' + EGO + '">Ouvrir mes prophéties</a></div>'; meLine(-1); }
+    get(EGO, function (d) {
       if (!d.querySelector('li.row') && /login/.test((d.querySelector('form[action*="login"]') || { action: '' }).action)) { ko(); return; }
-      var L = rows(d).filter(function (r) { return JEU.indexOf(r.n) > -1 && !r.note && r.by && r.by.toLowerCase() !== ME.toLowerCase(); });
-      box.innerHTML = L.length ? L.slice(0, 3).map(function (r) { return line(r.hl || r.h, r.t, r.f + ', ' + r.by, ago(r.d)); }).join('') : '<p class="rvp-wait">Aucune prophétie ne t’attend.</p>';
-      meLine(L.length);
+      PRO = rows(d).filter(function (r) { return JEU.indexOf(r.n) > -1 && !r.note && r.by; });
+      PRO.forEach(function (r) { r.k = r.by.toLowerCase() === ME.toLowerCase() ? 'att' : 'tour'; r.who = r.k === 'tour' ? r.by : null; });
+      if (!PRO.some(function (r) { return r.k === 'tour'; }) && PRO.length) { pq = 'att'; }
+      drawPro(); meLine(PRO.filter(function (r) { return r.k === 'tour'; }).length);
     }, ko);
   }
-  var pend = null;
+  /* ouvre le sujet pour trouver le partenaire (dernier auteur autre que moi), son profil et son avatar */
+  function partner(r) {
+    if (r.seen) { return; } r.seen = 1;
+    get((r.hl || r.h).replace(/#.*$/, ''), function (d) {
+      var P = d.querySelectorAll('.post .postprofile');
+      for (var i = P.length - 1; i >= 0; i--) {
+        var q = P[i].querySelector('.postprofile-name'), n = q ? q.textContent.trim() : '', av = P[i].querySelector('.postprofile-avatar'), id = av ? av.getAttribute('data-id') : '';
+        if (!n || n.toLowerCase() === ME.toLowerCase()) { continue; }
+        if (r.k === 'tour' && n !== r.by) { continue; }
+        r.who = n; r.pu = +id > 0 ? '/u' + id : ''; var im = P[i].querySelector('.postprofile-avatar img'), s = im ? im.getAttribute('src') || '' : ''; r.av = /^https?:|^\/\//.test(s) && !/pp-blank/.test(s) ? s : ''; break;
+      }
+      r.seen = 2; drawPro();
+    });
+  }
+  function drawPro() {
+    if (!PRO) { return; }
+    var p = pans[2], L = PRO.filter(function (r) { return r.k === pq; }), box = p.querySelector('.rvp-pl');
+    p.querySelector('.rvp-fi').innerHTML = [['tour', 'À ton tour'], ['att', 'En attente']].map(function (f) { return '<button type="button" data-q="' + f[0] + '" aria-pressed="' + (f[0] === pq) + '">' + f[1] + ' <i>' + PRO.filter(function (r) { return r.k === f[0]; }).length + '</i></button>'; }).join('');
+    p.querySelector('.rvp-npr').textContent = PRO.length ? PRO.length + (PRO.length > 1 ? ' prophéties' : ' prophétie') + ' en cours' : '';
+    box.innerHTML = L.length ? L.slice(0, 4).map(function (r) {
+      var h = r.who && HOUSE[r.who] ? MAISON[HOUSE[r.who]] : ['', '#d9b36a'], o = { by: r.who || '?', av: r.av };
+      return '<article><span class="rvp-aw">' + avatar(o, h[1], h[0]) + '</span><div><h3><a class="rvp-full" href="' + esc(r.hl || r.h) + '">' + esc(r.t) + '</a></h3><p class="rvp-sm">' + (r.who ? name(r.who, r.pu, h[1]) + ', ' : r.seen > 1 ? 'Pas encore de réponse, ' : '') + esc(r.f) + '</p></div><span class="rvp-sm rvp-q">' + esc(ago(r.d)) + '</span></article>';
+    }).join('') : '<div class="rvp-rien"><p>' + (pq === 'tour' ? 'Aucune prophétie ne t’attend.' : 'Tu n’attends la réponse de personne.') + '</p><a class="rvp-go" href="/#c4">Choisir un lieu où écrire</a></div>';
+    L.slice(0, 4).forEach(partner);
+  }
+  pans[2].addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) { pq = b.getAttribute('data-q'); drawPro(); pans[2].querySelector('[data-q="' + pq + '"]').focus(); } });
   function meLine(n) {
-    if (n !== undefined) { pend = n; } var e = pans[2].querySelector('.rvp-me'); if (!e) { return; }
-    var g = HOUSE[ME] ? NOMG[HOUSE[ME]] + '. ' : '', N = ['', 'Une prophétie attend', 'Deux prophéties attendent', 'Trois prophéties attendent'];
+    if (n !== undefined) { pend = n; } var e = pans[2].querySelector('.rvp-etat'); if (!e) { return; }
+    var g = HOUSE[ME] ? NOMG[HOUSE[ME]] + '. ' : '', N = ['', 'Une prophétie attend', 'Deux prophéties attendent', 'Trois prophéties attendent', 'Quatre prophéties attendent', 'Cinq prophéties attendent'];
     e.textContent = g + (pend === null || pend < 0 ? '' : pend ? (N[pend] || pend + ' prophéties attendent') + ' ta plume.' : 'Tu es à jour dans tes prophéties.');
-    var pt = pans[2].querySelector('.rvp-pt'); if (pt) { pt.style.boxShadow = '0 0 0 3px #0b0a08,0 0 0 5px ' + (HOUSE[ME] ? MAISON[HOUSE[ME]][1] : '#d9b36a'); }
+    pans[2].querySelector('.rvp-pt').style.boxShadow = '0 0 0 3px #0b0a08,0 0 0 4px ' + (HOUSE[ME] ? MAISON[HOUSE[ME]][1] : '#d9b36a'); drawPro();
   }
   /* --- III, visiteur : les portraits dont la fiche dit « Statut : Libre » --- */
   function portraits() {
     var box = pans[2].querySelector('.rvp-dyn');
     get('/f13-les-heritiers-portraits-predefinis', function (d) {
       var T = [].filter.call(d.querySelectorAll('li.row'), function (r) { return r.querySelector('a.topictitle') && !/(^|\s)(Note|Annonce|Post-it)\s*:/i.test(r.textContent); }).slice(0, 6).map(function (r) { var a = r.querySelector('a.topictitle'); return { h: a.getAttribute('href').replace(/[#?].*$/, ''), p: a.textContent.split('|').map(function (x) { return x.trim(); }) }; }), left2 = T.length;
-      function end() { if (--left2 > 0) { return; } var F = T.filter(function (x) { return x.ok; }).slice(0, 2); box.innerHTML = F.map(function (x) { return line(x.h, x.p[0], x.ds, 'Libre'); }).join(''); }
+      function end() { if (--left2 > 0) { return; } var F = T.filter(function (x) { return x.ok; }).slice(0, 2); box.innerHTML = F.map(function (x) { return line(x.h, x.p[0], x.ds, 'Découvrir'); }).join(''); }
       if (!T.length) { box.innerHTML = ''; return; }
       T.forEach(function (x) { get(x.h, function (q) { var c = q.querySelector('.postbody .content'), tx = ''; if (c) { [].forEach.call(c.querySelectorAll('br'), function (b) { b.parentNode.replaceChild(q.createTextNode('\n'), b); }); tx = c.textContent; } x.ok = /^\s*Statut\s*:\s*Libre/mi.test(tx); var ag = /^\s*[ÂA]ge\s*:\s*(\d+)/mi.exec(tx), li = /^\s*Lié à\s*:\s*(.+)$/mi.exec(tx), re = /^\s*Relation\s*:\s*(.+)$/mi.exec(tx), who = li ? li[1].trim() : ''; x.ds = [ag ? ag[1] + ' ans' : '', re ? re[1].trim() + (who ? (/^[aeiouyéèêh]/i.test(who) ? ' d’' : ' de ') + who : '') : x.p[2] || ''].filter(Boolean).join('. '); end(); }, end); });
     }, function () { box.innerHTML = ''; });
   }
   /* --- VII : avatars du staff, lus dans le registre --- */
   function staff() {
-    get('/memberlist', function (d) { [].forEach.call(pans[6].querySelectorAll('.rvp-sa'), function (s) {
+    get('/memberlist', function (d) { [].forEach.call(pans[6].querySelectorAll('.rvp-cd'), function (s) {
       var u = s.getAttribute('data-u'), A = d.querySelectorAll('a[href="/u' + u + '"]'), src = '';
       for (var i = 0; i < A.length && !src; i++) { var b = A[i].closest('.mbx-who') || A[i].parentNode, m = b.querySelector('img'); if (m) { src = m.getAttribute('src') || ''; } }
-      if (src && !/pp-blank/.test(src)) { s.innerHTML = '<img src="' + esc(src) + '" alt="">'; }
+      if (src && !/pp-blank/.test(src)) { s.innerHTML = '<img class="rvp-ph" src="' + esc(src) + '" alt="" style="' + s.getAttribute('data-s') + '">'; }
     }); });
   }
   /* --- V : effectif des maisons --- */
@@ -1436,13 +1493,18 @@ function rvPA(R) {
   function onGroups() { [].forEach.call(pans[4].querySelectorAll('[data-g]'), function (e) { var n = (GROUPS[e.getAttribute('data-g')] || []).filter(function (x, i, a) { return x !== 'La Mort' && a.indexOf(x) === i; }).length; e.textContent = n ? n + (n > 1 ? ' sorciers' : ' sorcier') : 'À rejoindre'; }); meLine(); }
 
   /* --- I : la Volière --- */
-  var sl = pans[0], hd = sl.querySelector('.rvp-hd'), card = sl.querySelector('.rvp-card'), cnt = sl.querySelector('.rvp-nv'), list = sl.querySelector('.rvp-list'), cur = sl.querySelector('.rvp-ow'), ft = sl.querySelector('.rvp-ft');
+  var sl = pans[0], sc1 = sl.querySelector('.rvp-sc'), hd = sl.querySelector('.rvp-fi'), card = sl.querySelector('.rvp-let'), cnt = sl.querySelector('.rvp-su'), list = sl.querySelector('.rvp-list'), fil = sl.querySelector('.rvp-fil'), cur = sl.querySelector('.rvp-owl'), ft = sl.querySelector('.rvp-tot');
   var LIEUX = [[/grand hall/i, 'grand-hall'], [/biblioth/i, 'bibliotheque'], [/r[ée]serve/i, 'reserve'], [/infirmerie/i, 'infirmerie'], [/for[êe]t/i, 'foret-interdite'], [/lac/i, 'lac-noir'], [/quidditch/i, 'terrain-quidditch'], [/cours/i, 'salles-de-cours'], [/couloir/i, 'couloirs'], [/bureau de la ministre/i, 'bureau-ministre'], [/bureau/i, 'bureau-directeur'], [/gryffondor/i, 'salle-commune-gryffondor'], [/serdaigle/i, 'salle-commune-serdaigle'], [/serpentard/i, 'salle-commune-serpentard'], [/poufsouffle/i, 'salle-commune-poufsouffle'], [/mangouste/i, 'sainte-mangouste'], [/chaudron/i, 'chaudron-baveur'], [/londres moldu/i, 'londres-moldu'], [/traverse/i, 'chemin-de-traverse'], [/embrumes/i, 'allee-des-embrumes'], [/king/i, 'kings-cross'], [/gringotts/i, 'gringotts'], [/ollivander/i, 'ollivander'], [/barjow/i, 'barjow-et-beurk'], [/atrium/i, 'atrium'], [/justice/i, 'justice-magique'], [/instruction/i, 'instruction-magique'], [/sans pouvoirs/i, 'relations-sans-pouvoirs']];
   var MAISON = { 4: ['Gryffondor', '#d65a6b'], 5: ['Serpentard', '#5fc4a0'], 6: ['Serdaigle', '#6fb0cf'], 7: ['Poufsouffle', '#d9b36a'], 8: ['Poudlard-4-maisons', '#c98a52'], 9: ['Ministere-de-la-Magie', '#7b82d6'], 10: ['sor', '#4fa3a5'], 11: ['mol', '#ffa57d'], 12: ['mag', '#aeb6c2'] };
   var HRP = /gazette|tableau|guide|magenmagot|r[èe]glement|annonce/i, FICHE = /pr[ée]sentation|fiche|portrait|h[ée]ritier|lien/i;
   function cat(f) { return FICHE.test(f) ? 'fiche' : (HRP.test(f) ? 'hrp' : 'rp'); }
-  var KIND = { rp: 'En jeu', fiche: 'Fiche', hrp: 'Hors-jeu' };
-  function lieuImg(r) { if (r.cat === 'fiche') { return CDN + '/img/categories/miroir.jpg'; } if (r.cat === 'hrp') { return CDN + '/img/categories/quai.jpg'; } for (var i = 0; i < LIEUX.length; i++) { if (LIEUX[i][0].test(r.f)) { return CDN + '/img/lieux/' + LIEUX[i][1] + '.jpg'; } } return CDN + '/img/lieux/poudlard-nuit.jpg'; }
+  /* décor qui suit le hibou : image et luminosité (les lieux sombres sont éclaircis) */
+  var LUM = { 'bibliotheque': 2.2, 'reserve': 1.9, 'salle-commune-gryffondor': 1.9, 'grand-hall': 1.8, 'bureau-directeur': 1.7, 'poudlard-nuit': 1.5, 'sainte-mangouste': 1.35 };
+  function decor(r) { if (r.cat === 'fiche') { return 'categories/preaulard'; } if (r.cat === 'hrp') { return 'categories/quai'; } if (/londres moldu|chemin de traverse/i.test(r.f)) { return 'categories/londres'; } for (var i = 0; i < LIEUX.length; i++) { if (LIEUX[i][0].test(r.f)) { return 'lieux/' + LIEUX[i][1]; } } return 'lieux/poudlard-nuit'; }
+  function bg(r) {
+    var k = decor(r), on = null; [].forEach.call(sc1.querySelectorAll('.rvp-bx'), function (e) { var y = e.getAttribute('data-k') === k; if (y) { on = e; } e.classList.toggle('on', y); });
+    if (!on) { on = document.createElement('img'); on.className = 'rvp-bg rvp-bx'; on.alt = ''; on.setAttribute('data-k', k); on.style.setProperty('--b', LUM[k.replace(/^.*\//, '')] || 1.05); on.src = CDN + '/img/' + k + '.jpg'; sc1.insertBefore(on, sc1.firstChild); void on.offsetWidth; on.classList.add('on'); }
+  }
   var ROWS = [], sel = 0, filt = 'all', HOUSE = {}, TOTAL = '';
   function pills(t) { var p = String(t).split('|').map(function (s) { return s.trim(); }); return { title: p[0], date: p[1] || '', moment: p[2] || '', meteo: p[3] || '' }; }
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], MC = { janv: 0, févr: 1, fevr: 1, mars: 2, avr: 3, mai: 4, juin: 5, juil: 6, août: 7, aout: 7, sept: 8, oct: 9, nov: 10, déc: 11, dec: 11 };
@@ -1454,32 +1516,31 @@ function rvPA(R) {
   }
   function ago(d) { if (!d) { return ''; } var s = (Date.now() - d.getTime()) / 1000; if (s < 90) { return 'à l’instant'; } if (s < 3600) { return 'il y a ' + Math.round(s / 60) + ' min'; } if (s < 86400) { return 'il y a ' + Math.round(s / 3600) + ' h'; } if (s < 86400 * 14) { return 'il y a ' + Math.round(s / 86400) + ' j'; } return 'il y a ' + Math.round(s / (86400 * 7)) + ' sem.'; }
   function longWhen(d) { if (!d) { return ''; } var n = new Date(), dd = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000), hm = d.getHours() + ' h ' + ('0' + d.getMinutes()).slice(-2); if (dd === 0) { return 'Aujourd’hui, ' + hm; } if (dd === 1) { return 'Hier, ' + hm; } return d.getDate() + ' ' + MOIS[d.getMonth()]; }
-  function vis() { return ROWS.filter(function (r) { return filt === 'all' || r.cat === filt; }).slice(0, 5); }
+  function vis() { return ROWS.filter(function (r) { return filt === 'all' || r.cat === filt; }).slice(0, 6); }
   function houseOf(r) { var h = HOUSE[r.by]; return h ? MAISON[h] : ['', '#d9b36a']; }
-  function avatar(r, size, ring, crest) {
-    var im = r.av ? '<img src="' + esc(r.av) + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;object-position:50% 25%;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' : '<span class="rvp-ini" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px ' + ring + '">' + esc((r.by || '?').charAt(0)) + '</span>';
-    return im + (crest ? '<img src="' + CDN + '/img/ecussons/' + crest + '.png" alt="" style="position:absolute;right:-8px;bottom:-6px;width:21px;height:auto;filter:drop-shadow(0 2px 3px #000)">' : '');
-  }
+  function avatar(r, ring, crest) { var st = 'box-shadow:0 0 0 3px #0b0a08,0 0 0 4px ' + ring; return (r.av ? '<img class="rvp-av" src="' + esc(r.av) + '" alt="" style="object-position:50% 25%;' + st + '">' : '<span class="rvp-av rvp-ini" style="' + st + '">' + esc((r.by || '?').charAt(0)) + '</span>') + (crest ? '<img class="rvp-ec" src="' + CDN + '/img/ecussons/' + crest + '.png" alt="">' : ''); }
+  function name(n, u, c, cls) { var k = (cls || 'rvp-au'); return u ? '<a class="' + k + '" href="' + esc(u) + '" style="color:' + c + ' !important">' + esc(n) + '</a>' : '<span class="' + k + '" style="color:' + c + '">' + esc(n || 'Compte supprimé') + '</span>'; }
   function renderCard(r) {
     if (!r) { card.innerHTML = '<p class="rvp-load">Aucun hibou pour ce filtre.</p>'; return; }
     var hs = houseOf(r), h = esc(r.hl || r.h), n = r.cnt || 1;
     var pl = r.cat === 'rp' ? [r.p.date, r.p.moment, r.p.meteo].filter(Boolean).map(function (s) { return '<span class="rvp-pi">' + esc(s) + '</span>'; }).join('') : '';
-    card.innerHTML = '<img class="rvp-cv" src="' + esc(lieuImg(r)) + '" alt=""><div class="rvp-ve"></div><p class="rvp-ca"><span class="rvp-pi k">' + esc(KIND[r.cat]) + '</span><span>' + esc(r.f) + '</span></p><div class="rvp-cb"><p class="rvp-eb">' + esc(longWhen(r.d)) + '</p><h3><a href="' + h + '">' + esc(r.p.title) + '</a></h3>' + (pl ? '<div class="rvp-pis">' + pl + '</div>' : '') + (r.ex ? '<p class="rvp-ex">« ' + esc(r.ex) + ' »</p>' : '') +
-      '<div class="rvp-by"><span class="rvp-av">' + avatar(r, 34, hs[1], '') + '</span><small>Dernier hibou de ' + (r.pu ? '<a href="' + esc(r.pu) + '" style="color:' + hs[1] + ' !important">' + esc(r.by) + '</a>' : '<b style="color:' + hs[1] + '">' + esc(r.by) + '</b>') + '</small><small class="n"><b>' + n + '</b> ' + (n > 1 ? 'hiboux' : 'hibou') + '</small><a class="rvp-b p" href="' + h + '">Lire</a></div></div>';
+    card.innerHTML = '<p class="rvp-sm">' + esc([longWhen(r.d), r.f].filter(Boolean).join(', ')) + '</p><h3><a href="' + h + '">' + esc(r.p.title) + '</a></h3>' + (pl ? '<p class="rvp-pis">' + pl + '</p>' : '') + (r.ex ? '<p class="rvp-ex">' + (r.cat === 'rp' ? '«' + NB + esc(r.ex) + NB + '»' : esc(r.ex)) + '</p>' : '') +
+      '<div class="rvp-aut"><span class="rvp-aw">' + avatar(r, hs[1], hs[0]) + '</span><div>' + name(r.by, r.pu, hs[1], 'rvp-nm') + '<p class="rvp-sm">' + n + (n > 1 ? ' hiboux' : ' hibou') + ' dans ce sujet</p></div><a class="rvp-b rvp-p" href="' + h + '">Lire</a></div>';
+    bg(r);
   }
-  function moveOwl() { cur.style.top = (sel * 78 + 26) + 'px'; [].forEach.call(list.children, function (e, i) { e.classList.toggle('on', i === sel); }); renderCard(vis()[sel]); }
+  function moveOwl() { fil.style.setProperty('--i', sel); [].forEach.call(list.children, function (e, i) { e.classList.toggle('on', i === sel); }); renderCard(vis()[sel]); }
   function render() {
     var V = vis(); if (sel >= V.length) { sel = 0; }
     var nu = ROWS.filter(function (r) { return r.unread; }).length, n = function (k) { return ROWS.filter(function (r) { return k === 'all' || r.cat === k; }).length; };
-    hd.innerHTML = '<div><p class="rvp-eb">La Volière</p><h2 class="rvp-ti">Derniers hiboux</h2></div><div class="rvp-fil">' + [['all', 'Tous'], ['rp', 'En jeu'], ['fiche', 'Fiches'], ['hrp', 'Hors-jeu']].map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filt) + '">' + f[1] + ' <span>' + n(f[0]) + '</span></button>'; }).join('') + '</div>';
-    cnt.innerHTML = '<i></i>' + (logged ? (nu ? nu + ' nouveau' + (nu > 1 ? 'x' : '') + ' depuis ta dernière visite' : 'Tu es à jour') : 'Connecte-toi pour suivre les nouveaux hiboux');
-    cur.style.display = V.length ? '' : 'none';
-    list.innerHTML = V.map(function (r) { var hs = houseOf(r); return '<div role="listitem" class="rvp-row"><span class="rvp-nd"><i></i></span><span class="rvp-av">' + avatar(r, 42, hs[1], hs[0]) + '</span><span class="rvp-t"><a class="rvp-rt" href="' + esc(r.hl || r.h) + '">' + esc(r.p.title) + '</a><small>' + (r.pu ? '<a class="rvp-au" href="' + esc(r.pu) + '" style="color:' + hs[1] + ' !important">' + esc(r.by) + '</a>' : '<b style="color:' + hs[1] + '">' + esc(r.by) + '</b>') + ' · ' + esc(r.f) + '</small></span><time>' + esc(ago(r.d)) + (r.unread ? '<i title="Nouveau"></i>' : '') + '</time></div>'; }).join('');
-    ft.innerHTML = '<span>' + (TOTAL ? esc(TOTAL) + ' hiboux envoyés depuis l’ouverture' : '') + '</span><span><a href="/search?search_id=unanswered">Sans réponse</a><a href="/discover">Tous les hiboux</a></span>';
+    hd.innerHTML = [['all', 'Tous'], ['rp', 'En jeu'], ['fiche', 'Fiches']].map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filt) + '">' + f[1] + ' <i>' + n(f[0]) + '</i></button>'; }).join('');
+    cnt.innerHTML = '<i></i>' + (logged ? (nu ? nu + ' nouveau' + (nu > 1 ? 'x' : '') : 'Tu es à jour') : 'En ce moment');
+    cur.style.display = V.length ? '' : 'none'; sl.querySelector('.rvp-wire').style.display = V.length > 1 ? '' : 'none';
+    list.innerHTML = V.map(function (r) { var hs = houseOf(r); return '<article role="listitem"><i class="rvp-dia"></i><span class="rvp-aw">' + avatar(r, hs[1], hs[0]) + '</span><div><h3><a class="rvp-full" href="' + esc(r.hl || r.h) + '">' + esc(r.p.title) + '</a></h3><p class="rvp-sm">' + name(r.by, r.pu, hs[1]) + ', ' + esc(r.f) + '</p></div><span class="rvp-sm rvp-q">' + esc(ago(r.d)) + (r.unread ? '<i class="rvp-neuf" title="Nouveau"></i>' : '') + '</span></article>'; }).join('');
+    ft.textContent = TOTAL ? TOTAL + ' hiboux envoyés depuis l’ouverture' : '';
     moveOwl();
   }
   sl.addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (b) { filt = b.getAttribute('data-f'); sel = 0; render(); var f = hd.querySelector('[data-f="' + filt + '"]'); if (f) { f.focus(); } } });
-  function pick(e) { var b = e.target.closest ? e.target.closest('.rvp-row') : null, i = b ? [].indexOf.call(list.children, b) : -1; if (i > -1 && i !== sel) { sel = i; moveOwl(); } }
+  function pick(e) { var b = e.target.closest ? e.target.closest('article') : null, i = b ? [].indexOf.call(list.children, b) : -1; if (i > -1 && i !== sel) { sel = i; moveOwl(); } }
   if (window.matchMedia && matchMedia('(hover:hover)').matches) { list.addEventListener('mouseover', pick); }
   list.addEventListener('focusin', pick);
   function txt(h) { return new DOMParser().parseFromString(h || '', 'text/html').body.textContent.replace(/\[\/?[a-z]+(=[^\]]*)?\]/gi, ' ').replace(/\s+/g, ' ').replace(/[«»"“”]/g, '').trim(); }
@@ -1528,7 +1589,7 @@ function rvPA(R) {
   }
   /* source principale : /latest = sujets triés par DERNIER message (une réponse dans un vieux sujet le fait remonter) */
   function topicLast(r, done) {
-    var x = new XMLHttpRequest(); x.open('GET', r.h); x.onload = function () {
+    var x = new XMLHttpRequest(); x.open('GET', (r.hl || r.h).replace(/#.*$/, '')); x.onload = function () {
       try {
         var d = new DOMParser().parseFromString(x.responseText, 'text/html'), P = [].filter.call(d.querySelectorAll('.post'), function (p) { return p.querySelector('.postprofile'); });
         if (P.length) {

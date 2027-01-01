@@ -4232,3 +4232,6 @@ a.rvt-b{display:inline-block;text-decoration:none !important}
 @media (max-width: 600px) { .rv-chx .chx-wk { padding: 20px 14px 24px; } .rv-chx .wk-a { padding: 12px; } }
 .rv-chx { overflow: clip; }
 .rv-chx .wk-dec button, .rv-chx button.wk-b, .rv-chx button.wk-cp { letter-spacing: 0; text-transform: none; }
+.rv-avis { box-sizing: border-box; width: 100%; animation: rvAvis .7s ease both; }
+@keyframes rvAvis { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .rv-avis { animation: none; } }

@@ -3724,6 +3724,7 @@ body:has(.rvo) .statistics{display:none !important}
 .rvc.rvp .rvp-ini{display:grid;place-items:center;background:#16110a;font:500 20px Cinzel,Georgia,serif;color:#e6c27c}.rvc.rvp .rvp-me .rvp-ini{font-size:44px}.rvc.rvp span.rvp-ph{display:grid;place-items:center;background:#16110a;filter:none;font:500 64px Cinzel,Georgia,serif;color:#e6c27c}
 .rvc.rvp .rvp-load{font:400 20px/1.5 'EB Garamond',Georgia,serif;color:#ded4c0;padding:18px 0}.rvc.rvp .rvp-tt b{white-space:normal;overflow-wrap:anywhere}.rvc.rvp .rvp-frz:after{width:var(--pg)}.rvc.rvp .rvp-neuf{display:inline-block;width:7px;height:7px;margin-left:9px;border-radius:50%;background:#f0d28f;vertical-align:middle}
 @container rvc (min-width:900.1px){.rvc.rvp .rvp-sc:has(.rvp-vo)>.rvp-bg{filter:brightness(var(--b,1.05))}}
+.rvc.rvp .rvp-q,.rvc.rvp .rvp-su{letter-spacing:0 !important;word-spacing:0}
 /* fin P.A */
 
 /* Factions : bandeau (écusson à la place du Choixpeau) et cérémonie */

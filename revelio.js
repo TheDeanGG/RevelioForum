@@ -2288,7 +2288,7 @@ function rvPA(R) {
 	/* police de l'avis du Choixpeau : chargée pour tous les lecteurs d'une présentation */
 	function fell() {
 		if (document.getElementById('rv-imfell')) { return; }
-		var l = document.createElement('link'); l.id = 'rv-imfell'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Lora:ital,wght@0,400;0,500;1,400&display=swap'; document.head.appendChild(l);
+		var l = document.createElement('link'); l.id = 'rv-imfell'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Lora:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@400;500&family=EB+Garamond:ital@0;1&family=Montserrat:wght@600&family=Poppins:wght@400&display=swap'; document.head.appendChild(l);
 	}
 	function posts() {
 		if (!isPres()) { return; }
@@ -2349,7 +2349,8 @@ function rvPA(R) {
 		function lit() { try { return JSON.parse(localStorage.getItem(CLE)) || null; } catch (e) { return null; } }
 		function pnom() { var pn = document.querySelector('.rv-fiche .pp-name'); return pn ? (pn.innerText || pn.textContent).replace(/\s+/g, ' ').trim() : ''; }
 		function atelier(host, ia) {
-			var OU = { 'corps enseignant': 'dans le Corps enseignant', 'ministere': 'au Ministère', 'sorciers': 'parmi les Sorciers', 'serpentcendres': 'parmi les Serpentcendres', 'sans pouvoirs magiques': 'parmi les Sans pouvoirs magiques' };
+			/* [image du lieu, cadrage, luminosité, couleur de la bannière, accueil] */
+			var LIEU = { gryffondor: ['salle-commune-gryffondor', '50% 45%', 1.9, '#5e1220', 'Bienvenue à'], serpentard: ['salle-commune-serpentard', '50% 55%', 1.15, '#0d4031', 'Bienvenue à'], serdaigle: ['salle-commune-serdaigle', '50% 42%', 1.05, '#12365c', 'Bienvenue à'], poufsouffle: ['salle-commune-poufsouffle', '50% 45%', 1.05, '#5b420f', 'Bienvenue à'], 'corps enseignant': ['salles-de-cours', '50% 35%', 1.3, '#4a2f18', 'Bienvenue dans le'], ministere: ['atrium', '50% 40%', 1.05, '#26364a', 'Bienvenue au'], sorciers: ['chemin-de-traverse-ete', '50% 55%', 1.05, '#1c4546', 'Bienvenue parmi les'], serpentcendres: ['allee-des-embrumes', '50% 45%', 1.05, '#33264f', 'Bienvenue parmi les'], 'sans pouvoirs magiques': ['londres-moldu', '50% 45%', 1.05, '#5e3320', 'Bienvenue parmi les'] };
 			var S = lit() || { nom: pnom(), maison: KEYS[0], faction: '', avis: '', mot: '', ok: true, points: [] }, k;
 			if (!H[S.maison]) { S.maison = KEYS[0]; } if (!S.points) { S.points = []; }
 			if (ia) { for (k in ia) { if (ia[k] || k === 'faction') { S[k] = ia[k]; } } }
@@ -2362,12 +2363,12 @@ function rvPA(R) {
 			function parch() {
 				return '<div style="position:relative;max-width:640px;margin:22px auto 40px;padding:24px 34px 40px;border-radius:6px;color:#2b2013;background:radial-gradient(ellipse at 16% 6%,#f7edd1,#e8d7ab 60%,#d3bc89);box-shadow:inset 0 0 60px rgba(125,84,30,.38),inset 0 0 0 1px rgba(110,76,30,.35)"><div style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#6b4f24">Avis du Choixpeau</div><p style="margin:12px 0 0;font-family:\'IM Fell English\',Georgia,serif;font-style:italic;font-size:18px;line-height:1.55;color:#2b2013;text-transform:none;letter-spacing:normal;text-align:left;hyphens:none">' + par(S.avis) + '</p><img src="' + QB + 'img/cire.png" alt="" style="position:absolute;right:18px;bottom:-30px;width:76px;height:auto"></div>';
 			}
+			/* réponse du staff : lieu peint, titre doré et bannière, comme l'accueil (CSS .rvval) */
 			function rep2() {
-				var T = 'font-family:Cinzel,serif;letter-spacing:.06em;text-transform:none;', L = 'font-family:Lora,serif;text-transform:none;letter-spacing:normal;text-align:left;hyphens:none;', fin;
-				var pre = S.nom.trim().split(/\s+/)[0] || ''; if (pre === pre.toUpperCase()) { pre = pre.charAt(0) + pre.slice(1).toLowerCase(); }
-				if (S.ok) { fin = '<div style="padding:22px 28px;border-top:1px solid #3a3222;background:#211b10;text-align:center"><div style="' + T + 'font-size:21px;line-height:1.35;color:#f0d28f">Présentation validée</div><div style="margin-top:4px;font-family:Lora,serif;font-size:16px;line-height:1.6;color:#e4dfd0">Bienvenue ' + (S.faction ? OU[norm(S.faction)] : 'à ' + H[S.maison].n) + ', ' + e1(pre) + '.</div></div>'; }
-				else { fin = '<div style="padding:22px 28px;border-top:1px solid #3a3222;background:#1f1712"><div style="' + T + 'font-size:19px;line-height:1.35;color:#f0b48a">À reprendre avant la validation</div>' + pts().map(function (p, i) { return '<div style="display:flex;gap:14px;margin-top:16px;' + L + 'font-size:16px;line-height:1.65;color:#e4dfd0"><div style="flex:none;width:20px;font-family:Cinzel,serif;color:#f0b48a">' + (i + 1) + '.</div><div style="min-width:0"><strong style="color:#fff">' + par(p[0]) + '</strong><br>' + par(p[1]) + '</div></div>'; }).join('') + '<div style="margin-top:18px;' + L + 'font-size:15px;line-height:1.6;color:#b9af9b">Réponds à la suite quand c’est fait : le staff relit et valide.</div></div>'; }
-				return '<div style="max-width:808px;margin:0 auto;border:1px solid #3a3222;border-radius:6px;overflow:hidden;background:#1b1a18"><div style="padding:22px 28px 24px"><div style="' + T + 'font-size:17px;line-height:1.35;color:#d9b36a;margin-bottom:14px">Le mot du staff</div><div style="' + L + 'font-size:16.5px;line-height:1.7;color:#e4dfd0">' + par(S.mot) + '</div></div>' + fin + '</div>';
+				var F = S.faction && FAC[norm(S.faction)], nom = F ? S.faction : H[S.maison].n, L = LIEU[norm(nom)], V = S.ok ? L : ['bureau-directeur', '50% 45%', 1.7];
+				var mot = S.mot.trim().replace(/\r/g, '').split(/\n\s*\n/).map(function (t) { return '<p>' + par(t) + '</p>'; }).join('');
+				var li = S.ok ? '' : '<div class="rvval-l">' + pts().map(function (p, i) { return '<div><i>' + (i + 1) + '</i><span><b>' + par(p[0]) + '</b>' + par(p[1]) + '</span></div>'; }).join('') + '</div><p>Réponds à la suite quand c’est fait : le staff relit et valide.</p>';
+				return '<div class="rvval"><img class="rvval-bg" src="' + QB + 'img/lieux/' + V[0] + '.jpg" alt="" style="--p:' + V[1] + ';--b:' + V[2] + '"><div class="rvval-vl"></div><div class="rvval-h">' + (S.ok ? '<div class="rvval-ban" style="--c:' + L[3] + '"><span><img src="' + (F ? QB + 'img/ecussons/' + F.i : hImg(S.maison)) + '" alt=""></span></div>' : '') + '<div class="rvval-eb">' + (S.ok ? 'Présentation validée' : 'Présentation à corriger') + '</div><div class="rvval-t' + (!S.ok || nom.length > 12 ? ' l' : '') + '"><em>' + (S.ok ? L[4] : 'Encore quelques') + '</em><b>' + (S.ok ? nom : 'Retouches') + '</b></div></div><div class="rvval-c">' + mot + li + '</div></div>';
 			}
 			function carte() {
 				var F = S.faction && FAC[norm(S.faction)], c = F ? F.c : H[S.maison].c;

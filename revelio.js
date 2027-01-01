@@ -1467,7 +1467,7 @@ function rvPA(R) {
     card.innerHTML = '<img class="rvp-cv" src="' + esc(lieuImg(r)) + '" alt=""><div class="rvp-ve"></div><p class="rvp-ca"><span class="rvp-pi k">' + esc(KIND[r.cat]) + '</span><span>' + esc(r.f) + '</span></p><div class="rvp-cb"><p class="rvp-eb">' + esc(longWhen(r.d)) + '</p><h3><a href="' + h + '">' + esc(r.p.title) + '</a></h3>' + (pl ? '<div class="rvp-pis">' + pl + '</div>' : '') + (r.ex ? '<p class="rvp-ex">« ' + esc(r.ex) + ' »</p>' : '') +
       '<div class="rvp-by"><span class="rvp-av">' + avatar(r, 34, hs[1], '') + '</span><small>Dernier hibou de ' + (r.pu ? '<a href="' + esc(r.pu) + '" style="color:' + hs[1] + ' !important">' + esc(r.by) + '</a>' : '<b style="color:' + hs[1] + '">' + esc(r.by) + '</b>') + '</small><small class="n"><b>' + n + '</b> ' + (n > 1 ? 'hiboux' : 'hibou') + '</small><a class="rvp-b p" href="' + h + '">Lire</a></div></div>';
   }
-  function moveOwl() { cur.style.top = (sel * 64 + 19) + 'px'; [].forEach.call(list.children, function (e, i) { e.classList.toggle('on', i === sel); }); renderCard(vis()[sel]); }
+  function moveOwl() { cur.style.top = (sel * 78 + 26) + 'px'; [].forEach.call(list.children, function (e, i) { e.classList.toggle('on', i === sel); }); renderCard(vis()[sel]); }
   function render() {
     var V = vis(); if (sel >= V.length) { sel = 0; }
     var nu = ROWS.filter(function (r) { return r.unread; }).length, n = function (k) { return ROWS.filter(function (r) { return k === 'all' || r.cat === k; }).length; };
@@ -1534,7 +1534,7 @@ function rvPA(R) {
         if (P.length) {
           var last = P[P.length - 1], pr = last.querySelector('.postprofile'), im = pr.querySelector('.postprofile-avatar img'), c = last.querySelector('.postbody .content') || last.querySelector('.content');
           if (im) { var s = im.getAttribute('src') || ''; if (/^https?:|^\/\//.test(s)) { r.av = s; } }
-          if (c) { var ex = txt(c.innerHTML); r.ex = ex.length > 150 ? ex.slice(0, 147) + '…' : ex; }
+          if (c) { var ex = txt(c.innerHTML.replace(/<\/(p|div|h\d|li|td|section)>|<br[^>]*>/gi, ' $&')); r.ex = ex.length > 150 ? ex.slice(0, 147) + '…' : ex; }
           r.cnt = Math.max(r.cnt || 0, P.length);
         }
       } catch (e) {}

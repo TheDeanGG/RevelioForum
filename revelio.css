@@ -3511,6 +3511,29 @@ body:has(.rvo) .statistics{display:none !important}
 .rvp-fil{width:100%;justify-content:space-between}.rvp .rvp-fil button{padding:0 9px}.rvp-card{min-height:340px}.rvp p.rvp-ex{display:none}.rvp-row{gap:11px;padding-right:4px}.rvp .rvp-t a.rvp-rt{font-size:18px}.rvp-row time{font-size:12px}.rvp-ft{padding-left:10px}
 .rvp-an{grid-template-columns:1fr;margin-top:26px}.rvp-an>div{padding:0 0 20px 22px;border-top:0;border-left:1px solid rgba(217,179,106,.4)}.rvp-an>div:before{left:-6px;top:5px}
 .rvp-bar{padding:20px}.rvp-bar>div{width:100%}.rvp-bar>div a.rvp-b{flex:1 1 100%}}
+/* sans cadre : la P.A se fond dans la page */
+.rvp-box{border:0;border-radius:0;background:none;overflow:visible}
+.rvp-g{grid-template-columns:236px minmax(0,1fr);gap:60px}
+.rvp-ix{border:0;background:none;padding:0;justify-content:center;gap:4px}
+.rvp .rvp-ix button{flex:0 0 auto;min-height:60px;padding:0 0 0 20px;border:0;position:relative}.rvp-ix button:before{content:'';position:absolute;left:0;top:50%;width:1px;height:0;background:#e6c27c;transition:height .25s,top .25s}.rvp-ix button[aria-selected=true]:before{height:32px;top:14px}
+.rvp .rvp-ix button:hover,.rvp .rvp-ix button[aria-selected=true]{background:none}.rvp .rvp-ix button[aria-selected=true]{color:#f3d9a0}
+.rvp-sc{background:none;min-height:640px;overflow:visible}.rvp-vl{display:none}
+.rvp .rvp-sc>img.rvp-cv{opacity:.85;-webkit-mask:linear-gradient(90deg,transparent 12%,#000 72%,transparent),linear-gradient(180deg,transparent,#000 24%,#000 70%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 12%,#000 72%,transparent),linear-gradient(180deg,transparent,#000 24%,#000 70%,transparent);mask-composite:intersect}
+.rvp .rvp-sc>img.rvp-cv:has(+.rvp-vl.h){opacity:.34}.rvp .rvp-sc>img.rvp-cv:has(+.rvp-vl.f){opacity:.4}
+.rvp-in{padding:40px 0}.rvp-in.n{padding:20px 0;justify-content:center}.rvp-du{gap:72px}
+.rvp-px{border:0;border-radius:0;background:none;padding:0}.rvp-cr{padding:0;gap:16px}.rvp-st{gap:36px}
+.rvp-bar{background:none;border:0;padding:28px 0 8px;margin-top:20px;position:relative}.rvp-bar:before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(217,179,106,.4) 20%,rgba(217,179,106,.4) 80%,transparent)}
+.rvp-bar>div{gap:8px 28px}.rvp .rvp-bar a.rvp-b{min-height:44px;padding:0;border:0;border-radius:0;background:none;color:#f0d28f;text-decoration:underline;text-decoration-color:rgba(240,210,143,.4);text-underline-offset:6px}.rvp .rvp-bar a.rvp-b:hover{background:none;color:#fff}
+.rvp-fil{border:0;background:none;padding:0;gap:26px}.rvp .rvp-fil button{padding:0;min-height:44px;border-radius:0}.rvp .rvp-fil button[aria-pressed=true]{background:none;color:#f3d9a0;box-shadow:inset 0 -1px 0 #e0b969}
+.rvp-vo{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:60px;margin-top:36px}
+.rvp-card{border:0;border-radius:0;background:none;min-height:440px;overflow:visible}.rvp-ve{display:none}
+.rvp .rvp-card>img.rvp-cv{height:270px;bottom:auto;opacity:.85;-webkit-mask:linear-gradient(180deg,#000 35%,transparent 96%);mask:linear-gradient(180deg,#000 35%,transparent 96%)}
+.rvp .rvp-card p.rvp-ca{left:16px;right:16px;top:16px}.rvp-cb{padding:228px 0 0}
+.rvp-row{height:78px;border-radius:0}.rvp-row:hover{background:none}.rvp-row.on{background:linear-gradient(90deg,transparent,rgba(217,179,106,.1) 30%,transparent)}.rvp-fl{top:39px;bottom:39px}.rvp-ow{top:26px}
+.rvp-ft{border:0;padding-top:10px}.rvp-lg{margin-bottom:0}
+@container rvc (max-width:1150px){.rvp-g{grid-template-columns:190px minmax(0,1fr);gap:32px}.rvp .rvp-ix button{padding-left:14px}.rvp-in,.rvp-in.n{padding-left:0;padding-right:0}.rvp-vo,.rvp-du{gap:36px}}
+@container rvc (max-width:900px){.rvp-mv{background:none;border:0}.rvp-sc{min-height:0}.rvp-in{padding:200px 12px 28px}.rvp-in.n{padding:20px 12px}.rvp-du,.rvp-vo{grid-template-columns:minmax(0,1fr);gap:40px}.rvp-vo{gap:28px;margin-top:20px}.rvp .rvp-sc>img.rvp-cv,.rvp .rvp-sc>img.rvp-cv:has(+.rvp-vl.h),.rvp .rvp-sc>img.rvp-cv:has(+.rvp-vl.f){opacity:.9;-webkit-mask:linear-gradient(180deg,transparent,#000 14%,#000 40%,transparent);mask:linear-gradient(180deg,transparent,#000 14%,#000 40%,transparent)}
+.rvp-fil{gap:10px}.rvp .rvp-fil button{padding:0}.rvp-card{min-height:0}.rvp-cb{padding-top:214px}.rvp-bar{padding:28px 12px 8px}.rvp .rvp-bar>div a.rvp-b{flex:0 0 auto}.rvp-bar>div{gap:4px 28px}}
 @media (prefers-reduced-motion:reduce){.rvp-ow,.rvp a.rvp-b,.rvp .rvp-ix button{transition:none}.rvp-p{animation:none}}
 
 /* Factions : bandeau (écusson à la place du Choixpeau) et cérémonie */

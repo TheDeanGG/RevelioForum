@@ -4204,3 +4204,4 @@ a.rvt-b{display:inline-block;text-decoration:none !important}
 @media(max-width:700px){.rvv-reg .rvv-h{display:flex;flex-wrap:wrap}.rvv-vue button{min-height:40px}}
 .rvv-0{margin:0;padding:16px 4px;font:400 14px/1.6 'Poppins',sans-serif;color:#a8a193}
 .rvv-r a{color:inherit !important;text-decoration:none}.rvv-r a:hover b{text-decoration:underline}
+.rvv-vue button,.rvv-vue button:hover{box-shadow:none !important}

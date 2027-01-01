@@ -1572,6 +1572,7 @@ function rvPA(R) {
         try { prev = JSON.parse(localStorage.getItem('rv_hib_seen') || 'null'); if (prev && !Object.keys(prev).length) { prev = null; } } catch (e) {}
         for (var k = 0; k < it.length && ROWS.length < 6; k++) {
           var q = function (t) { var e = it[k].querySelector(t); return e ? e.textContent : ''; };
+          if (rvVote(q('link').replace(/^https?:\/\/[^\/]+/, ''))) { continue; }
           var fn = q('category'), by = (it[k].getElementsByTagName('dc:creator')[0] || {}).textContent || '', ex = txt(q('description'));
           ROWS.push({ h: q('link').replace(/^https?:\/\/[^\/]+/, ''), p: pills(q('title')), by: by, f: fn, cat: cat(fn), ex: ex.length > 150 ? ex.slice(0, 147) + '…' : ex, av: '', d: new Date(q('pubDate')), cnt: 1, unread: false });
         }
@@ -1610,7 +1611,7 @@ function rvPA(R) {
         var d = new DOMParser().parseFromString(y.responseText, 'text/html'), L = d.querySelectorAll('li.row'), prev = null, seenMap = {};
         try { prev = JSON.parse(localStorage.getItem('rv_hib_seen') || 'null'); if (prev && !Object.keys(prev).length) { prev = null; } } catch (e) {}
         for (var k = 0; k < L.length && ROWS.length < 6; k++) {
-          var a = L[k].querySelector('a.topictitle'); if (!a) { continue; }
+          var a = L[k].querySelector('a.topictitle'); if (!a || rvVote(a.getAttribute('href'))) { continue; }
           var fa = L[k].querySelector('.topic-author a[href^="/f"]'), lp = L[k].querySelector('dd.lastpost'), np = L[k].querySelector('dd.posts'), who = null, LA = lp ? lp.querySelectorAll('a[href^="/u"]') : [];
           for (var j = 0; j < LA.length; j++) { if (LA[j].textContent.trim()) { who = LA[j]; break; } }
           var wm = lp ? (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui|Hier|\w{3} \d{1,2} \w+ \d{4})[^\d]{0,12}\d{1,2}:\d{2}/i) : null, fn = fa ? fa.textContent.trim() : '', dp = L[k].querySelector('.topic-author a[href^="/u"]');
@@ -1647,7 +1648,7 @@ function rvPA(R) {
       try {
         var doc = new DOMParser().parseFromString(xhr.responseText, 'text/html'), A = doc.querySelectorAll('a.topictitle'), out = [], seen = {};
         for (var i = 0; i < A.length && out.length < 4; i++) {
-          var a = A[i], href = a.getAttribute('href'); if (seen[href]) { continue; } seen[href] = 1;
+          var a = A[i], href = a.getAttribute('href'); if (seen[href] || rvVote(href)) { continue; } seen[href] = 1;
           var row = a.closest('li.row, tr, dl.row-item, .topic-row') || a.parentNode.parentNode, lp = row.querySelector('.lastpost, dd.lastpost, .topic-lastpost') || row;
           var who = lp.querySelector('a[href^="/u"], a.username, a.username-coloured'), forum = row.querySelector('a[href^="/f"]:not(.topictitle)');
           var cnt = row.querySelector('.posts, dd.posts, .topic-posts'), when = (lp.textContent || '').replace(/\s+/g, ' ').match(/(Aujourd'hui[^\d]*\d{1,2}:\d{2}|Hier[^\d]*\d{1,2}:\d{2}|\d{1,2} \S+ \d{4}[^\d]*\d{1,2}:\d{2}|\w+ \d{1,2} \w+ \d{4})/i);
@@ -4291,4 +4292,198 @@ window.__rvMenu = function (menu, by, top, burger, el, icon) {
 		panel.parentNode.insertBefore(wrap, panel); wrap.appendChild(panel); wrap.appendChild(side);
 	} catch (e) { } }
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
+})();
+
+/* REVELIO — SUJET DE VOTE : deux boutons par top-site, chrono de 2 h par membre, réponse « Voté ! » automatique.
+   RV_VOTE_T = numéro du sujet (0 = tout est désactivé). Le premier message du sujet contient <div class="rvv-g"></div>. */
+window.RV_VOTE_T = window.RV_VOTE_T || 0;
+/* vrai si ce lien est le sujet de vote (retiré des « Derniers hiboux ») */
+function rvVote(h) { return !!window.RV_VOTE_T && new RegExp('^/t' + window.RV_VOTE_T + '(p\\d+)?-').test(h || ''); }
+(function () {
+  var TID = window.RV_VOTE_T || 0, H = 7200000, FLOOD = 11000;
+  var S = [['fp', 'Forum RPG Portal', 'https://www.forumrpg.fr/vote/revelio-forum-rpg-harry-potter-ndgs8x'], ['ap', 'Airpéger', 'https://www.rpg-tops.com/vote/6b29bf2114f32a3a109d559c']];
+  var U, UID, ME, KEY, st, topic = false, tab, vol, W, sig = '', open = false, list = [], busy = false, err = '';
+  function site(k) { return k === 'ap' ? S[1] : S[0]; }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;'); }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function read() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { } st = o && typeof o === 'object' ? o : {}; st.fp = +st.fp || 0; st.ap = +st.ap || 0; st.q = st.q || []; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
+  function left(k) { return Math.max(0, Math.min(H, st[k] + H - Date.now())); }
+  function parts(ms) { var t = Math.ceil(ms / 1000); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60]; }
+  function long(ms) { var a = parts(ms); return a[0] + ':' + p2(a[1]) + ':' + p2(a[2]); }
+  function clock(t) { var d = new Date(t); return d.getHours() + ' h ' + p2(d.getMinutes()); }
+  function get(u) { return fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { return new DOMParser().parseFromString(t, 'text/html'); }); }
+  function turl(n) { return '/t' + TID + (n ? 'p' + n : '') + '-vote'; }
+
+  /* ---- lecture des votes dans le sujet ---- */
+  function when(s) {
+    var m = (s || '').match(/(\d{1,2}):(\d{2})/); if (!m) { return 0; }
+    var d = new Date(), f = s.match(/(\d{1,2})\s+([^\s\d]{3})[^\s\d]*\s+(\d{4})/), i;
+    if (f) { i = ['jan', 'fév', 'mar', 'avr', 'mai', 'jui', 'jul', 'aoû', 'sep', 'oct', 'nov', 'déc'].indexOf(f[2].toLowerCase()); if (/juil/i.test(s)) { i = 6; } if (i < 0) { return 0; } d = new Date(+f[3], i, +f[1]); }
+    else if (/hier/i.test(s)) { d.setDate(d.getDate() - 1); } else if (!/aujourd/i.test(s)) { return 0; }
+    d.setHours(+m[1], +m[2], 0, 0); return d.getTime();
+  }
+  function votes(doc) {
+    var out = [];
+    Array.prototype.forEach.call(doc.querySelectorAll('.post'), function (p) {
+      var c = p.querySelector('.postbody .content') || p.querySelector('.content'), n = p.querySelector('.postprofile-name'); if (!c || !n) { return; }
+      var t = c.textContent.replace(/\s+/g, ' ').trim(); if (!/^Voté\s?!/i.test(t) || t.length > 60) { return; }
+      var d = p.querySelector('.topic-date'), im = p.querySelector('.postprofile-avatar img'), sp = n.querySelector('[style*="color"]'), a = n.querySelector('a');
+      out.push({ el: p, id: p.id, n: n.textContent.replace(/\s+/g, ' ').trim(), t: when(d ? d.textContent : ''), k: [/airp/i.test(t) ? 'ap' : '', /portal/i.test(t) ? 'fp' : ''].filter(Boolean), av: im ? im.getAttribute('src') : '', c: sp ? sp.style.color : '', h: a ? a.getAttribute('href') : '' });
+    });
+    return out;
+  }
+  function lastStart(doc) { var m = 0; Array.prototype.forEach.call(doc.querySelectorAll('.pagination a[href]'), function (a) { var x = a.getAttribute('href').match(/\/t\d+p(\d+)/) || a.getAttribute('href').match(/[?&]start=(\d+)/); if (x && +x[1] > m) { m = +x[1]; } }); return m; }
+  function step(doc) { var b = 1e9; Array.prototype.forEach.call(doc.querySelectorAll('.pagination a[href]'), function (a) { var x = a.getAttribute('href').match(/\/t\d+p(\d+)/) || a.getAttribute('href').match(/[?&]start=(\d+)/); if (x && +x[1] > 0 && +x[1] < b) { b = +x[1]; } }); return b === 1e9 ? 0 : b; }
+  /* du plus récent au plus ancien, 24 h au plus, 5 pages au plus */
+  function collect() {
+    return get(turl(0)).then(function (first) {
+      var all = votes(first), max = lastStart(first), sz = step(first), n = 0;
+      function back(s) {
+        if (!sz || s <= 0 || n++ >= 5) { return all; }
+        return get(turl(s)).then(function (d) { var v = votes(d); all = all.concat(v); var old = v.length && Math.min.apply(null, v.map(function (x) { return x.t || Date.now(); })) < Date.now() - 86400000; return old ? all : back(s - sz); });
+      }
+      return Promise.resolve(back(max)).then(function (r) {
+        /* décalage d'heure entre le profil et l'appareil : jamais de vote dans le futur */
+        var off = 0; r.forEach(function (v) { while (v.t - off > Date.now() + 120000) { off += 3600000; } }); r.forEach(function (v) { v.t -= off; });
+        r.sort(function (a, b) { return b.t - a.t; }); return r;
+      });
+    });
+  }
+  function sync() {
+    return collect().then(function (r) {
+      list = r; read();
+      r.forEach(function (v) { if (v.n === ME) { v.k.forEach(function (k) { /* heure affichée à la minute près : on ne recule pas un chrono plus précis */ if (v.t > st[k] + 60000) { st[k] = v.t; } }); } });
+      st.sync = Date.now(); save(); draw(); if (topic) { register(); }
+    })['catch'](function () { });
+  }
+
+  /* ---- envoi de la réponse, avec la file d'attente de l'anti-flood ---- */
+  function post(k) {
+    return get('/post?t=' + TID + '&mode=reply').then(function (d) {
+      var f = null; Array.prototype.forEach.call(d.querySelectorAll('form'), function (x) { if (!f && x.querySelector('[name="message"]')) { f = x; } });
+      if (!f) { throw new Error('formulaire'); }
+      var b = new URLSearchParams();
+      Array.prototype.forEach.call(f.elements, function (e) { if (!e.name || e.name === 'message' || e.name === 'notify' || e.type === 'submit' || e.type === 'button' || ((e.type === 'checkbox' || e.type === 'radio') && !e.checked)) { return; } b.append(e.name, e.value); });
+      b.append('message', 'Voté ! 🗳 ' + site(k)[1]); b.append('post', 'Envoyer');
+      return fetch('/post', { method: 'POST', credentials: 'same-origin', body: b });
+    }).then(function (r) { return r.text(); }).then(function (t) { if (/enregistr[ée] avec succ/i.test(t)) { return true; } if (/contr[ôo]le du flood/i.test(t)) { return false; } throw new Error('refus'); });
+  }
+  function flush(tries) {
+    read(); st.q = st.q.filter(function (x) { return Date.now() - x.t < 900000; });
+    if (busy || !st.q.length) { save(); return; }
+    /* un seul onglet envoie à la fois */
+    if (st.lock && Date.now() - st.lock < 20000 && st.by !== flush.id) { setTimeout(function () { flush(tries); }, 21000); return; }
+    busy = true; st.lock = Date.now(); st.by = flush.id; save();
+    var x = st.q[0];
+    post(x.k).then(function (ok) {
+      read(); busy = false;
+      if (ok) { err = ''; st.q = st.q.filter(function (y) { return y.t !== x.t; }); st.lock = 0; save(); draw(); if (topic) { sync(); } if (st.q.length) { setTimeout(function () { flush(0); }, FLOOD); } return; }
+      save(); setTimeout(function () { flush(tries || 0); }, FLOOD);
+    })['catch'](function () {
+      busy = false; read(); st.lock = 0; save(); tries = (tries || 0) + 1;
+      if (tries < 3) { setTimeout(function () { flush(tries); }, FLOOD); } else { err = 'Ton chrono tourne, mais ta réponse n’a pas pu partir. Elle sera renvoyée à la prochaine page.'; draw(); }
+    });
+  }
+  flush.id = String(Math.random());
+
+  /* ---- affichage ---- */
+  function lien(k) { var s = site(k); return '<a class="rvt-s" href="' + s[2] + '" target="_blank" rel="noopener">' + s[1] + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg></a>'; }
+  function duo(k) { var s = site(k), r = st.ask === k; return '<div class="rvt-2"><a class="rvt-b' + (r ? '' : ' p') + '" data-rvv="voter" data-k="' + k + '" href="' + s[2] + '" target="_blank" rel="noopener" aria-label="Aller voter sur ' + s[1] + '">Aller voter</a>' + (ME ? '<button type="button" class="rvt-b' + (r ? ' p' : '') + '" data-rvv="oui" data-k="' + k + '" aria-label="J’ai voté sur ' + s[1] + '">J’ai voté</button>' : '') + '</div>'; }
+  function draw() {
+    var ok = S.filter(function (s) { return !left(s[0]); }), s2 = [st.ask, open, ok.length, st.fp, st.ap, err].join('|');
+    if (W) {
+      var m = Math.min(left('fp'), left('ap')), a = parts(m);
+      W.className = 'rvt' + (ok.length ? ' ok' : '') + (open ? ' open' : '');
+      tab.querySelector('b').textContent = ok.length ? 'Voter' : a[0] + ':' + p2(a[1]); tab.querySelector('small').textContent = p2(a[2]) + ' s';
+      tab.querySelector('i').style.height = (100 - m / H * 100) + '%'; tab.setAttribute('aria-expanded', open);
+      if (s2 !== sig) { tab.setAttribute('aria-label', ok.length ? 'Un vote est disponible' : 'Prochain vote à ' + clock(Date.now() + m)); }
+    }
+    if (s2 !== sig) {
+      sig = s2;
+      if (W) {
+        vol.innerHTML = '<button type="button" class="rvt-x" data-rvv="fermer" aria-label="Replier">×</button><p class="rvt-t">' + (st.ask && !left(st.ask) ? 'Te revoilà !' : ok.length ? 'Un vote t’attend' : 'Merci pour ton vote') + '</p>' +
+          S.map(function (s) { var k = s[0], c = left(k); return '<div class="rvt-l' + (c ? '' : ' duo') + '"><span>' + lien(k) + (c ? '<em>à nouveau à ' + clock(st[k] + H) + '</em>' : '') + '</span>' + (c ? '<strong data-rvt="' + k + '"></strong>' : duo(k)) + '</div>'; }).join('') +
+          (err ? '<p class="rvt-q">' + err + '</p>' : '') + '<a class="rvt-r" href="' + turl(0) + '">Voir qui a voté</a>';
+      }
+      if (topic) {
+        S.forEach(function (s) {
+          var k = s[0], c = document.getElementById('rvv-' + k); if (!c) { return; }
+          c.innerHTML = '<h2>' + lien(k) + '</h2>' + (left(k) ? '<div class="d"><b data-rvt="' + k + '"></b>Tu pourras revoter à ' + clock(st[k] + H) + '.</div><a class="rvt-b" href="' + s[2] + '" target="_blank" rel="noopener" aria-label="Ouvrir ' + s[1] + '">Ouvrir le site</a>' :
+            '<div class="d">' + (!ME ? 'Connecte-toi pour lancer ton chrono.' : st.ask === k ? 'Te revoilà ! Clique sur « J’ai voté » pour lancer ton chrono.' : 'Ton vote est disponible.') + '</div>' + duo(k)) + (err && k === 'ap' ? '<div class="d">' + err + '</div>' : '');
+        });
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rvt]'), function (e) { e.textContent = long(left(e.getAttribute('data-rvt'))); });
+  }
+  function rows() {
+    var by = {}, out = [];
+    list.forEach(function (v) { if (v.t < Date.now() - 86400000) { return; } var o = by[v.n]; if (!o) { by[v.n] = o = { v: v, k: {} }; out.push(o); } if (o.v.t - v.t < H) { v.k.forEach(function (k) { o.k[k] = 1; }); } });
+    return out;
+  }
+  function register() {
+    var L = document.getElementById('rvv-l'), N = document.getElementById('rvv-n'), B = document.getElementById('rvv-b'); if (!L) { return; }
+    var r = rows(), all = L.classList.contains('all');
+    L.innerHTML = r.map(function (o, i) { var v = o.v, a = Object.keys(o.k), c = esc(v.c || '#d9b36a'); return '<div class="rvv-r' + (i > 7 ? ' x' : '') + '" style="--c:' + c + '">' + (v.av ? '<img class="a" src="' + esc(v.av) + '" alt="">' : '<span class="a">' + esc(v.n.charAt(0)) + '</span>') + '<span>' + (v.h ? '<a href="' + esc(v.h) + '"><b>' + esc(v.n) + '</b></a>' : '<b>' + esc(v.n) + '</b>') + ' a voté sur ' + (a.length > 1 ? 'les deux sites' : a.length ? site(a[0])[1] : 'un des sites') + '</span><time>' + clock(v.t) + '</time></div>'; }).join('') || '<p class="rvv-0">Personne n’a encore voté ces dernières 24 heures. À toi d’ouvrir le bal !</p>';
+    N.textContent = r.length ? r.length + (r.length > 1 ? ' membres' : ' membre') + ' en 24 h' : '';
+    B.style.display = r.length > 8 ? '' : 'none'; B.setAttribute('data-n', r.length - 8); more(B, all);
+  }
+  function more(b, on) { var n = +b.getAttribute('data-n'); b.textContent = on ? 'Réduire' : b.classList.contains('rvv-m') ? (n > 1 ? 'Voir les ' + n + ' autres' : 'Voir 1 autre') : 'Voir plus'; b.setAttribute('aria-expanded', on); }
+
+  /* le sujet lui-même : cartes, registre, « Voté ! » repliés */
+  function page() {
+    var g = document.querySelector('.rvv-g'), staff = +U.user_level > 0, voir = false, V = votes(document);
+    try { voir = staff && sessionStorage.getItem('rvv_voir') === '1'; } catch (e) { }
+    if (!g) { /* page 2 et suivantes : elles ne contiennent que des « Voté ! » */
+      if (!voir && V.length && V.length === document.querySelectorAll('.post .postprofile-name').length) { location.replace(turl(0)); } return;
+    }
+    topic = true; document.documentElement.classList.add('rvv-page'); if (voir) { document.documentElement.classList.add('rvv-voir'); }
+    g.innerHTML = '<div class="rvv-c" id="rvv-fp"></div><div class="rvv-c" id="rvv-ap"></div>';
+    V.forEach(function (v) { v.el.classList.add('rvv-vote'); });
+    var po = g.closest('.post'), d = document.createElement('div'); d.className = 'rvv-reg';
+    d.innerHTML = '<div class="rvv-h"><h3>Qui a voté</h3><span id="rvv-n"></span></div><div id="rvv-l"><p class="rvv-0">Lecture des votes…</p></div><button type="button" class="rvt-b rvv-m" id="rvv-b" data-rvv="plus" data-m="rvv-l" style="display:none"></button>' + (staff ? '<button type="button" class="rvv-f" data-rvv="voir">' + (voir ? 'Masquer les messages (staff)' : 'Voir les messages (staff)') + '</button>' : '');
+    po.parentNode.insertBefore(d, po.nextSibling);
+  }
+  /* carte « Participants » de tous les sujets : 8 noms, puis voir plus */
+  function gens(n) {
+    var h = null; Array.prototype.forEach.call(document.querySelectorAll('.rv-aside .rv-card h4'), function (x) { if (/^Participants/.test(x.textContent)) { h = x; } });
+    if (!h) { if (n < 20 && document.querySelector('.rv-vt')) { setTimeout(function () { gens(n + 1); }, 250); } return; }
+    var c = h.parentNode, li = c.querySelectorAll('li'); if (c.id === 'rvv-p' || li.length <= 8) { return; }
+    c.id = 'rvv-p'; h.insertAdjacentHTML('beforeend', ' <span>' + li.length + '</span>');
+    Array.prototype.forEach.call(li, function (x, i) { if (i > 7) { x.classList.add('x'); } });
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'rvv-f'; b.setAttribute('data-rvv', 'plus'); b.setAttribute('data-m', 'rvv-p'); more(b, false); c.appendChild(b);
+  }
+
+  function click(e) {
+    var b = e.target.closest ? e.target.closest('[data-rvv]') : null;
+    if (!b) { if (open && W && !W.contains(e.target)) { open = false; draw(); } return; }
+    var a = b.getAttribute('data-rvv'), k = b.getAttribute('data-k');
+    if (a === 'plus') { var z = document.getElementById(b.getAttribute('data-m')); more(b, z.classList.toggle('all')); return; }
+    if (a === 'voir') { try { sessionStorage.setItem('rvv_voir', document.documentElement.classList.contains('rvv-voir') ? '0' : '1'); } catch (x) { } location.reload(); return; }
+    if (a === 'ouvrir') { open = true; draw(); return; }
+    if (a === 'fermer') { open = false; draw(); return; }
+    if (!ME) { return; }
+    read();
+    /* on laisse le lien s'ouvrir avant de redessiner */
+    if (a === 'voter') { st.ask = k; save(); setTimeout(draw, 60); return; }
+    if (a === 'oui') { if (left(k)) { draw(); return; } st[k] = Date.now(); st.ask = ''; st.q.push({ k: k, t: Date.now() }); save(); draw(); flush(0); }
+  }
+  function go() {
+    gens(0); document.addEventListener('click', click);
+    if (!TID) { return; }
+    U = window._userdata || {}; UID = +U.user_id > 0 && +U.session_logged_in === 1 ? +U.user_id : 0; ME = UID ? String(U.username || '') : ''; KEY = 'rv_vote:' + UID; read();
+    if (!ME) { st = { fp: 0, ap: 0, q: [] }; }
+    var here = new RegExp('^/t' + TID + '(p\\d+)?-').test(location.pathname); if (here) { page(); }
+    if (ME && !here && !/^\/(admin|post|privmsg|login)/.test(location.pathname)) {
+      W = document.createElement('aside'); W.className = 'rvt'; W.setAttribute('aria-label', 'Chrono de vote');
+      W.innerHTML = '<button type="button" class="rvt-tab" data-rvv="ouvrir" aria-expanded="false"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3v3.5c0 2.5 4.5 3.8 4.5 5.5s-4.5 3-4.5 5.5V21M16.5 3v3.500c0 2.500-4.500 3.800-4.500 5.500s4.500 3 4.500 5.500V21"/></svg><b></b><small></small></button><div class="rvt-vol"></div>';
+      document.body.appendChild(W); tab = W.querySelector('.rvt-tab'); vol = W.querySelector('.rvt-vol');
+    }
+    if (!topic && !W) { return; }
+    draw(); setInterval(draw, 1000);
+    if (ME) { window.addEventListener('storage', function (e) { if (e.key === KEY) { read(); draw(); } }); flush(0); }
+    /* le sujet fait foi : on retrouve son chrono sur un autre appareil */
+    if (topic) { sync(); } else if (!st.sync || Date.now() - st.sync > 900000) { setTimeout(sync, 1500); }
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go); } else { go(); }
 })();

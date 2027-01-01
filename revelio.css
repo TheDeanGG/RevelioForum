@@ -4113,3 +4113,86 @@ body.rv-plp .rv-vt{grid-template-columns:minmax(0,1fr)!important}
 
 /* générateurs (présentation, journal, portrait) : une seule colonne sur téléphone et tablette, le formulaire y était écrasé par l'aperçu */
 @container pf (max-width:799px){#rv-pres .pf-main,#rv-jr .pf-main{grid-template-columns:minmax(0,1fr)}}
+
+/* REVELIO : sujet de vote (chrono à droite, deux boutons par site, registre) */
+/* chrono de vote : onglet fixe à droite + volet */
+.rvt{position:fixed;right:0;top:50%;z-index:900;transform:translateY(-50%);font-family:'Poppins',sans-serif;color:#e4dfd0;letter-spacing:0;text-transform:none}
+.rvt *{box-sizing:border-box}
+.rvt button,.rvv-c button{font-family:'Montserrat',sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rvt-tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;width:64px;padding:15px 0 13px 3px;border:1px solid rgba(217,179,106,.5);border-right:0;border-radius:10px 0 0 10px;background:#0b0a08;color:#f4efe0;box-shadow:0 10px 30px rgba(0,0,0,.55);overflow:hidden;transition:background .2s,border-color .2s}
+.rvt-tab:hover{border-color:#d9b36a;background:#14100a}
+.rvt-tab svg{width:20px;height:20px;color:#d9b36a}
+.rvt-tab b{font:600 19px/1 'Cinzel',serif;color:#f0d28f;font-variant-numeric:tabular-nums}
+.rvt-tab small{font:500 11px/1 'Poppins',sans-serif;color:#a8a193;font-variant-numeric:tabular-nums}
+.rvt-tab i{position:absolute;left:0;bottom:0;width:3px;height:0;background:#d9b36a}
+.rvt.ok .rvt-tab{background:#e3c27c;border-color:#f0d28f;color:#17110a}
+.rvt.ok .rvt-tab svg{color:#17110a}
+.rvt.ok .rvt-tab b{font:700 11px/1.2 'Montserrat',sans-serif;color:#17110a}
+.rvt.ok .rvt-tab i,.rvt.ok .rvt-tab small{display:none}
+.rvt-vol{display:none;position:relative;width:292px;padding:20px 20px 16px;border:1px solid rgba(217,179,106,.5);border-right:0;border-radius:12px 0 0 12px;background:#0b0a08;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+.rvt.open .rvt-tab{display:none}.rvt.open .rvt-vol{display:block;animation:rvt .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes rvt{from{transform:translateX(40px);opacity:.2}}
+.rvt-t{margin:0 34px 12px 0;font:500 18px/1.25 'Cinzel',serif;color:#f4efe0}
+.rvt-x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;background:none;color:#a8a193;font-size:20px;line-height:1}
+.rvt-x:hover{color:#f0d28f}
+.rvt-l{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-top:1px solid rgba(217,179,106,.18)}
+.rvt-l span{font-size:14px;line-height:1.35;color:#e4dfd0}
+.rvt-l span em{display:block;font-size:12px;font-style:normal;color:#a8a193}
+.rvt-l strong{font:600 17px 'Cinzel',serif;color:#f0d28f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rvt-r{display:block;margin-top:10px;padding-top:12px;border-top:1px solid rgba(217,179,106,.18);font-size:13px;color:#d9b36a !important;text-decoration:none}
+.rvt-r:hover{color:#f0d28f !important}
+.rvt-b{padding:10px 17px;border:1px solid rgba(217,179,106,.6);border-radius:999px;background:none;color:#f0d28f;font-size:11.5px;font-weight:700;line-height:1.2}
+.rvt-b:hover{border-color:#f0d28f;background:rgba(217,179,106,.1)}
+.rvt-b.p{background:#e3c27c;border-color:#e3c27c;color:#17110a}.rvt-b.p:hover{background:#f0d28f}
+.rvt-q{margin:0 0 14px;font-size:14px;line-height:1.5;color:#cfc9ba}
+.rvt-2{display:flex;gap:8px;padding-bottom:16px}
+.rvt button:focus-visible,.rvv-c button:focus-visible,.rvt-r:focus-visible{outline:2px solid #f0d28f;outline-offset:2px}
+/* message de vote */
+.rvv-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.rvv-c{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:172px;padding:22px 24px;background:rgba(217,179,106,.06);box-shadow:inset 0 0 0 1px rgba(217,179,106,.28);border-radius:8px}
+.rvv-c h2{font-size:18px !important}
+.rvv-c .d{font:400 14px/1.5 'Poppins',sans-serif;color:#a8a193}
+.rvv-c .d b{display:block;margin-bottom:3px;font:600 28px/1.1 'Cinzel',serif;color:#f0d28f;font-variant-numeric:tabular-nums}
+.rvv-c .rvt-2{padding:0;margin-top:auto;flex-wrap:wrap}.rvv-c>.rvt-b{margin-top:auto}
+.rvv-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:34px 0 6px;padding:0 4px}
+.rvv-h h3{margin:0 !important;padding:0 !important;border:0 !important;background:none !important;font:500 20px 'Cinzel',serif !important;letter-spacing:.04em !important;text-transform:none !important;color:#f4efe0 !important}
+.rvv-h span{font:400 13px 'Poppins',sans-serif;color:#a8a193}
+.rvv-r{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;padding:11px 4px;border-bottom:1px solid rgba(217,179,106,.14);font:400 14px/1.4 'Poppins',sans-serif;color:#cfc9ba}
+.rvv-r .a{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px var(--c);object-fit:cover;display:grid;place-items:center;background:#15110a;font:500 15px 'Cinzel',serif;color:var(--c)}
+.rvv-r b{font-weight:500;color:var(--c)}.rvv-r time{color:#a8a193;font-variant-numeric:tabular-nums;text-align:right}
+.rvv-r.n{background:linear-gradient(90deg,rgba(217,179,106,.14),transparent)}
+@media(max-width:700px){
+ .rvt{top:auto;bottom:150px;transform:none}.rvt.open{left:0;bottom:0}.rvt.open .rvt-vol{width:100%;border-right:0;border-left:0;border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:24px}
+ .rvt-tab{width:56px;padding:12px 0 11px 3px}.rvt-tab b{font-size:17px}.rvt-b{padding:13px 19px}
+ .rvv-g{grid-template-columns:1fr}.rvv-c{min-height:0}.rvv-h{display:block}.rvv-r{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.rvt.open .rvt-vol{animation:none}}
+.rvt *{text-transform:none !important;letter-spacing:0 !important}
+.rvt .rvt-b,.rvv-c .rvt-b,.rvt.ok .rvt-tab b{text-transform:uppercase !important;letter-spacing:.07em !important;font-size:11px}
+.rvg-box h1,.rvg-box .rvv-c *{text-align:left !important}
+
+/* participants : 8 noms, puis voir plus / réduire */
+#rvv-p h4 span{color:#a8a193;margin-left:6px}
+#rvv-p li.x{display:none !important}#rvv-p.all li.x{display:flex !important}
+.rvv-f{display:block;margin-top:12px;padding:6px 0;border:0;background:none;color:#d9b36a;font:400 13px 'Poppins',sans-serif;cursor:pointer}.rvv-f:hover{color:#f0d28f}
+.rvv-f:focus-visible,.rvv-m:focus-visible{outline:2px solid #f0d28f;outline-offset:3px}
+#rvv-l .x{display:none}#rvv-l.all .x{display:grid}
+.rvv-m{display:block;margin:16px auto 0;font-family:'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:11px;cursor:pointer}
+
+/* liens vers les top-sites, toujours visibles */
+a.rvt-s,a.rvt-s:visited{color:inherit !important;text-decoration:none !important;border-bottom:1px solid #8a6a35;padding-bottom:2px}a.rvt-s:hover{color:#f0d28f !important;border-color:#f0d28f}
+.rvt-s svg{width:.72em;height:.72em;margin-left:.4em;color:#d9b36a;display:inline-block;vertical-align:baseline}
+a.rvt-b{display:inline-block;text-decoration:none !important}
+.rvt-s:focus-visible,a.rvt-b:focus-visible{outline:2px solid #f0d28f;outline-offset:3px}
+.rvt-l a.rvt-s{border:0;padding:0}
+.rvv-c a.rvt-b,.rvv-c a.rvt-b:visited{font-family:'Montserrat',sans-serif !important;color:#f0d28f !important}
+.rvt a.rvt-b.p,.rvv-c a.rvt-b.p,.rvv-c a.rvt-b.p:visited{font-family:'Montserrat',sans-serif !important;color:#17110a !important}
+/* deux boutons par site */
+.rvt-l.duo{display:block;padding:14px 0 16px}.rvt-l.duo .rvt-2{padding:0;margin-top:12px}
+.rvt-2{display:flex;gap:8px;flex-wrap:wrap}.rvt-2 .rvt-b{white-space:nowrap;padding-left:14px;padding-right:14px}
+.rvt a.rvt-b:not(.p){color:#f0d28f !important;font-family:'Montserrat',sans-serif !important}
+.rvv-c .rvt-2{gap:6px;flex-wrap:nowrap}.rvv-c .rvt-2 .rvt-b{padding-left:11px;padding-right:11px}.rvt-b{box-shadow:none !important}
+/* page du sujet */
+.rvv-page:not(.rvv-voir) .rvv-vote,.rvv-page:not(.rvv-voir) .rv-vt .topic-actions .pagination,.rvv-page .rv-vt .rv-aside .rv-turn{display:none !important}
+.rvv-0{margin:0;padding:16px 4px;font:400 14px/1.6 'Poppins',sans-serif;color:#a8a193}
+.rvv-r a{color:inherit !important;text-decoration:none}.rvv-r a:hover b{text-decoration:underline}

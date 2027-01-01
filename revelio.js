@@ -2277,8 +2277,14 @@ function rvPA(R) {
 		var ud = window._userdata || {};
 		if (!seen && ud.user_id > 0 && norm(ud.username) === norm(name)) { setTimeout(function () { var bt = (fiche || main).querySelector('.hc-bt'); if (bt) { bt.click(); } }, 700); }
 	}
+	/* police de l'avis du Choixpeau : chargée pour tous les lecteurs d'une présentation */
+	function fell() {
+		if (document.getElementById('rv-imfell')) { return; }
+		var l = document.createElement('link'); l.id = 'rv-imfell'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Lora:ital,wght@0,400;0,500;1,400&display=swap'; document.head.appendChild(l);
+	}
 	function posts() {
 		if (!isPres()) { return; }
+		fell();
 		var L = document.querySelectorAll('.post .content:not([data-rvh])'), i;
 		for (i = 0; i < L.length; i++) { L[i].setAttribute('data-rvh', '1'); mk(L[i], i); }
 	}
@@ -2297,15 +2303,15 @@ function rvPA(R) {
 		];
 		function fac(n) { var k; for (k = 0; k < FA.length; k++) { if (norm(FA[k].n) === norm(n)) { return FA[k]; } } return null; }
 		function hImg(k) { return QB + 'img/ecussons/' + H[k].n + '.png'; }
-		if (!document.getElementById('rv-imfell')) { var lkf = document.createElement('link'); lkf.id = 'rv-imfell'; lkf.rel = 'stylesheet'; lkf.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Lora:ital,wght@0,400;0,500;1,400&display=swap'; document.head.appendChild(lkf); }
 		var box = document.createElement('div'); box.className = 'rv-chx';
 		var code = ''; try { code = localStorage.getItem('rv_chx_staff') || ''; } catch (e) { }
 		var HD = '<div class="chx-hd"><img src="' + QB + 'img/cire.png" alt=""><div class="chx-ttl">Choixpeau · proposition staff</div><span class="chx-pill">Visible du staff seulement</span></div>';
 		function intro() {
 			box.innerHTML = HD + '<div class="chx-bd chx-intro"><p>Le Choixpeau lit cette fiche et propose une <b>maison</b> ou une <b>faction</b>. C’est un avis : tu tranches.</p>' +
 				(code ? '' : '<label>Code staff du Choixpeau<input type="password" class="chx-code" autocomplete="off"></label>') +
-				'<button type="button" class="chx-go">Consulter le Choixpeau</button></div>';
+				'<button type="button" class="chx-go">Consulter le Choixpeau</button><button type="button" class="chx-again chx-sans">' + (lit() ? 'Reprendre la validation' : 'Rédiger sans le consulter') + '</button></div>';
 			box.querySelector('.chx-go').onclick = go;
+			box.querySelector('.chx-sans').onclick = function () { box.innerHTML = HD + '<div class="chx-wk"></div>'; atelier(box.querySelector('.chx-wk'), null); };
 		}
 		var anchor = document.querySelector('.rv-fiche') || first; anchor.parentNode.insertBefore(box, anchor);
 		function body() { return box.querySelector('.chx-bd'); }
@@ -2330,6 +2336,71 @@ function rvPA(R) {
 			rows.sort(function (a, b) { return b.v - a.v; });
 			return rows.map(function (r, i) { return '<div class="chx-rk' + (i === 0 ? ' win' : '') + '" style="--c:' + r.c + '"><span class="n">' + (i + 1) + '</span><img src="' + r.i + '" alt=""><span class="nm">' + esc(r.n) + '</span><div class="tr"><i style="width:' + r.v + '%;background:linear-gradient(90deg,' + r.c + '88,' + r.c + ')"></i></div><b>' + r.v + '</b></div>'; }).join('');
 		}
+		/* --- atelier : même mise en page pour toutes les validations (Choixpeau, mot du staff, décision) --- */
+		var TID = (/\/t(\d+)/.exec(location.pathname) || [])[1] || '', CLE = 'rv_valid:' + TID;
+		function lit() { try { return JSON.parse(localStorage.getItem(CLE)) || null; } catch (e) { return null; } }
+		function pnom() { var pn = document.querySelector('.rv-fiche .pp-name'); return pn ? (pn.innerText || pn.textContent).replace(/\s+/g, ' ').trim() : ''; }
+		function atelier(host, ia) {
+			var OU = { 'corps enseignant': 'dans le Corps enseignant', 'ministere': 'au Ministère', 'sorciers': 'parmi les Sorciers', 'serpentcendres': 'parmi les Serpentcendres', 'sans pouvoirs magiques': 'parmi les Sans pouvoirs magiques' };
+			var S = lit() || { nom: pnom(), maison: KEYS[0], faction: '', avis: '', mot: '', ok: true, points: [] }, k;
+			if (!H[S.maison]) { S.maison = KEYS[0]; } if (!S.points) { S.points = []; }
+			if (ia) { for (k in ia) { if (ia[k] || k === 'faction') { S[k] = ia[k]; } } }
+			/* « [ » et « @ » encodés : le forum les lirait comme des balises ou des mentions */
+			function e1(t) { return String(t).replace(/[&<>"\[\]@]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+			function par(t) { return e1(String(t).trim().replace(/\r/g, '').replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')).replace(/\n/g, '<br>'); }
+			function pts() { return S.points.filter(function (p) { return p[0].trim() || p[1].trim(); }); }
+			function rep1() { return '[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : ' + S.nom.trim() + '\nMaison : ' + H[S.maison].n + (S.faction ? '\nFaction : ' + S.faction : ''); }
+			/* HTML à styles intégrés, sur une seule ligne : le forum change les retours en <br> */
+			function rep2() {
+				var T = 'font-family:Cinzel,serif;letter-spacing:.06em;text-transform:none;', L = 'font-family:Lora,serif;text-transform:none;letter-spacing:normal;text-align:left;hyphens:none;', fin;
+				var pre = S.nom.trim().split(/\s+/)[0] || ''; if (pre === pre.toUpperCase()) { pre = pre.charAt(0) + pre.slice(1).toLowerCase(); }
+				if (S.ok) { fin = '<div style="padding:22px 28px;border-top:1px solid #3a3222;background:#211b10;text-align:center"><div style="' + T + 'font-size:21px;line-height:1.35;color:#f0d28f">Présentation validée</div><div style="margin-top:4px;font-family:Lora,serif;font-size:16px;line-height:1.6;color:#e4dfd0">Bienvenue ' + (S.faction ? OU[norm(S.faction)] : 'à ' + H[S.maison].n) + ', ' + e1(pre) + '.</div></div>'; }
+				else { fin = '<div style="padding:22px 28px;border-top:1px solid #3a3222;background:#1f1712"><div style="' + T + 'font-size:19px;line-height:1.35;color:#f0b48a">À reprendre avant la validation</div>' + pts().map(function (p, i) { return '<div style="display:flex;gap:14px;margin-top:16px;' + L + 'font-size:16px;line-height:1.65;color:#e4dfd0"><div style="flex:none;width:20px;font-family:Cinzel,serif;color:#f0b48a">' + (i + 1) + '.</div><div style="min-width:0"><strong style="color:#fff">' + par(p[0]) + '</strong><br>' + par(p[1]) + '</div></div>'; }).join('') + '<div style="margin-top:18px;' + L + 'font-size:15px;line-height:1.6;color:#b9af9b">Réponds à la suite quand c’est fait : le staff relit et valide.</div></div>'; }
+				return '<div style="position:relative;max-width:640px;margin:10px auto 52px;padding:24px 34px 40px;border-radius:6px;color:#2b2013;background:radial-gradient(ellipse at 16% 6%,#f7edd1,#e8d7ab 60%,#d3bc89);box-shadow:inset 0 0 60px rgba(125,84,30,.38),inset 0 0 0 1px rgba(110,76,30,.35)"><div style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#6b4f24">Avis du Choixpeau</div><p style="margin:12px 0 0;font-family:\'IM Fell English\',Georgia,serif;font-style:italic;font-size:18px;line-height:1.55;color:#2b2013;text-transform:none;letter-spacing:normal;text-align:left;hyphens:none">' + par(S.avis) + '</p><img src="' + QB + 'img/cire.png" alt="" style="position:absolute;right:18px;bottom:-30px;width:76px;height:auto"></div>' +
+					'<div style="max-width:808px;margin:0 auto;border:1px solid #3a3222;border-radius:6px;overflow:hidden;background:#1b1a18"><div style="padding:22px 28px 24px"><div style="' + T + 'font-size:17px;line-height:1.35;color:#d9b36a;margin-bottom:14px">Le mot du staff</div><div style="' + L + 'font-size:16.5px;line-height:1.7;color:#e4dfd0">' + par(S.mot) + '</div></div>' + fin + '</div>';
+			}
+			function carte() {
+				var F = S.faction && FAC[norm(S.faction)], c = F ? F.c : H[S.maison].c;
+				return '<div class="rv-hatcard in-reply" style="--hc:' + c + '"><div class="hc-ic' + (F ? ' hc-cr' : '') + '">' + (F ? '<img alt="" src="' + QB + 'img/ecussons/' + F.i + '">' : faceHtml('che1')) + '</div><div class="hc-tx"><span>' + (F ? F.e : 'Le Choixpeau a parlé') + '</span><b>' + esc(S.nom || 'Nom du personnage') + '</b><em>' + (F ? F.w : 'Sa Répartition l’attend…') + '</em></div><button type="button" class="hc-bt">' + (F ? F.b : 'Écouter le Choixpeau') + '</button></div>';
+			}
+			host.innerHTML = '<div class="wk-f">' +
+				'<section><h4>1. Le Choixpeau</h4><label>Nom du personnage<input type="text" class="wk-nom"></label><div class="wk-duo"><label>Maison<select class="wk-maison">' + KEYS.map(function (x) { return '<option value="' + x + '">' + H[x].n + '</option>'; }).join('') + '</select></label><label>Faction<select class="wk-faction"><option value="">Aucune (élève)</option>' + FA.map(function (f) { return '<option>' + esc(f.n) + '</option>'; }).join('') + '</select></label></div><label>Avis du Choixpeau<textarea rows="6" class="wk-avis"></textarea></label></section>' +
+				'<section><h4>2. Le mot du staff</h4><label>Ton commentaire, avec la voix de ton personnage<textarea rows="9" class="wk-mot"></textarea></label></section>' +
+				'<section><h4>3. La décision</h4><div class="wk-dec"><button type="button" class="wk-ok">Validée</button><button type="button" class="wk-co">À corriger</button></div><div class="wk-pts"></div><button type="button" class="wk-b wk-plus">Ajouter un point</button></section>' +
+				'<section><h4>4. Poster</h4><p class="wk-man" role="status"></p><button type="button" class="wk-cp wk-c1">Copier la réponse 1 (Répartition)</button><button type="button" class="wk-cp wk-c2">Copier la réponse 2 (avis et mot du staff)</button><div class="wk-ens"></div><button type="button" class="wk-b wk-vide">Vider ce brouillon</button></section></div>' +
+				'<div class="wk-a"><div class="wk-l">Réponse 1</div><div class="wk-a1"></div><div class="wk-l">Réponse 2</div><div class="wk-a2"></div></div>';
+			function q(c) { return host.querySelector('.wk-' + c); }
+			function dessine() {
+				var m = []; if (!S.nom.trim()) { m.push('le nom'); } if (!S.avis.trim()) { m.push('l’avis du Choixpeau'); } if (!S.mot.trim()) { m.push('le mot du staff'); } if (!S.ok && !pts().length) { m.push('au moins un point à corriger'); }
+				q('a1').innerHTML = carte(); q('a2').innerHTML = rep2();
+				q('a1').querySelector('.hc-bt').onclick = function () { var o = { name: S.nom || 'Personnage', house: S.maison, fac: norm(S.faction) }; if (S.faction) { playF(o); } else { play(o); } };
+				q('man').textContent = m.length ? 'Il manque ' + m.join(', ') + '.' : ''; q('c1').disabled = !S.nom.trim(); q('c2').disabled = !!m.length;
+				q('ok').setAttribute('aria-pressed', !!S.ok); q('co').setAttribute('aria-pressed', !S.ok); q('pts').style.display = q('plus').style.display = S.ok ? 'none' : '';
+				q('ens').innerHTML = 'Une fois posté :<ul>' + (S.ok ? '<li><i></i>déplacer le sujet dans « Présentations Validées »</li><li><i></i>ajouter l’avatar au Listing des avatars</li>' : '<li><i></i>laisser le sujet dans « Les Présentations »</li>') + '</ul>';
+			}
+			function maj() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } dessine(); }
+			function points() {
+				q('pts').innerHTML = '';
+				S.points.forEach(function (p, i) {
+					var d = document.createElement('div'); d.className = 'wk-pt'; d.innerHTML = '<input type="text" aria-label="Titre du point ' + (i + 1) + '" placeholder="Point ' + (i + 1) + '"><button type="button" class="wk-b">Retirer</button><textarea rows="3" aria-label="Détail du point ' + (i + 1) + '" placeholder="Ce qu’il faut changer"></textarea>';
+					var a = d.children[0], t = d.children[2]; a.value = p[0]; t.value = p[1];
+					a.oninput = function () { p[0] = a.value; maj(); }; t.oninput = function () { p[1] = t.value; maj(); };
+					d.children[1].onclick = function () { S.points.splice(i, 1); points(); maj(); }; q('pts').appendChild(d);
+				});
+			}
+			['nom', 'maison', 'faction', 'avis', 'mot'].forEach(function (c) { q(c).value = S[c] || ''; q(c).addEventListener(c === 'maison' || c === 'faction' ? 'change' : 'input', function () { S[c] = q(c).value; maj(); }); });
+			function dec(o) { S.ok = o; if (!o && !S.points.length) { S.points.push(['', '']); } points(); maj(); }
+			q('ok').onclick = function () { dec(true); }; q('co').onclick = function () { dec(false); };
+			q('plus').onclick = function () { S.points.push(['', '']); points(); maj(); q('pts').lastChild.firstChild.focus(); };
+			q('vide').onclick = function () { var b = this; if (!b.getAttribute('data-s')) { b.setAttribute('data-s', '1'); b.textContent = 'Confirmer : tout effacer'; return; } try { localStorage.removeItem(CLE); } catch (e) { } intro(); };
+			function copie(b, t) {
+				var l = b.getAttribute('data-l') || b.textContent, ta = document.createElement('textarea'), ok = false; b.setAttribute('data-l', l);
+				ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) { } document.body.removeChild(ta);
+				b.textContent = ok ? 'Copié !' : 'La copie a échoué, réessaie'; setTimeout(function () { b.textContent = l; }, 1800);
+			}
+			q('c1').onclick = function () { copie(this, rep1()); }; q('c2').onclick = function () { copie(this, rep2()); };
+			points(); if (ia) { maj(); } else { dessine(); }
+		}
 		function show(d) {
 			var hk = norm(d.maison_proposee), fa = d.etudiant ? null : fac(d.faction), pn = document.querySelector('.rv-fiche .pp-name'), nm = pn ? (pn.innerText || pn.textContent).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '') : '';
 			var hs = KEYS.map(function (k) { return { n: H[k].n, c: H[k].c, i: hImg(k), v: Math.max(0, Math.min(100, +d.scores[H[k].n] || 0)) }; });
@@ -2350,25 +2421,9 @@ function rvPA(R) {
 			function bx(lbl, img, name) { return '<div class="chx-box"><small>' + lbl + '</small>' + (img ? '<img src="' + img + '" alt="">' : '') + '<div>' + esc(name) + '</div></div>'; }
 			var cmpH = (H[wm] ? '<div class="chx-cmp">' + bx('Maison demandée', hImg(wm), H[wm].n) + '<span class="ar">→</span>' + bx('Maison proposée', H[hk] ? hImg(hk) : '', H[hk] ? H[hk].n : d.maison_proposee) + '</div>' : '') +
 				(!d.etudiant && d.souhait_faction && norm(d.souhait_faction) !== 'aucune' ? '<div class="chx-cmp">' + bx('Faction demandée', wf ? QB + 'img/ecussons/' + wf.i : '', d.souhait_faction) + '<span class="ar">→</span>' + bx('Faction proposée', fa ? QB + 'img/ecussons/' + fa.i : '', fa ? fa.n : d.faction) + '</div>' : '');
-			var wish = (cmpH || avis) ? '<div class="chx-wish"><div class="chx-wl"><div class="chx-eye">Souhait du joueur</div>' + (cmpH || '<p class="chx-none">Aucun souhait exprimé.</p>') + '</div>' + (avis ? '<div class="chx-parch"><div class="lb">Avis du Choixpeau</div><p class="chx-avis" contenteditable="true" spellcheck="false">' + esc(avis) + '</p><img src="' + QB + 'img/cire.png" alt=""></div>' : '') + '</div>' : '';
-			var opts = KEYS.map(function (k) { return '<option value="' + k + '"' + (k === hk ? ' selected' : '') + '>' + H[k].n + '</option>'; }).join('');
-			var fopts = '<option value="">aucune</option>' + FA.map(function (f) { return '<option value="' + esc(f.n) + '"' + (fa && fa.n === f.n ? ' selected' : '') + '>' + esc(f.n) + '</option>'; }).join('');
-			var act = '<div class="chx-act"><div class="chx-val"><label>Élève<input type="text" class="chx-n" value="' + esc(nm) + '"></label><label>Maison<select class="chx-h">' + opts + '</select></label><label>Faction<select class="chx-f">' + fopts + '</select></label></div>' +
-				'<div class="chx-btns"><button type="button" class="chx-bb">Copier le BBCode de répartition</button>' + (avis ? '<button type="button" class="chx-av">Copier l’avis du Choixpeau</button>' : '') + '<button type="button" class="chx-again">Relancer l’analyse</button><button type="button" class="chx-reset">Changer le code staff</button></div>' +
-				'<p class="chx-note">Colle le BBCode en réponse à la fiche : la cérémonie se jouera pour le membre. Tu peux corriger l’élève, la maison et la faction avant de copier.</p></div>';
-			box.innerHTML = HD + '<div class="chx-top">' + hero + rk + '</div>' + cols + wish + act;
-			box.querySelector('.chx-bb').onclick = function () {
-				var f = box.querySelector('.chx-f').value, t = '[b]RÉPARTITION DU CHOIXPEAU[/b]\nÉlève : ' + box.querySelector('.chx-n').value + '\nMaison : ' + H[box.querySelector('.chx-h').value].n + (f ? '\nFaction : ' + f : ''), ta = document.createElement('textarea'), bb = this;
-				ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); bb.textContent = 'Copié !'; } catch (e) { } document.body.removeChild(ta);
-			};
-			var avBtn = box.querySelector('.chx-av');
-			if (avBtn) {
-				avBtn.onclick = function () {
-					var tx = box.querySelector('.chx-avis').textContent.replace(/\s+/g, ' ').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\[/g, '&#91;').replace(/@/g, '&#64;');
-					var html = '<div style="position:relative;max-width:640px;margin:10px auto 34px;padding:24px 34px 40px;border-radius:6px;color:#2b2013;background:radial-gradient(ellipse at 16% 6%,#f7edd1,#e8d7ab 60%,#d3bc89);box-shadow:inset 0 0 60px rgba(125,84,30,.38),inset 0 0 0 1px rgba(110,76,30,.35)"><div style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#6b4f24">Avis du Choixpeau</div><p style="margin:12px 0 0;font-family:\'IM Fell English\',Georgia,serif;font-style:italic;font-size:17px;line-height:1.6;color:#2b2013;text-transform:none;letter-spacing:normal;text-align:left">' + tx + '</p><img src="' + QB + 'img/cire.png" alt="" style="position:absolute;right:18px;bottom:-30px;width:76px;height:auto"></div>';
-					var ta = document.createElement('textarea'); ta.value = html; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); avBtn.textContent = 'Copié !'; } catch (e) { } document.body.removeChild(ta);
-				};
-			}
+			var wish = cmpH ? '<div class="chx-wish"><div class="chx-wl"><div class="chx-eye">Souhait du joueur</div>' + cmpH + '</div></div>' : '';
+			box.innerHTML = HD + '<div class="chx-top">' + hero + rk + '</div>' + cols + wish + '<div class="chx-wk"></div><div class="chx-act"><div class="chx-btns"><button type="button" class="chx-again">Relancer l’analyse</button><button type="button" class="chx-reset">Changer le code staff</button></div></div>';
+			atelier(box.querySelector('.chx-wk'), { nom: nm, maison: H[hk] ? hk : '', faction: fa ? fa.n : '', avis: avis });
 			box.querySelector('.chx-again').onclick = go;
 			box.querySelector('.chx-reset').onclick = function () { try { localStorage.removeItem('rv_chx_staff'); } catch (e) { } code = ''; intro(); };
 		}

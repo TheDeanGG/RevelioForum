@@ -4205,3 +4205,30 @@ a.rvt-b{display:inline-block;text-decoration:none !important}
 .rvv-0{margin:0;padding:16px 4px;font:400 14px/1.6 'Poppins',sans-serif;color:#a8a193}
 .rvv-r a{color:inherit !important;text-decoration:none}.rvv-r a:hover b{text-decoration:underline}
 .rvv-vue button,.rvv-vue button:hover{box-shadow:none !important}
+
+/* ===== Atelier de validation (panneau staff du Choixpeau) ===== */
+.rv-chx .chx-wk { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 30px; align-items: start; padding: 26px 28px 30px; border-top: 1px solid rgba(217,179,106,.18); }
+.rv-chx .wk-f section { padding: 0 0 22px; margin: 0 0 22px; border-bottom: 1px solid #2b2720; }
+.rv-chx .wk-f section:last-child { border: 0; margin: 0; padding: 0; }
+.rv-chx .wk-f h4 { margin: 0 0 12px; padding: 0; border: 0; background: none; font: 400 18px/1.3 'Cinzel', serif; letter-spacing: 0; text-transform: none; color: #f0d28f; }
+.rv-chx .wk-f label { display: flex; margin: 0 0 12px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.rv-chx .wk-f input, .rv-chx .wk-f select, .rv-chx .wk-f textarea { width: 100%; min-width: 0; margin: 0; padding: 10px 12px; border: 1px solid #3a3428; border-radius: 6px; background: #0f0e0c; color: #f4efe0; font: 400 14px/1.55 'Poppins', sans-serif; letter-spacing: 0; text-transform: none; }
+.rv-chx .wk-f textarea { display: block; resize: vertical; }
+.rv-chx .wk-f :focus-visible, .rv-chx .wk-a :focus-visible { outline: 2px solid #f0d28f; outline-offset: 2px; }
+.rv-chx .wk-duo, .rv-chx .wk-dec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rv-chx .wk-dec { margin-bottom: 14px; }
+.rv-chx .wk-dec button, .rv-chx button.wk-b { padding: 11px 14px; border: 1px solid #3a3428; border-radius: 6px; background: none; color: #a8a193; font-weight: 400; }
+.rv-chx .wk-dec button[aria-pressed=true] { border-color: #d9b36a; background: #211b10; color: #f4efe0; }
+.rv-chx .wk-pt { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 14px; }
+.rv-chx .wk-pt textarea { grid-column: 1 / -1; }
+.rv-chx button.wk-cp { display: block; width: 100%; margin: 0 0 10px; padding: 13px; border-radius: 6px; background: #d9b36a; }
+.rv-chx button.wk-cp:disabled { background: #2a261e; color: #8d8470; cursor: not-allowed; filter: none; }
+.rv-chx .wk-man { margin: 0 0 12px; color: #f0b48a; } .rv-chx .wk-man:empty { display: none; }
+.rv-chx .wk-ens { margin: 4px 0 14px; } .rv-chx .wk-ens ul { margin-top: 8px; } .rv-chx .wk-ens li { margin-bottom: 6px; }
+.rv-chx .wk-a { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; padding: 18px; border: 1px solid #2b2720; background: #151412; }
+.rv-chx .wk-l { margin: 0 0 10px; color: #a8a193; } .rv-chx .wk-a1 { margin-bottom: 22px; }
+.rv-chx .wk-a .rv-hatcard .hc-tx b { overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .rv-chx .chx-wk { grid-template-columns: minmax(0, 1fr); } .rv-chx .wk-a { position: static; max-height: none; } }
+@media (max-width: 600px) { .rv-chx .chx-wk { padding: 20px 14px 24px; } .rv-chx .wk-a { padding: 12px; } }
+.rv-chx { overflow: clip; }
+.rv-chx .wk-dec button, .rv-chx button.wk-b, .rv-chx button.wk-cp { letter-spacing: 0; text-transform: none; }

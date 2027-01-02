@@ -2299,7 +2299,9 @@ function rvPA(R) {
 	/* --- staff : proposition du Choixpeau IA sur une fiche de présentation (window.RV_CHOIXPEAU_URL requis) --- */
 	function staffChx() {
 		var CHX = String(window.RV_CHOIXPEAU_URL || '').replace(/\/+$/, ''), ud = window._userdata || {};
-		if (!CHX || !(ud.user_level == 1 || ud.user_level == 2) || !isPres() || document.querySelector('.rv-chx')) { return; }
+		/* comptes qui voient le panneau : Gellert 1, La Mort 2, Scorpius 3, Elijah 9, Teddy 10, Leonard 13 (le n° est dans l'adresse du profil, /u1) */
+		var VOIT = [1, 2, 3, 9, 10, 13];
+		if (!CHX || ud.session_logged_in != 1 || VOIT.indexOf(+ud.user_id) < 0 || !isPres() || document.querySelector('.rv-chx')) { return; }
 		var first = document.querySelector('.post .content'); if (!first) { return; }
 		var QB = 'https://cdn.jsdelivr.net/gh/TheDeanGG/RevelioForum@main/', sq = document.querySelector('script[src*="revelio.js"]'); if (sq) { QB = sq.getAttribute('src').replace(/revelio\.js.*$/, ''); }
 		var FA = [
